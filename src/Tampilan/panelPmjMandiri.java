@@ -23,7 +23,9 @@ public class panelPmjMandiri extends javax.swing.JPanel {
     public panelPmjMandiri() {
         initComponents();
         jDateChooser1.setBorder(null);
-    ((JTextField) jDateChooser1.getDateEditor().getUiComponent()).setBorder(null);
+        ((JTextField) jDateChooser1.getDateEditor().getUiComponent()).setBorder(null);
+        jDateChooser2.setBorder(null);
+        ((JTextField) jDateChooser2.getDateEditor().getUiComponent()).setBorder(null);
     }
      
    
@@ -57,13 +59,15 @@ public class panelPmjMandiri extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         panelCustom9 = new custom.PanelCustom();
-        jLabel16 = new javax.swing.JLabel();
-        jLabel17 = new javax.swing.JLabel();
         panelCustom17 = new custom.PanelCustom();
         jLabel18 = new javax.swing.JLabel();
+        jTextField1 = new javax.swing.JTextField();
+        jTextField2 = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
         panelCustom18 = new custom.PanelCustom();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jList1 = new javax.swing.JList<>();
         jLabel9 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         panelCustom11 = new custom.PanelCustom();
@@ -338,13 +342,6 @@ public class panelPmjMandiri extends javax.swing.JPanel {
         panelCustom9.setStrokeColor(new java.awt.Color(151, 196, 89));
         panelCustom9.setStrokeWidth(2);
 
-        jLabel16.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jLabel16.setForeground(new java.awt.Color(39, 80, 10));
-        jLabel16.setText("Nama Siswa");
-
-        jLabel17.setForeground(new java.awt.Color(39, 80, 10));
-        jLabel17.setText("ID Siswa, Kelas");
-
         panelCustom17.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom17.setRoundBottomLeft(50);
         panelCustom17.setRoundBottomRight(50);
@@ -373,17 +370,29 @@ public class panelPmjMandiri extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
+        jTextField1.setBackground(new java.awt.Color(204, 255, 204));
+        jTextField1.setText("Nama Siswa");
+        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+
+        jTextField2.setBackground(new java.awt.Color(204, 255, 204));
+        jTextField2.setText("Kelas");
+        jTextField2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jTextField2.addActionListener(this::jTextField2ActionPerformed);
+
         javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
         panelCustom9.setLayout(panelCustom9Layout);
         panelCustom9Layout.setHorizontalGroup(
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom9Layout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel16)
-                    .addComponent(jLabel17))
+                    .addGroup(panelCustom9Layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelCustom9Layout.createSequentialGroup()
+                        .addGap(64, 64, 64)
+                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 237, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         panelCustom9Layout.setVerticalGroup(
@@ -391,11 +400,11 @@ public class panelPmjMandiri extends javax.swing.JPanel {
             .addGroup(panelCustom9Layout.createSequentialGroup()
                 .addGap(12, 12, 12)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
-                        .addComponent(jLabel16)
+                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel17)))
+                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(10, Short.MAX_VALUE))
         );
 
@@ -410,15 +419,30 @@ public class panelPmjMandiri extends javax.swing.JPanel {
         panelCustom18.setStrokeColor(new java.awt.Color(151, 196, 89));
         panelCustom18.setStrokeWidth(2);
 
+        jList1.setBackground(new java.awt.Color(204, 255, 204));
+        jList1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jList1.setModel(new javax.swing.AbstractListModel<String>() {
+            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
+            public int getSize() { return strings.length; }
+            public String getElementAt(int i) { return strings[i]; }
+        });
+        jScrollPane1.setViewportView(jList1);
+
         javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
         panelCustom18.setLayout(panelCustom18Layout);
         panelCustom18Layout.setHorizontalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGroup(panelCustom18Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1)
+                .addContainerGap())
         );
         panelCustom18Layout.setVerticalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 104, Short.MAX_VALUE)
+            .addGroup(panelCustom18Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 92, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
         jLabel9.setText("Status");
@@ -622,6 +646,10 @@ public class panelPmjMandiri extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_buttonCustom5ActionPerformed
 
+    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField2ActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.PanelCustom JPanel;
@@ -639,8 +667,6 @@ public class panelPmjMandiri extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
@@ -649,8 +675,12 @@ public class panelPmjMandiri extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JList<String> jList1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField jTextField2;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom11;
     private custom.PanelCustom panelCustom14;
