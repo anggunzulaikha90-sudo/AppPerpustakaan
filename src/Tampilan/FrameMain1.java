@@ -107,6 +107,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         bLogout = new custom.ButtonCustom();
         jSeparator2 = new javax.swing.JSeparator();
         sideBar1 = new custom.PanelCustom();
+        panelCustom5 = new custom.PanelCustom();
+        jSeparator1 = new javax.swing.JSeparator();
         jLabel6 = new javax.swing.JLabel();
         bDashboard1 = new custom.ButtonCustom();
         bDataMaster2 = new custom.ButtonCustom();
@@ -246,7 +248,7 @@ public class FrameMain1 extends javax.swing.JFrame {
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel2)
-                .addContainerGap(324, Short.MAX_VALUE))
+                .addContainerGap(455, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -310,6 +312,27 @@ public class FrameMain1 extends javax.swing.JFrame {
 
         sideBar1.setBackground(new java.awt.Color(255, 233, 168));
         sideBar1.setPreferredSize(new java.awt.Dimension(240, 637));
+
+        panelCustom5.setBackground(new java.awt.Color(255, 233, 168));
+        panelCustom5.setPreferredSize(new java.awt.Dimension(220, 50));
+
+        jSeparator1.setForeground(new java.awt.Color(35, 127, 72));
+
+        javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
+        panelCustom5.setLayout(panelCustom5Layout);
+        panelCustom5Layout.setHorizontalGroup(
+            panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+        );
+        panelCustom5Layout.setVerticalGroup(
+            panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom5Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(34, Short.MAX_VALUE))
+        );
+
+        sideBar1.add(panelCustom5);
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(35, 127, 72));
@@ -817,11 +840,13 @@ public class FrameMain1 extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JSeparator jSeparator1;
     private javax.swing.JSeparator jSeparator2;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;
+    private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelUtama;

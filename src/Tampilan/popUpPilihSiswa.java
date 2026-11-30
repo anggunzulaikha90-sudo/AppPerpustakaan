@@ -31,7 +31,6 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         panelCustom1 = new custom.PanelCustom();
         panelCustom2 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
         jTextField1 = new javax.swing.JTextField();
@@ -55,34 +54,20 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel2.setText("Pilih Siswa");
 
-        jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Close.png"))); // NOI18N
-        jLabel4.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel4MouseClicked(evt);
-            }
-        });
-
         javax.swing.GroupLayout panelCustom2Layout = new javax.swing.GroupLayout(panelCustom2);
         panelCustom2.setLayout(panelCustom2Layout);
         panelCustom2Layout.setHorizontalGroup(
             panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGap(26, 26, 26)
+                .addGap(23, 23, 23)
                 .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 436, Short.MAX_VALUE)
-                .addComponent(jLabel4)
-                .addContainerGap())
+                .addContainerGap(478, Short.MAX_VALUE))
         );
         panelCustom2Layout.setVerticalGroup(
             panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGroup(panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(panelCustom2Layout.createSequentialGroup()
-                        .addGap(21, 21, 21)
-                        .addComponent(jLabel2))
-                    .addGroup(panelCustom2Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jLabel4)))
+                .addGap(21, 21, 21)
+                .addComponent(jLabel2)
                 .addContainerGap(24, Short.MAX_VALUE))
         );
 
@@ -201,25 +186,15 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
 
         panelCustom7.add(panelCustom20, java.awt.BorderLayout.CENTER);
 
-        panelCustom6.add(panelCustom7, java.awt.BorderLayout.PAGE_END);
+        panelCustom6.add(panelCustom7, java.awt.BorderLayout.NORTH);
 
         add(panelCustom6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void jLabel4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel4MouseClicked
-        // TODO add your handling code here:
-        javax.swing.JPopupMenu pop = (javax.swing.JPopupMenu)
-            javax.swing.SwingUtilities.getAncestorOfClass(javax.swing.JPopupMenu.class, this);
-        if (pop != null) {
-            pop.setVisible(false);   // tutup popup
-        }
-    }//GEN-LAST:event_jLabel4MouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;

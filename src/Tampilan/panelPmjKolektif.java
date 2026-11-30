@@ -23,7 +23,7 @@ public class panelPmjKolektif extends javax.swing.JPanel {
     public panelPmjKolektif() {
         initComponents();
         
-        
+        inisiasiPanel();
         jDateChooser1.setBorder(null);
         ((JTextField) jDateChooser1.getDateEditor().getUiComponent()).setBorder(null);
         jDateChooser2.setBorder(null);
@@ -42,6 +42,11 @@ public class panelPmjKolektif extends javax.swing.JPanel {
             }
         }
     }
+   
+   void inisiasiPanel(){
+        cardLayout = (CardLayout)panelUtama.getLayout();
+        panelUtama.add(new popUpDaftarSiswa(), "daftarSiswa");
+   }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -97,6 +102,9 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         jScrollPane3 = new javax.swing.JScrollPane();
         jList3 = new javax.swing.JList<>();
         panelCustom2 = new custom.PanelCustom();
+        panelCustom12 = new custom.PanelCustom();
+        panelCustom18 = new custom.PanelCustom();
+        panelUtama = new custom.PanelCustom();
 
         setBackground(new java.awt.Color(221, 240, 251));
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(221, 240, 251), 30));
@@ -684,17 +692,46 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         panelCustom2.setRoundBottomRight(30);
         panelCustom2.setRoundTopLeft(30);
         panelCustom2.setRoundTopRight(30);
+        panelCustom2.setLayout(new java.awt.BorderLayout());
 
-        javax.swing.GroupLayout panelCustom2Layout = new javax.swing.GroupLayout(panelCustom2);
-        panelCustom2.setLayout(panelCustom2Layout);
-        panelCustom2Layout.setHorizontalGroup(
-            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        panelCustom12.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom12.setPreferredSize(new java.awt.Dimension(590, 20));
+        panelCustom12.setRoundTopLeft(30);
+        panelCustom12.setRoundTopRight(30);
+
+        javax.swing.GroupLayout panelCustom12Layout = new javax.swing.GroupLayout(panelCustom12);
+        panelCustom12.setLayout(panelCustom12Layout);
+        panelCustom12Layout.setHorizontalGroup(
+            panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 590, Short.MAX_VALUE)
         );
-        panelCustom2Layout.setVerticalGroup(
-            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 669, Short.MAX_VALUE)
+        panelCustom12Layout.setVerticalGroup(
+            panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 20, Short.MAX_VALUE)
         );
+
+        panelCustom2.add(panelCustom12, java.awt.BorderLayout.PAGE_START);
+
+        panelCustom18.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom18.setPreferredSize(new java.awt.Dimension(590, 20));
+        panelCustom18.setRoundBottomLeft(30);
+        panelCustom18.setRoundBottomRight(30);
+
+        javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
+        panelCustom18.setLayout(panelCustom18Layout);
+        panelCustom18Layout.setHorizontalGroup(
+            panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 590, Short.MAX_VALUE)
+        );
+        panelCustom18Layout.setVerticalGroup(
+            panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 20, Short.MAX_VALUE)
+        );
+
+        panelCustom2.add(panelCustom18, java.awt.BorderLayout.PAGE_END);
+
+        panelUtama.setLayout(new java.awt.CardLayout());
+        panelCustom2.add(panelUtama, java.awt.BorderLayout.CENTER);
 
         JPanel.add(panelCustom2, java.awt.BorderLayout.CENTER);
 
@@ -711,6 +748,7 @@ public class panelPmjKolektif extends javax.swing.JPanel {
 
     private void jLabel10MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel10MouseClicked
         // TODO add your handling code here:
+        cardLayout.show(panelUtama, "daftarSiswa");
         
     }//GEN-LAST:event_jLabel10MouseClicked
 
@@ -749,10 +787,12 @@ public class panelPmjKolektif extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
     private custom.PanelCustom panelCustom11;
+    private custom.PanelCustom panelCustom12;
     private custom.PanelCustom panelCustom13;
     private custom.PanelCustom panelCustom14;
     private custom.PanelCustom panelCustom15;
     private custom.PanelCustom panelCustom16;
+    private custom.PanelCustom panelCustom18;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom20;
     private custom.PanelCustom panelCustom3;
@@ -762,5 +802,6 @@ public class panelPmjKolektif extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
     private custom.PanelCustom panelCustom9;
+    private custom.PanelCustom panelUtama;
     // End of variables declaration//GEN-END:variables
 }
