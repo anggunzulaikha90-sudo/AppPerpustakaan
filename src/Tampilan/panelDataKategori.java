@@ -384,7 +384,7 @@ public class panelDataKategori extends javax.swing.JPanel {
 
         jTextField1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jTextField1.setForeground(new java.awt.Color(153, 153, 153));
-        jTextField1.setText("Nama atau ID siswa");
+        jTextField1.setText("Ketik untuk mencari");
         jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
         jTextField1.addActionListener(this::jTextField1ActionPerformed);
 
