@@ -31,6 +31,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom1 = new custom.PanelCustom();
         panelCustom2 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
         panelCustom18 = new custom.PanelCustom();
@@ -67,21 +68,32 @@ public class popUpCariBuku extends javax.swing.JPanel {
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel2.setText("Pilih Buku");
 
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Arrow Pointing Left (1).png"))); // NOI18N
+        jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel1MouseClicked(evt);
+            }
+        });
+
         javax.swing.GroupLayout panelCustom2Layout = new javax.swing.GroupLayout(panelCustom2);
         panelCustom2.setLayout(panelCustom2Layout);
         panelCustom2Layout.setHorizontalGroup(
             panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGap(17, 17, 17)
+                .addGap(22, 22, 22)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2)
-                .addContainerGap(487, Short.MAX_VALUE))
+                .addContainerGap(440, Short.MAX_VALUE))
         );
         panelCustom2Layout.setVerticalGroup(
             panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom2Layout.createSequentialGroup()
                 .addGap(17, 17, 17)
-                .addComponent(jLabel2)
-                .addContainerGap(28, Short.MAX_VALUE))
+                .addGroup(panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(jLabel1))
+                .addContainerGap(23, Short.MAX_VALUE))
         );
 
         panelCustom1.add(panelCustom2, java.awt.BorderLayout.PAGE_START);
@@ -345,10 +357,20 @@ public class popUpCariBuku extends javax.swing.JPanel {
         add(panelCustom6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked
+        // TODO add your handling code here:
+        java.awt.Container parent = this.getParent();
+        if (parent != null && parent.getLayout() instanceof java.awt.CardLayout)
+        {java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
+        card.show(parent, "daftarPinjam");
+        }
+    }//GEN-LAST:event_jLabel1MouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.ButtonCustom buttonCustom2;
     private custom.ButtonCustom buttonCustom3;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;

@@ -36,9 +36,10 @@ public class panelPmjMandiri extends javax.swing.JPanel {
      
    void inisiasiPanel(){
         cardLayout = (CardLayout)panelUtama.getLayout();
+        panelUtama.add(new popUpDaftarPeminjaman(), "daftarPinjam");
         panelUtama.add(new popUpPilihSiswa(), "pilihSiswa");
         panelUtama.add(new popUpCariBuku(), "cariBuku");
-        panelUtama.add(new popUpDaftarPeminjaman(), "daftarPinjam");
+        
    }
     /**
      * This method is called from within the constructor to initialize the form.

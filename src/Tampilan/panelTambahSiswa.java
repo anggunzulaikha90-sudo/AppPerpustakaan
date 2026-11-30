@@ -55,7 +55,10 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         panelCustom11 = new custom.PanelCustom();
         panelCustom8 = new custom.PanelCustom();
         jTextField1 = new javax.swing.JTextField();
+        panelCustom14 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
+        panelCustom15 = new custom.PanelCustom();
+        panelCustom17 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
 
@@ -372,15 +375,28 @@ public class panelTambahSiswa extends javax.swing.JPanel {
 
         panelCustom1.add(panelCustom3, java.awt.BorderLayout.PAGE_START);
 
-        panelCustom4.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
-        panelCustom4.setRoundBottomLeft(30);
-        panelCustom4.setRoundBottomRight(30);
-        panelCustom4.setRoundTopLeft(30);
-        panelCustom4.setRoundTopRight(30);
-        panelCustom4.setLayout(new java.awt.CardLayout());
+        panelCustom14.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom14.setRoundBottomLeft(30);
+        panelCustom14.setRoundBottomRight(30);
+        panelCustom14.setLayout(new java.awt.BorderLayout());
 
-        jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 260));
+        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 270));
+        panelCustom4.setLayout(new java.awt.BorderLayout());
+
+        panelCustom15.setLayout(new java.awt.BorderLayout());
+
+        panelCustom17.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom17.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
+        panelCustom17.setMinimumSize(new java.awt.Dimension(140, 400));
+        panelCustom17.setPreferredSize(new java.awt.Dimension(140, 400));
+        panelCustom17.setRoundBottomLeft(30);
+        panelCustom17.setRoundBottomRight(30);
+        panelCustom17.setRoundTopLeft(30);
+        panelCustom17.setRoundTopRight(30);
+        panelCustom17.setLayout(new java.awt.CardLayout());
+
+        jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 490));
+        jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
         jTable2.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -395,9 +411,15 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         ));
         jScrollPane2.setViewportView(jTable2);
 
-        panelCustom4.add(jScrollPane2, "card2");
+        panelCustom17.add(jScrollPane2, "card2");
 
-        panelCustom1.add(panelCustom4, java.awt.BorderLayout.CENTER);
+        panelCustom15.add(panelCustom17, java.awt.BorderLayout.CENTER);
+
+        panelCustom4.add(panelCustom15, java.awt.BorderLayout.CENTER);
+
+        panelCustom14.add(panelCustom4, java.awt.BorderLayout.PAGE_START);
+
+        panelCustom1.add(panelCustom14, java.awt.BorderLayout.CENTER);
 
         panelCustom13.add(panelCustom1, java.awt.BorderLayout.CENTER);
 
@@ -435,6 +457,9 @@ public class panelTambahSiswa extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom11;
     private custom.PanelCustom panelCustom12;
     private custom.PanelCustom panelCustom13;
+    private custom.PanelCustom panelCustom14;
+    private custom.PanelCustom panelCustom15;
+    private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;
