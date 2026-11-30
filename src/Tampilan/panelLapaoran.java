@@ -24,9 +24,8 @@ public class panelLapaoran extends javax.swing.JPanel {
         inisiasiPanel();
     }
      void inisiasiPanel(){
-        cardLayout = (CardLayout)subSiswa.getLayout();
-        subSiswa.add(new panelTambahSiswa(), "tambahSiswa");
-        subSiswa.add(new panelSiswaNaikKelas(), "naikKelas");
+        
+        
         
     }
    
