@@ -56,9 +56,15 @@ public class FrameMain1 extends javax.swing.JFrame {
     void inisiasiPanel(){
         cardLayout = (CardLayout)panelUtama.getLayout();
         panelUtama.add(new panelDashboard(), "dashboard");
+        panelUtama.add(new panelDataGuru(), "Guru");
+        panelUtama.add(new panelDataKelas(), "kelas");
         panelUtama.add(new panelDataMasterSiswa(), "DataMasterSiswa");
-        panelUtama.add(new panelPmjMandiri(), "pmjMandiri");
+        panelUtama.add(new panelDataKategori(), "kategori");
+        panelUtama.add(new panelDataBuku(), "buku");
         panelUtama.add(new panelPmjKolektif(), "pmjKolektif");
+        panelUtama.add(new panelPmjMandiri(), "pmjMandiri");
+        panelUtama.add(new panelLaporan(), "laporan");
+        
     }
 
     
@@ -716,11 +722,13 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKategoriActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bKategori);
+        cardLayout.show(panelUtama, "kategori");
     }//GEN-LAST:event_bKategoriActionPerformed
 
     private void bBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBukuActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bBuku);
+        cardLayout.show(panelUtama, "buku");
     }//GEN-LAST:event_bBukuActionPerformed
 
     private void bDataMaster2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bDataMaster2ActionPerformed
@@ -739,6 +747,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuruActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bGuru);
+        cardLayout.show(panelUtama, "Guru");
         
     }//GEN-LAST:event_bGuruActionPerformed
 
@@ -783,6 +792,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelasActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bKelas);
+        cardLayout.show(panelUtama, "kelas");
     }//GEN-LAST:event_bKelasActionPerformed
 
     private void bPmjMandiriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPmjMandiriActionPerformed

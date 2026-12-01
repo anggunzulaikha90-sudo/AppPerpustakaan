@@ -13,13 +13,13 @@ import java.awt.CardLayout;
  *
  * @author ANGGUN Z
  */
-public class panelLapaoran extends javax.swing.JPanel {
+public class panelLaporan extends javax.swing.JPanel {
 
     private  CardLayout cardLayout;
     /**
      * Creates new form dashboard
      */
-    public panelLapaoran() {
+    public panelLaporan() {
         initComponents();
         inisiasiPanel();
     }

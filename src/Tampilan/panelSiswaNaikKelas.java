@@ -31,8 +31,6 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
 
         panelCustom12 = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
-        panelCustom2 = new custom.PanelCustom();
-        jLabel1 = new javax.swing.JLabel();
         panelCustom5 = new custom.PanelCustom();
         buttonCustom1 = new custom.ButtonCustom();
         buttonCustom4 = new custom.ButtonCustom();
@@ -43,6 +41,8 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
         jLabel4 = new javax.swing.JLabel();
         panelCustom10 = new custom.PanelCustom();
         jComboBox2 = new javax.swing.JComboBox<>();
+        panelCustom2 = new custom.PanelCustom();
+        jLabel1 = new javax.swing.JLabel();
         panelCustom1 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
@@ -75,33 +75,6 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
         panelCustom6.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom6.setStrokeWidth(2);
         panelCustom6.setLayout(new java.awt.BorderLayout());
-
-        panelCustom2.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom2.setPreferredSize(new java.awt.Dimension(300, 40));
-        panelCustom2.setRoundTopLeft(30);
-        panelCustom2.setRoundTopRight(30);
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
-        jLabel1.setText("Pengaturan Naik Kelas");
-
-        javax.swing.GroupLayout panelCustom2Layout = new javax.swing.GroupLayout(panelCustom2);
-        panelCustom2.setLayout(panelCustom2Layout);
-        panelCustom2Layout.setHorizontalGroup(
-            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jLabel1)
-                .addContainerGap(106, Short.MAX_VALUE))
-        );
-        panelCustom2Layout.setVerticalGroup(
-            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom2Layout.createSequentialGroup()
-                .addContainerGap(10, Short.MAX_VALUE)
-                .addComponent(jLabel1)
-                .addContainerGap())
-        );
-
-        panelCustom6.add(panelCustom2, java.awt.BorderLayout.PAGE_START);
 
         panelCustom5.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom5.setPreferredSize(new java.awt.Dimension(300, 170));
@@ -143,6 +116,8 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
 
         panelCustom7.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom7.setPreferredSize(new java.awt.Dimension(300, 230));
+        panelCustom7.setRoundTopLeft(30);
+        panelCustom7.setRoundTopRight(30);
 
         jLabel2.setText("Kelas Asal");
 
@@ -204,6 +179,31 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
+        panelCustom2.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom2.setPreferredSize(new java.awt.Dimension(300, 40));
+        panelCustom2.setRoundTopLeft(30);
+        panelCustom2.setRoundTopRight(30);
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
+        jLabel1.setText("Pengaturan Naik Kelas");
+
+        javax.swing.GroupLayout panelCustom2Layout = new javax.swing.GroupLayout(panelCustom2);
+        panelCustom2.setLayout(panelCustom2Layout);
+        panelCustom2Layout.setHorizontalGroup(
+            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1)
+                .addContainerGap(114, Short.MAX_VALUE))
+        );
+        panelCustom2Layout.setVerticalGroup(
+            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom2Layout.createSequentialGroup()
+                .addContainerGap(10, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout panelCustom7Layout = new javax.swing.GroupLayout(panelCustom7);
         panelCustom7.setLayout(panelCustom7Layout);
         panelCustom7Layout.setHorizontalGroup(
@@ -215,12 +215,18 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
                     .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel2)
                     .addComponent(panelCustom9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(20, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom7Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(panelCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
         panelCustom7Layout.setVerticalGroup(
             panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom7Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
+                .addContainerGap()
+                .addComponent(panelCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addComponent(jLabel2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(panelCustom9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -249,7 +255,7 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
         panelCustom3.setLayout(new java.awt.BorderLayout());
 
         jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel3.setText("    Cari siswa");
+        jLabel3.setText("    Cari Kelas");
         jLabel3.setPreferredSize(new java.awt.Dimension(83, 40));
         panelCustom3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
@@ -269,7 +275,7 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
 
         jTextField1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jTextField1.setForeground(new java.awt.Color(153, 153, 153));
-        jTextField1.setText("Nama atau ID siswa");
+        jTextField1.setText("Cari nama kelas");
         jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
         jTextField1.addActionListener(this::jTextField1ActionPerformed);
 

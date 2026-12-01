@@ -2,7 +2,7 @@ package Tampilan;
 
 
 
-import java.awt.CardLayout;
+
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -15,20 +15,15 @@ import java.awt.CardLayout;
  */
 public class panelDataKategori extends javax.swing.JPanel {
 
-    private  CardLayout cardLayout;
+    
     /**
      * Creates new form dashboard
      */
     public panelDataKategori() {
         initComponents();
-        inisiasiPanel();
-    }
-     void inisiasiPanel(){
-        cardLayout = (CardLayout)subSiswa.getLayout();
-        subSiswa.add(new panelTambahSiswa(), "tambahSiswa");
-        subSiswa.add(new panelSiswaNaikKelas(), "naikKelas");
         
     }
+     
    
     /**
      * This method is called from within the constructor to initialize the form.
