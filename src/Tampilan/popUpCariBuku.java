@@ -248,7 +248,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
 
         jLabel5.setText("Kode Buku");
 
-        panelCustom7.setBackground(new java.awt.Color(153, 255, 153));
+        panelCustom7.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom7.setRoundBottomLeft(20);
         panelCustom7.setRoundBottomRight(20);
         panelCustom7.setRoundTopLeft(20);
@@ -256,7 +256,6 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom7.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom7.setStrokeWidth(1);
 
-        jTextField2.setBackground(new java.awt.Color(153, 255, 153));
         jTextField2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom7Layout = new javax.swing.GroupLayout(panelCustom7);

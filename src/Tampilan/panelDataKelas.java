@@ -40,7 +40,6 @@ public class panelDataKelas extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
         JPanel = new custom.PanelCustom();
-        subSiswa = new custom.PanelCustom();
         jPanel2 = new javax.swing.JPanel();
         panelCustom12 = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
@@ -136,13 +135,6 @@ public class panelDataKelas extends javax.swing.JPanel {
         JPanel.setRoundTopLeft(30);
         JPanel.setRoundTopRight(30);
         JPanel.setLayout(new java.awt.BorderLayout());
-
-        subSiswa.setBackground(new java.awt.Color(221, 240, 251));
-        subSiswa.setPreferredSize(new java.awt.Dimension(964, 540));
-        subSiswa.setRoundBottomLeft(30);
-        subSiswa.setRoundBottomRight(30);
-        subSiswa.setRoundTopLeft(30);
-        subSiswa.setRoundTopRight(30);
 
         jPanel2.setBackground(new java.awt.Color(221, 240, 251));
         jPanel2.setMinimumSize(new java.awt.Dimension(964, 500));
@@ -549,28 +541,7 @@ public class panelDataKelas extends javax.swing.JPanel {
 
         jPanel2.add(panelCustom12, java.awt.BorderLayout.PAGE_START);
 
-        javax.swing.GroupLayout subSiswaLayout = new javax.swing.GroupLayout(subSiswa);
-        subSiswa.setLayout(subSiswaLayout);
-        subSiswaLayout.setHorizontalGroup(
-            subSiswaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 976, Short.MAX_VALUE)
-            .addGroup(subSiswaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, subSiswaLayout.createSequentialGroup()
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-        );
-        subSiswaLayout.setVerticalGroup(
-            subSiswaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 540, Short.MAX_VALUE)
-            .addGroup(subSiswaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(subSiswaLayout.createSequentialGroup()
-                    .addContainerGap()
-                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, 528, Short.MAX_VALUE)
-                    .addContainerGap()))
-        );
-
-        JPanel.add(subSiswa, java.awt.BorderLayout.PAGE_START);
+        JPanel.add(jPanel2, java.awt.BorderLayout.CENTER);
 
         add(JPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
@@ -632,6 +603,5 @@ public class panelDataKelas extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
     private custom.PanelCustom panelCustom9;
-    private custom.PanelCustom subSiswa;
     // End of variables declaration//GEN-END:variables
 }
