@@ -498,7 +498,7 @@
                         <EmptyBorder bottom="0" left="10" right="0" top="0"/>
                       </Border>
                       <Border PropertyName="inside" info="org.netbeans.modules.form.compat2.border.MatteColorBorderInfo">
-                        <MatteColorBorder bottom="0" left="2" right="0" top="0">
+                        <MatteColorBorder bottom="0" left="1" right="0" top="0">
                           <Color PropertyName="color" blue="6b" green="6f" red="1f" type="rgb"/>
                         </MatteColorBorder>
                       </Border>
@@ -526,7 +526,7 @@
                               <Component id="bGuru" alignment="0" max="32767" attributes="0"/>
                               <Component id="bBuku" alignment="0" max="32767" attributes="0"/>
                           </Group>
-                          <EmptySpace pref="27" max="32767" attributes="0"/>
+                          <EmptySpace pref="28" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
@@ -739,7 +739,7 @@
                         <EmptyBorder bottom="0" left="10" right="0" top="0"/>
                       </Border>
                       <Border PropertyName="inside" info="org.netbeans.modules.form.compat2.border.MatteColorBorderInfo">
-                        <MatteColorBorder bottom="0" left="2" right="0" top="0">
+                        <MatteColorBorder bottom="0" left="1" right="0" top="0">
                           <Color PropertyName="color" blue="6b" green="6f" red="1f" type="rgb"/>
                         </MatteColorBorder>
                       </Border>
@@ -766,7 +766,7 @@
                               <Component id="bPmjMandiri" alignment="0" max="32767" attributes="0"/>
                               <Component id="bPmjKolektif" alignment="0" max="32767" attributes="0"/>
                           </Group>
-                          <EmptySpace min="0" pref="5" max="32767" attributes="0"/>
+                          <EmptySpace min="0" pref="6" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
@@ -946,7 +946,7 @@
                         <EmptyBorder bottom="0" left="10" right="0" top="0"/>
                       </Border>
                       <Border PropertyName="inside" info="org.netbeans.modules.form.compat2.border.MatteColorBorderInfo">
-                        <MatteColorBorder bottom="0" left="2" right="0" top="0">
+                        <MatteColorBorder bottom="0" left="1" right="0" top="0">
                           <Color PropertyName="color" blue="6b" green="6f" red="1f" type="rgb"/>
                         </MatteColorBorder>
                       </Border>
@@ -972,7 +972,7 @@
                               <Component id="bLaporanPmj" alignment="0" max="32767" attributes="0"/>
                               <Component id="bLaporanPmg" alignment="0" max="32767" attributes="0"/>
                           </Group>
-                          <EmptySpace pref="20" max="32767" attributes="0"/>
+                          <EmptySpace pref="21" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>

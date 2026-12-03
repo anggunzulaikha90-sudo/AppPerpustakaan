@@ -29,145 +29,155 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     private void initComponents() {
 
         panelCustom1 = new custom.PanelCustom();
-        panelCustom2 = new custom.PanelCustom();
-        jLabel2 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
-        panelCustom4 = new custom.PanelCustom();
-        jTextField1 = new javax.swing.JTextField();
-        panelCustom5 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
-        panelCustom6 = new custom.PanelCustom();
-        panelCustom7 = new custom.PanelCustom();
-        panelCustom20 = new custom.PanelCustom();
+        jPanel5 = new javax.swing.JPanel();
+        panelCustom11 = new custom.PanelCustom();
+        panelCustom8 = new custom.PanelCustom();
+        jTextField1 = new javax.swing.JTextField();
+        panelCustom16 = new custom.PanelCustom();
+        jLabel6 = new javax.swing.JLabel();
+        panelCustom13 = new custom.PanelCustom();
+        panelCustom4 = new custom.PanelCustom();
+        panelCustom14 = new custom.PanelCustom();
+        panelCustom17 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
 
-        panelCustom1.setPreferredSize(new java.awt.Dimension(590, 119));
+        panelCustom1.setRoundBottomLeft(30);
+        panelCustom1.setRoundBottomRight(30);
+        panelCustom1.setRoundTopLeft(30);
+        panelCustom1.setRoundTopRight(30);
         panelCustom1.setLayout(new java.awt.BorderLayout());
 
-        panelCustom2.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom2.setPreferredSize(new java.awt.Dimension(590, 70));
-
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel2.setText("Daftar Peminjaman Kolektif");
-
-        javax.swing.GroupLayout panelCustom2Layout = new javax.swing.GroupLayout(panelCustom2);
-        panelCustom2.setLayout(panelCustom2Layout);
-        panelCustom2Layout.setHorizontalGroup(
-            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel2)
-                .addContainerGap(334, Short.MAX_VALUE))
-        );
-        panelCustom2Layout.setVerticalGroup(
-            panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(jLabel2)
-                .addContainerGap(29, Short.MAX_VALUE))
-        );
-
-        panelCustom1.add(panelCustom2, java.awt.BorderLayout.PAGE_START);
-
         panelCustom3.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom3.setPreferredSize(new java.awt.Dimension(590, 55));
+        panelCustom3.setRoundBottomLeft(30);
+        panelCustom3.setRoundBottomRight(30);
+        panelCustom3.setRoundTopLeft(30);
+        panelCustom3.setRoundTopRight(30);
+        panelCustom3.setLayout(new java.awt.BorderLayout());
 
-        panelCustom4.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom4.setRoundBottomLeft(30);
-        panelCustom4.setRoundBottomRight(30);
-        panelCustom4.setRoundTopLeft(30);
-        panelCustom4.setRoundTopRight(30);
-        panelCustom4.setStrokeColor(new java.awt.Color(153, 153, 153));
-        panelCustom4.setStrokeWidth(1);
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel3.setText("   Daftar Peminjaman Kolektif");
+        jLabel3.setPreferredSize(new java.awt.Dimension(83, 40));
+        panelCustom3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setText("Cari Peminjaman");
+        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel5.setLayout(new java.awt.BorderLayout());
+
+        panelCustom11.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom11.setPreferredSize(new java.awt.Dimension(580, 70));
+
+        panelCustom8.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom8.setRoundBottomLeft(20);
+        panelCustom8.setRoundBottomRight(20);
+        panelCustom8.setRoundTopLeft(20);
+        panelCustom8.setRoundTopRight(20);
+        panelCustom8.setStrokeColor(new java.awt.Color(204, 204, 204));
+        panelCustom8.setStrokeWidth(1);
+
+        jTextField1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jTextField1.setForeground(new java.awt.Color(153, 153, 153));
+        jTextField1.setText("Ketik untuk mencari");
         jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jTextField1.addActionListener(this::jTextField1ActionPerformed);
 
-        javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
-        panelCustom4.setLayout(panelCustom4Layout);
-        panelCustom4Layout.setHorizontalGroup(
-            panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom4Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(16, Short.MAX_VALUE))
+        javax.swing.GroupLayout panelCustom8Layout = new javax.swing.GroupLayout(panelCustom8);
+        panelCustom8.setLayout(panelCustom8Layout);
+        panelCustom8Layout.setHorizontalGroup(
+            panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom8Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 523, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(73, 73, 73))
         );
-        panelCustom4Layout.setVerticalGroup(
-            panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom4Layout.createSequentialGroup()
+        panelCustom8Layout.setVerticalGroup(
+            panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField1)
+                .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
-        panelCustom5.setBackground(new java.awt.Color(255, 143, 34));
-        panelCustom5.setRoundBottomLeft(15);
-        panelCustom5.setRoundBottomRight(15);
-        panelCustom5.setRoundTopLeft(15);
-        panelCustom5.setRoundTopRight(15);
+        panelCustom16.setBackground(new java.awt.Color(255, 143, 34));
+        panelCustom16.setRoundBottomLeft(15);
+        panelCustom16.setRoundBottomRight(15);
+        panelCustom16.setRoundTopLeft(15);
+        panelCustom16.setRoundTopRight(15);
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
 
-        javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
-        panelCustom5.setLayout(panelCustom5Layout);
-        panelCustom5Layout.setHorizontalGroup(
-            panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom5Layout.createSequentialGroup()
+        javax.swing.GroupLayout panelCustom16Layout = new javax.swing.GroupLayout(panelCustom16);
+        panelCustom16.setLayout(panelCustom16Layout);
+        panelCustom16Layout.setHorizontalGroup(
+            panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
-        panelCustom5Layout.setVerticalGroup(
-            panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom5Layout.createSequentialGroup()
+        panelCustom16Layout.setVerticalGroup(
+            panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
-        javax.swing.GroupLayout panelCustom3Layout = new javax.swing.GroupLayout(panelCustom3);
-        panelCustom3.setLayout(panelCustom3Layout);
-        panelCustom3Layout.setHorizontalGroup(
-            panelCustom3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom3Layout.createSequentialGroup()
-                .addGap(19, 19, 19)
-                .addComponent(panelCustom4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        javax.swing.GroupLayout panelCustom11Layout = new javax.swing.GroupLayout(panelCustom11);
+        panelCustom11.setLayout(panelCustom11Layout);
+        panelCustom11Layout.setHorizontalGroup(
+            panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom11Layout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, 545, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(panelCustom5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(22, 22, 22))
+                .addComponent(panelCustom16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-        panelCustom3Layout.setVerticalGroup(
-            panelCustom3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(panelCustom4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(panelCustom5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        panelCustom11Layout.setVerticalGroup(
+            panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom11Layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(panelCustom16, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(panelCustom11Layout.createSequentialGroup()
+                        .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 3, Short.MAX_VALUE)))
+                .addContainerGap())
         );
 
-        panelCustom1.add(panelCustom3, java.awt.BorderLayout.CENTER);
+        jPanel5.add(panelCustom11, java.awt.BorderLayout.PAGE_START);
 
-        add(panelCustom1, java.awt.BorderLayout.PAGE_START);
+        panelCustom3.add(jPanel5, java.awt.BorderLayout.CENTER);
 
-        panelCustom6.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom6.setPreferredSize(new java.awt.Dimension(590, 460));
-        panelCustom6.setLayout(new java.awt.BorderLayout());
+        panelCustom1.add(panelCustom3, java.awt.BorderLayout.PAGE_START);
 
-        panelCustom7.setPreferredSize(new java.awt.Dimension(590, 450));
-        panelCustom7.setLayout(new java.awt.BorderLayout());
+        panelCustom13.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom13.setRoundBottomLeft(30);
+        panelCustom13.setRoundBottomRight(30);
+        panelCustom13.setLayout(new java.awt.BorderLayout());
 
-        panelCustom20.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom20.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
-        panelCustom20.setMinimumSize(new java.awt.Dimension(140, 400));
-        panelCustom20.setPreferredSize(new java.awt.Dimension(140, 400));
-        panelCustom20.setRoundBottomLeft(30);
-        panelCustom20.setRoundBottomRight(30);
-        panelCustom20.setRoundTopLeft(30);
-        panelCustom20.setRoundTopRight(30);
-        panelCustom20.setLayout(new java.awt.CardLayout());
+        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 270));
+        panelCustom4.setLayout(new java.awt.BorderLayout());
 
+        panelCustom14.setLayout(new java.awt.BorderLayout());
+
+        panelCustom17.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom17.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
+        panelCustom17.setMinimumSize(new java.awt.Dimension(140, 400));
+        panelCustom17.setPreferredSize(new java.awt.Dimension(140, 400));
+        panelCustom17.setRoundBottomLeft(30);
+        panelCustom17.setRoundBottomRight(30);
+        panelCustom17.setRoundTopLeft(30);
+        panelCustom17.setRoundTopRight(30);
+        panelCustom17.setLayout(new java.awt.CardLayout());
+
+        jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 490));
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
         jTable2.setModel(new javax.swing.table.DefaultTableModel(
@@ -183,29 +193,39 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         ));
         jScrollPane2.setViewportView(jTable2);
 
-        panelCustom20.add(jScrollPane2, "card2");
+        panelCustom17.add(jScrollPane2, "card2");
 
-        panelCustom7.add(panelCustom20, java.awt.BorderLayout.CENTER);
+        panelCustom14.add(panelCustom17, java.awt.BorderLayout.CENTER);
 
-        panelCustom6.add(panelCustom7, java.awt.BorderLayout.PAGE_END);
+        panelCustom4.add(panelCustom14, java.awt.BorderLayout.CENTER);
 
-        add(panelCustom6, java.awt.BorderLayout.CENTER);
+        panelCustom13.add(panelCustom4, java.awt.BorderLayout.PAGE_START);
+
+        panelCustom1.add(panelCustom13, java.awt.BorderLayout.CENTER);
+
+        add(panelCustom1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JPanel jPanel5;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;
     private custom.PanelCustom panelCustom1;
-    private custom.PanelCustom panelCustom2;
-    private custom.PanelCustom panelCustom20;
+    private custom.PanelCustom panelCustom11;
+    private custom.PanelCustom panelCustom13;
+    private custom.PanelCustom panelCustom14;
+    private custom.PanelCustom panelCustom16;
+    private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;
-    private custom.PanelCustom panelCustom5;
-    private custom.PanelCustom panelCustom6;
-    private custom.PanelCustom panelCustom7;
+    private custom.PanelCustom panelCustom8;
     // End of variables declaration//GEN-END:variables
 }

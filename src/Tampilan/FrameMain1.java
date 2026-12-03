@@ -63,8 +63,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelDataBuku(), "buku");
         panelUtama.add(new panelPmjKolektif(), "pmjKolektif");
         panelUtama.add(new panelPmjMandiri(), "pmjMandiri");
-        panelUtama.add(new panelLaporan(), "laporan");
-        
+        panelUtama.add(new panelPgbMandiri(), "pgbMandiri");
+        panelUtama.add(new panelPgbKolektif(), "pgbKolektif");
     }
 
     
@@ -377,7 +377,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         sideBar1.add(bDataMaster2);
 
         subDataMaster.setBackground(new java.awt.Color(255, 233, 168));
-        subDataMaster.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0), javax.swing.BorderFactory.createMatteBorder(0, 2, 0, 0, new java.awt.Color(31, 111, 107))));
+        subDataMaster.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0), javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(31, 111, 107))));
         subDataMaster.setPreferredSize(new java.awt.Dimension(210, 200));
         subDataMaster.setRoundBottomLeft(30);
         subDataMaster.setRoundBottomRight(30);
@@ -462,7 +462,7 @@ public class FrameMain1 extends javax.swing.JFrame {
                     .addComponent(bKelas, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(bGuru, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(bBuku, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(27, Short.MAX_VALUE))
+                .addContainerGap(28, Short.MAX_VALUE))
         );
         subDataMasterLayout.setVerticalGroup(
             subDataMasterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -498,7 +498,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         sideBar1.add(bTransaksi4);
 
         subTransaksi.setBackground(new java.awt.Color(255, 233, 168));
-        subTransaksi.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0), javax.swing.BorderFactory.createMatteBorder(0, 2, 0, 0, new java.awt.Color(31, 111, 107))));
+        subTransaksi.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0), javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(31, 111, 107))));
         subTransaksi.setPreferredSize(new java.awt.Dimension(210, 170));
         subTransaksi.setRoundBottomLeft(30);
         subTransaksi.setRoundBottomRight(30);
@@ -568,7 +568,7 @@ public class FrameMain1 extends javax.swing.JFrame {
                     .addComponent(bPgbKolektif, javax.swing.GroupLayout.DEFAULT_SIZE, 187, Short.MAX_VALUE)
                     .addComponent(bPmjMandiri, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(bPmjKolektif, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(0, 5, Short.MAX_VALUE))
+                .addGap(0, 6, Short.MAX_VALUE))
         );
         subTransaksiLayout.setVerticalGroup(
             subTransaksiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -602,7 +602,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         sideBar1.add(bLaporan5);
 
         subLaporan.setBackground(new java.awt.Color(255, 233, 168));
-        subLaporan.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0), javax.swing.BorderFactory.createMatteBorder(0, 2, 0, 0, new java.awt.Color(31, 111, 107))));
+        subLaporan.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 0), javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 0, new java.awt.Color(31, 111, 107))));
         subLaporan.setPreferredSize(new java.awt.Dimension(210, 120));
         subLaporan.setRoundBottomLeft(30);
         subLaporan.setRoundBottomRight(30);
@@ -657,7 +657,7 @@ public class FrameMain1 extends javax.swing.JFrame {
                     .addComponent(bLaporanMaster, javax.swing.GroupLayout.DEFAULT_SIZE, 172, Short.MAX_VALUE)
                     .addComponent(bLaporanPmj, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(bLaporanPmg, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(20, Short.MAX_VALUE))
+                .addContainerGap(21, Short.MAX_VALUE))
         );
         subLaporanLayout.setVerticalGroup(
             subLaporanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -760,6 +760,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bPgbKolektifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPgbKolektifActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bPgbKolektif);
+         cardLayout.show(panelUtama, "pgbKolektif");
     }//GEN-LAST:event_bPgbKolektifActionPerformed
 
     private void bLaporanMasterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanMasterActionPerformed
@@ -804,6 +805,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bPgbMandiriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPgbMandiriActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bPgbMandiri);
+        cardLayout.show(panelUtama, "pgbMandiri");
     }//GEN-LAST:event_bPgbMandiriActionPerformed
 
     /**
