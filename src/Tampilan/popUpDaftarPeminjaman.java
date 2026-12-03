@@ -187,7 +187,7 @@ public class popUpDaftarPeminjaman extends javax.swing.JPanel {
 
         panelCustom7.add(panelCustom20, java.awt.BorderLayout.CENTER);
 
-        panelCustom6.add(panelCustom7, java.awt.BorderLayout.PAGE_END);
+        panelCustom6.add(panelCustom7, java.awt.BorderLayout.NORTH);
 
         add(panelCustom6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents

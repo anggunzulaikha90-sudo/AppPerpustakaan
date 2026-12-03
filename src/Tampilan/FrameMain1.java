@@ -55,7 +55,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     
     void inisiasiPanel(){
         cardLayout = (CardLayout)panelUtama.getLayout();
-        panelUtama.add(new panelDashboard(), "dashboard");
+        panelUtama.add(new panelDashboard1(), "dashboard");
         panelUtama.add(new panelDataGuru(), "Guru");
         panelUtama.add(new panelDataKelas(), "kelas");
         panelUtama.add(new panelDataMasterSiswa(), "DataMasterSiswa");

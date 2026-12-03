@@ -28,7 +28,6 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        panelCustom1 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
@@ -37,21 +36,14 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         jTextField1 = new javax.swing.JTextField();
         panelCustom16 = new custom.PanelCustom();
         jLabel6 = new javax.swing.JLabel();
-        panelCustom13 = new custom.PanelCustom();
-        panelCustom4 = new custom.PanelCustom();
-        panelCustom14 = new custom.PanelCustom();
-        panelCustom17 = new custom.PanelCustom();
+        panelCustom6 = new custom.PanelCustom();
+        panelCustom7 = new custom.PanelCustom();
+        panelCustom20 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
-
-        panelCustom1.setRoundBottomLeft(30);
-        panelCustom1.setRoundBottomRight(30);
-        panelCustom1.setRoundTopLeft(30);
-        panelCustom1.setRoundTopRight(30);
-        panelCustom1.setLayout(new java.awt.BorderLayout());
 
         panelCustom3.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom3.setRoundBottomLeft(30);
@@ -155,29 +147,25 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
 
         panelCustom3.add(jPanel5, java.awt.BorderLayout.CENTER);
 
-        panelCustom1.add(panelCustom3, java.awt.BorderLayout.PAGE_START);
+        add(panelCustom3, java.awt.BorderLayout.PAGE_START);
 
-        panelCustom13.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom13.setRoundBottomLeft(30);
-        panelCustom13.setRoundBottomRight(30);
-        panelCustom13.setLayout(new java.awt.BorderLayout());
+        panelCustom6.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom6.setPreferredSize(new java.awt.Dimension(590, 460));
+        panelCustom6.setLayout(new java.awt.BorderLayout());
 
-        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 270));
-        panelCustom4.setLayout(new java.awt.BorderLayout());
+        panelCustom7.setPreferredSize(new java.awt.Dimension(590, 450));
+        panelCustom7.setLayout(new java.awt.BorderLayout());
 
-        panelCustom14.setLayout(new java.awt.BorderLayout());
+        panelCustom20.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom20.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
+        panelCustom20.setMinimumSize(new java.awt.Dimension(140, 400));
+        panelCustom20.setPreferredSize(new java.awt.Dimension(140, 400));
+        panelCustom20.setRoundBottomLeft(30);
+        panelCustom20.setRoundBottomRight(30);
+        panelCustom20.setRoundTopLeft(30);
+        panelCustom20.setRoundTopRight(30);
+        panelCustom20.setLayout(new java.awt.CardLayout());
 
-        panelCustom17.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom17.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
-        panelCustom17.setMinimumSize(new java.awt.Dimension(140, 400));
-        panelCustom17.setPreferredSize(new java.awt.Dimension(140, 400));
-        panelCustom17.setRoundBottomLeft(30);
-        panelCustom17.setRoundBottomRight(30);
-        panelCustom17.setRoundTopLeft(30);
-        panelCustom17.setRoundTopRight(30);
-        panelCustom17.setLayout(new java.awt.CardLayout());
-
-        jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 490));
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
         jTable2.setModel(new javax.swing.table.DefaultTableModel(
@@ -193,17 +181,13 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         ));
         jScrollPane2.setViewportView(jTable2);
 
-        panelCustom17.add(jScrollPane2, "card2");
+        panelCustom20.add(jScrollPane2, "card2");
 
-        panelCustom14.add(panelCustom17, java.awt.BorderLayout.CENTER);
+        panelCustom7.add(panelCustom20, java.awt.BorderLayout.CENTER);
 
-        panelCustom4.add(panelCustom14, java.awt.BorderLayout.CENTER);
+        panelCustom6.add(panelCustom7, java.awt.BorderLayout.NORTH);
 
-        panelCustom13.add(panelCustom4, java.awt.BorderLayout.PAGE_START);
-
-        panelCustom1.add(panelCustom13, java.awt.BorderLayout.CENTER);
-
-        add(panelCustom1, java.awt.BorderLayout.CENTER);
+        add(panelCustom6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
@@ -218,14 +202,12 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;
-    private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom11;
-    private custom.PanelCustom panelCustom13;
-    private custom.PanelCustom panelCustom14;
     private custom.PanelCustom panelCustom16;
-    private custom.PanelCustom panelCustom17;
+    private custom.PanelCustom panelCustom20;
     private custom.PanelCustom panelCustom3;
-    private custom.PanelCustom panelCustom4;
+    private custom.PanelCustom panelCustom6;
+    private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
     // End of variables declaration//GEN-END:variables
 }
