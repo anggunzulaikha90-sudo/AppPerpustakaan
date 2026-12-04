@@ -65,8 +65,9 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelPmjMandiri(), "pmjMandiri");
         panelUtama.add(new panelPgbMandiri(), "pgbMandiri");
         panelUtama.add(new panelPgbKolektif(), "pgbKolektif");
+        panelUtama.add(new panelLaporanDataMaster(), "laporanDataMaster");
         panelUtama.add(new panelLaporanPeminjaman(), "laporanPeminjaman");
-        
+        panelUtama.add(new panelLaporanPengembalian(), "laporanPengembalian");
     }
 
     
@@ -766,11 +767,13 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bLaporanMasterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanMasterActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bLaporanMaster);
+        cardLayout.show(panelUtama, "laporanDataMaster");
     }//GEN-LAST:event_bLaporanMasterActionPerformed
 
     private void bLaporanPmgActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanPmgActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bLaporanPmg);
+        cardLayout.show(panelUtama, "laporanPengembalian");
     }//GEN-LAST:event_bLaporanPmgActionPerformed
 
     private void bTransaksi4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTransaksi4ActionPerformed
