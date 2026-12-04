@@ -489,7 +489,7 @@ public class panelDataGuru extends javax.swing.JPanel {
         panelCustom13.setRoundBottomRight(30);
         panelCustom13.setLayout(new java.awt.BorderLayout());
 
-        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 270));
+        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 370));
         panelCustom4.setLayout(new java.awt.BorderLayout());
 
         panelCustom14.setLayout(new java.awt.BorderLayout());
@@ -497,7 +497,7 @@ public class panelDataGuru extends javax.swing.JPanel {
         panelCustom17.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom17.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
         panelCustom17.setMinimumSize(new java.awt.Dimension(140, 400));
-        panelCustom17.setPreferredSize(new java.awt.Dimension(140, 400));
+        panelCustom17.setPreferredSize(new java.awt.Dimension(140, 500));
         panelCustom17.setRoundBottomLeft(30);
         panelCustom17.setRoundBottomRight(30);
         panelCustom17.setRoundTopLeft(30);
@@ -569,7 +569,6 @@ public class panelDataGuru extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel4;
@@ -592,7 +591,6 @@ public class panelDataGuru extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom15;
     private custom.PanelCustom panelCustom16;
     private custom.PanelCustom panelCustom17;
-    private custom.PanelCustom panelCustom19;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;

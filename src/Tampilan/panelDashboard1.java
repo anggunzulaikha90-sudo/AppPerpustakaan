@@ -142,14 +142,14 @@ public class panelDashboard1 extends javax.swing.JPanel {
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(22, 22, 22)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2)
-                    .addComponent(jLabel1)
-                    .addComponent(jLabel12))
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jLabel12)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel3)
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addContainerGap(41, Short.MAX_VALUE))
         );
 
         add(jPanel1, java.awt.BorderLayout.NORTH);
@@ -627,11 +627,11 @@ public class panelDashboard1 extends javax.swing.JPanel {
         );
         panelCustom11Layout.setVerticalGroup(
             panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 375, Short.MAX_VALUE)
+            .addGap(0, 572, Short.MAX_VALUE)
             .addGroup(panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(panelCustom11Layout.createSequentialGroup()
-                    .addComponent(panelCustom16, javax.swing.GroupLayout.PREFERRED_SIZE, 347, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(0, 39, Short.MAX_VALUE)))
+                    .addComponent(panelCustom16, javax.swing.GroupLayout.PREFERRED_SIZE, 550, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 22, Short.MAX_VALUE)))
         );
 
         javax.swing.GroupLayout panelCustom26Layout = new javax.swing.GroupLayout(panelCustom26);
@@ -644,9 +644,9 @@ public class panelDashboard1 extends javax.swing.JPanel {
         );
         panelCustom26Layout.setVerticalGroup(
             panelCustom26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 375, Short.MAX_VALUE)
+            .addGap(0, 572, Short.MAX_VALUE)
             .addGroup(panelCustom26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(panelCustom11, javax.swing.GroupLayout.DEFAULT_SIZE, 375, Short.MAX_VALUE))
+                .addComponent(panelCustom11, javax.swing.GroupLayout.DEFAULT_SIZE, 572, Short.MAX_VALUE))
         );
 
         panelCustom1.add(panelCustom26);
@@ -667,7 +667,7 @@ public class panelDashboard1 extends javax.swing.JPanel {
         panelCustom3.setRoundTopRight(30);
 
         panelCustom34.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom34.setPreferredSize(new java.awt.Dimension(492, 170));
+        panelCustom34.setPreferredSize(new java.awt.Dimension(492, 178));
         panelCustom34.setRoundBottomLeft(30);
         panelCustom34.setRoundBottomRight(30);
         panelCustom34.setRoundTopLeft(30);
@@ -708,7 +708,7 @@ public class panelDashboard1 extends javax.swing.JPanel {
         panelCustom36.setLayout(new java.awt.BorderLayout());
 
         panelCustom37.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 7));
-        panelCustom37.setPreferredSize(new java.awt.Dimension(472, 120));
+        panelCustom37.setPreferredSize(new java.awt.Dimension(472, 300));
         panelCustom37.setLayout(new java.awt.CardLayout());
 
         jScrollPane5.setPreferredSize(new java.awt.Dimension(100, 490));
@@ -744,15 +744,16 @@ public class panelDashboard1 extends javax.swing.JPanel {
         );
         panelCustom3Layout.setVerticalGroup(
             panelCustom3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 180, Short.MAX_VALUE)
+            .addGap(0, 369, Short.MAX_VALUE)
             .addGroup(panelCustom3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(panelCustom34, javax.swing.GroupLayout.DEFAULT_SIZE, 180, Short.MAX_VALUE))
+                .addComponent(panelCustom34, javax.swing.GroupLayout.DEFAULT_SIZE, 369, Short.MAX_VALUE))
         );
 
         panelCustom27.add(panelCustom3, java.awt.BorderLayout.CENTER);
 
         panelCustom4.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom4.setPreferredSize(new java.awt.Dimension(492, 170));
+        panelCustom4.setMinimumSize(new java.awt.Dimension(492, 178));
+        panelCustom4.setPreferredSize(new java.awt.Dimension(492, 178));
         panelCustom4.setRoundBottomLeft(30);
         panelCustom4.setRoundBottomRight(30);
         panelCustom4.setRoundTopLeft(30);

@@ -528,7 +528,7 @@ public class panelDataKelas extends javax.swing.JPanel {
         panelCustom13.setRoundBottomRight(30);
         panelCustom13.setLayout(new java.awt.BorderLayout());
 
-        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 270));
+        panelCustom4.setPreferredSize(new java.awt.Dimension(644, 370));
         panelCustom4.setLayout(new java.awt.BorderLayout());
 
         panelCustom14.setLayout(new java.awt.BorderLayout());

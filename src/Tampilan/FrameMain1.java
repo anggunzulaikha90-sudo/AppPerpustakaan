@@ -36,7 +36,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     void setActiveMenu(JButton active) {
     JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
         bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
-        bLaporan5, bAkunPengguna1};
+        bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1};
     
 
     java.awt.Color kuning = new java.awt.Color(255, 233, 168);
@@ -65,6 +65,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelPmjMandiri(), "pmjMandiri");
         panelUtama.add(new panelPgbMandiri(), "pgbMandiri");
         panelUtama.add(new panelPgbKolektif(), "pgbKolektif");
+        panelUtama.add(new panelLaporanPeminjaman(), "laporanPeminjaman");
+        
     }
 
     
@@ -106,11 +108,11 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelCustom3 = new custom.PanelCustom();
         panelCustom1 = new custom.PanelCustom();
         jLabel1 = new javax.swing.JLabel();
+        bLogout1 = new custom.ButtonCustom();
         panelCustom4 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
         sideBar = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
-        bLogout = new custom.ButtonCustom();
         jSeparator2 = new javax.swing.JSeparator();
         sideBar1 = new custom.PanelCustom();
         panelCustom5 = new custom.PanelCustom();
@@ -222,21 +224,32 @@ public class FrameMain1 extends javax.swing.JFrame {
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
         jLabel1.setText("Minggu, 29 November 2026");
 
+        bLogout1.setBackground(new java.awt.Color(255, 233, 168));
+        bLogout1.setForeground(new java.awt.Color(35, 127, 72));
+        bLogout1.setText("Logout");
+        bLogout1.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bLogout1.setStrokeWidth(0);
+        bLogout1.addActionListener(this::bLogout1ActionPerformed);
+
         javax.swing.GroupLayout panelCustom1Layout = new javax.swing.GroupLayout(panelCustom1);
         panelCustom1.setLayout(panelCustom1Layout);
         panelCustom1Layout.setHorizontalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom1Layout.createSequentialGroup()
-                .addContainerGap(266, Short.MAX_VALUE)
+            .addGroup(panelCustom1Layout.createSequentialGroup()
+                .addContainerGap(134, Short.MAX_VALUE)
                 .addComponent(jLabel1)
-                .addGap(23, 23, 23))
+                .addGap(18, 18, 18)
+                .addComponent(bLogout1, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(31, 31, 31))
         );
         panelCustom1Layout.setVerticalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom1Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jLabel1)
-                .addContainerGap(38, Short.MAX_VALUE))
+                .addGap(15, 15, 15)
+                .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(bLogout1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(37, Short.MAX_VALUE))
         );
 
         panelCustom3.add(panelCustom1, java.awt.BorderLayout.LINE_END);
@@ -254,7 +267,7 @@ public class FrameMain1 extends javax.swing.JFrame {
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel2)
-                .addContainerGap(455, Short.MAX_VALUE))
+                .addContainerGap(442, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -281,13 +294,6 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelCustom6.setRoundBottomLeft(30);
         panelCustom6.setRoundBottomRight(30);
 
-        bLogout.setBackground(new java.awt.Color(255, 233, 168));
-        bLogout.setForeground(new java.awt.Color(35, 127, 72));
-        bLogout.setText("Logout");
-        bLogout.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        bLogout.setStrokeWidth(0);
-        bLogout.addActionListener(this::bLogoutActionPerformed);
-
         jSeparator2.setForeground(new java.awt.Color(35, 127, 72));
 
         javax.swing.GroupLayout panelCustom6Layout = new javax.swing.GroupLayout(panelCustom6);
@@ -296,22 +302,15 @@ public class FrameMain1 extends javax.swing.JFrame {
             panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom6Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom6Layout.createSequentialGroup()
-                        .addComponent(bLogout, javax.swing.GroupLayout.DEFAULT_SIZE, 228, Short.MAX_VALUE)
-                        .addContainerGap())
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom6Layout.createSequentialGroup()
-                        .addComponent(jSeparator2)
-                        .addGap(14, 14, 14))))
+                .addComponent(jSeparator2, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+                .addGap(14, 14, 14))
         );
         panelCustom6Layout.setVerticalGroup(
             panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom6Layout.createSequentialGroup()
                 .addGap(21, 21, 21)
                 .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(bLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(26, Short.MAX_VALUE))
+                .addContainerGap(69, Short.MAX_VALUE))
         );
 
         sideBar.add(panelCustom6, java.awt.BorderLayout.PAGE_END);
@@ -633,6 +632,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         bLaporanPmj.setStrokeColor(new java.awt.Color(255, 153, 0));
         bLaporanPmj.setStrokeWidth(0);
         bLaporanPmj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        bLaporanPmj.addActionListener(this::bLaporanPmjActionPerformed);
 
         bLaporanPmg.setBackground(new java.awt.Color(255, 233, 168));
         bLaporanPmg.setForeground(new java.awt.Color(35, 127, 72));
@@ -765,10 +765,12 @@ public class FrameMain1 extends javax.swing.JFrame {
 
     private void bLaporanMasterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanMasterActionPerformed
         // TODO add your handling code here:
+        setActiveMenu(bLaporanMaster);
     }//GEN-LAST:event_bLaporanMasterActionPerformed
 
     private void bLaporanPmgActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanPmgActionPerformed
         // TODO add your handling code here:
+        setActiveMenu(bLaporanPmg);
     }//GEN-LAST:event_bLaporanPmgActionPerformed
 
     private void bTransaksi4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTransaksi4ActionPerformed
@@ -777,11 +779,6 @@ public class FrameMain1 extends javax.swing.JFrame {
         toggleSub(subTransaksi);
         
     }//GEN-LAST:event_bTransaksi4ActionPerformed
-
-    private void bLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLogoutActionPerformed
-        // TODO add your handling code here:
-        setActiveMenu(bLogout);
-    }//GEN-LAST:event_bLogoutActionPerformed
 
     private void bDashboard1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bDashboard1ActionPerformed
         // TODO add your handling code here:
@@ -807,6 +804,16 @@ public class FrameMain1 extends javax.swing.JFrame {
         setActiveMenu(bPgbMandiri);
         cardLayout.show(panelUtama, "pgbMandiri");
     }//GEN-LAST:event_bPgbMandiriActionPerformed
+
+    private void bLaporanPmjActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanPmjActionPerformed
+        // TODO add your handling code here:
+        setActiveMenu(bLaporanPmj);
+        cardLayout.show(panelUtama, "laporanPeminjaman");
+    }//GEN-LAST:event_bLaporanPmjActionPerformed
+
+    private void bLogout1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLogout1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_bLogout1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -839,7 +846,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private custom.ButtonCustom bLaporanMaster;
     private custom.ButtonCustom bLaporanPmg;
     private custom.ButtonCustom bLaporanPmj;
-    private custom.ButtonCustom bLogout;
+    private custom.ButtonCustom bLogout1;
     private custom.ButtonCustom bPgbKolektif;
     private custom.ButtonCustom bPgbMandiri;
     private custom.ButtonCustom bPmjKolektif;
