@@ -69,6 +69,12 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         jLabel25 = new javax.swing.JLabel();
         panelCustom53 = new custom.PanelCustom();
         jLabel30 = new javax.swing.JLabel();
+        jPanel21 = new javax.swing.JPanel();
+        panelCustom54 = new custom.PanelCustom();
+        panelCustom55 = new custom.PanelCustom();
+        jLabel26 = new javax.swing.JLabel();
+        panelCustom56 = new custom.PanelCustom();
+        jLabel31 = new javax.swing.JLabel();
         panelCustom31 = new custom.PanelCustom();
         panelCustom32 = new custom.PanelCustom();
         panelCustom52 = new custom.PanelCustom();
@@ -179,22 +185,26 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom41.setRoundTopLeft(30);
         panelCustom41.setRoundTopRight(30);
 
-        jLabel12.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel12.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel12.setText("Total pengembalian kolektif");
+        jLabel12.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ikon-kartu-buku-tile-48.png"))); // NOI18N
+        jLabel12.setText("Total buku");
+        jLabel12.setIconTextGap(15);
 
         javax.swing.GroupLayout panelCustom41Layout = new javax.swing.GroupLayout(panelCustom41);
         panelCustom41.setLayout(panelCustom41Layout);
         panelCustom41Layout.setHorizontalGroup(
             panelCustom41Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel12, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addGroup(panelCustom41Layout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addComponent(jLabel12)
+                .addContainerGap(20, Short.MAX_VALUE))
         );
         panelCustom41Layout.setVerticalGroup(
             panelCustom41Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom41Layout.createSequentialGroup()
-                .addGap(22, 22, 22)
-                .addComponent(jLabel12)
-                .addContainerGap(18, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom41Layout.createSequentialGroup()
+                .addGap(0, 12, Short.MAX_VALUE)
+                .addComponent(jLabel12))
         );
 
         panelCustom40.add(panelCustom41, java.awt.BorderLayout.PAGE_START);
@@ -216,7 +226,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
             .addGroup(panelCustom42Layout.createSequentialGroup()
                 .addGap(23, 23, 23)
                 .addComponent(jLabel15)
-                .addContainerGap(191, Short.MAX_VALUE))
+                .addContainerGap(141, Short.MAX_VALUE))
             .addComponent(jLabel14, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         panelCustom42Layout.setVerticalGroup(
@@ -258,7 +268,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom44.setLayout(panelCustom44Layout);
         panelCustom44Layout.setHorizontalGroup(
             panelCustom44Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel18, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addComponent(jLabel18, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom44Layout.setVerticalGroup(
             panelCustom44Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -275,22 +285,26 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom45.setRoundTopLeft(30);
         panelCustom45.setRoundTopRight(30);
 
-        jLabel19.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel19.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel19.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel19.setText("Total pengembalian mandiri");
+        jLabel19.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ikon-kartu-kategori-tile-48.png"))); // NOI18N
+        jLabel19.setText("Kategori");
+        jLabel19.setIconTextGap(15);
 
         javax.swing.GroupLayout panelCustom45Layout = new javax.swing.GroupLayout(panelCustom45);
         panelCustom45.setLayout(panelCustom45Layout);
         panelCustom45Layout.setHorizontalGroup(
             panelCustom45Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel19, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addGroup(panelCustom45Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel19, javax.swing.GroupLayout.PREFERRED_SIZE, 133, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(25, Short.MAX_VALUE))
         );
         panelCustom45Layout.setVerticalGroup(
             panelCustom45Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom45Layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel19)
-                .addContainerGap(20, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom45Layout.createSequentialGroup()
+                .addGap(0, 12, Short.MAX_VALUE)
+                .addComponent(jLabel19))
         );
 
         panelCustom43.add(panelCustom45, java.awt.BorderLayout.PAGE_START);
@@ -323,7 +337,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom47.setLayout(panelCustom47Layout);
         panelCustom47Layout.setHorizontalGroup(
             panelCustom47Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel24, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addComponent(jLabel24, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom47Layout.setVerticalGroup(
             panelCustom47Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -340,22 +354,25 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom48.setRoundTopLeft(30);
         panelCustom48.setRoundTopRight(30);
 
-        jLabel29.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel29.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel29.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel29.setText("Tepat waktu");
+        jLabel29.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ikon-kartu-guru-tile-48.png"))); // NOI18N
+        jLabel29.setText("Guru");
+        jLabel29.setIconTextGap(15);
 
         javax.swing.GroupLayout panelCustom48Layout = new javax.swing.GroupLayout(panelCustom48);
         panelCustom48.setLayout(panelCustom48Layout);
         panelCustom48Layout.setHorizontalGroup(
             panelCustom48Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel29, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addGroup(panelCustom48Layout.createSequentialGroup()
+                .addComponent(jLabel29, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 42, Short.MAX_VALUE))
         );
         panelCustom48Layout.setVerticalGroup(
             panelCustom48Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom48Layout.createSequentialGroup()
-                .addGap(19, 19, 19)
-                .addComponent(jLabel29)
-                .addContainerGap(21, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom48Layout.createSequentialGroup()
+                .addGap(0, 12, Short.MAX_VALUE)
+                .addComponent(jLabel29))
         );
 
         panelCustom46.add(panelCustom48, java.awt.BorderLayout.PAGE_START);
@@ -388,7 +405,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom51.setLayout(panelCustom51Layout);
         panelCustom51Layout.setHorizontalGroup(
             panelCustom51Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel25, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addComponent(jLabel25, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom51Layout.setVerticalGroup(
             panelCustom51Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -405,22 +422,25 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom53.setRoundTopLeft(30);
         panelCustom53.setRoundTopRight(30);
 
-        jLabel30.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel30.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel30.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel30.setText("Terlambat");
+        jLabel30.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ikon-kartu-kelas-tile-48.png"))); // NOI18N
+        jLabel30.setText("Kelas");
+        jLabel30.setIconTextGap(15);
 
         javax.swing.GroupLayout panelCustom53Layout = new javax.swing.GroupLayout(panelCustom53);
         panelCustom53.setLayout(panelCustom53Layout);
         panelCustom53Layout.setHorizontalGroup(
             panelCustom53Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel30, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addGroup(panelCustom53Layout.createSequentialGroup()
+                .addComponent(jLabel30, javax.swing.GroupLayout.PREFERRED_SIZE, 119, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 45, Short.MAX_VALUE))
         );
         panelCustom53Layout.setVerticalGroup(
             panelCustom53Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom53Layout.createSequentialGroup()
-                .addGap(19, 19, 19)
-                .addComponent(jLabel30)
-                .addContainerGap(21, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom53Layout.createSequentialGroup()
+                .addGap(0, 12, Short.MAX_VALUE)
+                .addComponent(jLabel30))
         );
 
         panelCustom50.add(panelCustom53, java.awt.BorderLayout.PAGE_START);
@@ -428,6 +448,74 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         jPanel20.add(panelCustom50, java.awt.BorderLayout.PAGE_START);
 
         jPanel25.add(jPanel20);
+
+        jPanel21.setBackground(new java.awt.Color(221, 240, 251));
+        jPanel21.setMinimumSize(new java.awt.Dimension(200, 152));
+        jPanel21.setOpaque(false);
+        jPanel21.setPreferredSize(new java.awt.Dimension(200, 152));
+        jPanel21.setLayout(new java.awt.BorderLayout());
+
+        panelCustom54.setBackground(new java.awt.Color(221, 240, 251));
+        panelCustom54.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(242, 242, 242), 0));
+        panelCustom54.setMinimumSize(new java.awt.Dimension(766, 150));
+        panelCustom54.setPreferredSize(new java.awt.Dimension(766, 150));
+        panelCustom54.setLayout(new java.awt.BorderLayout());
+
+        panelCustom55.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom55.setRoundBottomLeft(30);
+        panelCustom55.setRoundBottomRight(30);
+
+        jLabel26.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jLabel26.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel26.setText("0");
+
+        javax.swing.GroupLayout panelCustom55Layout = new javax.swing.GroupLayout(panelCustom55);
+        panelCustom55.setLayout(panelCustom55Layout);
+        panelCustom55Layout.setHorizontalGroup(
+            panelCustom55Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel26, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
+        );
+        panelCustom55Layout.setVerticalGroup(
+            panelCustom55Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom55Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel26, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(47, Short.MAX_VALUE))
+        );
+
+        panelCustom54.add(panelCustom55, java.awt.BorderLayout.CENTER);
+
+        panelCustom56.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom56.setPreferredSize(new java.awt.Dimension(222, 60));
+        panelCustom56.setRoundTopLeft(30);
+        panelCustom56.setRoundTopRight(30);
+
+        jLabel31.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel31.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel31.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ikon-kartu-siswa-tile-48.png"))); // NOI18N
+        jLabel31.setText("Siswa");
+        jLabel31.setIconTextGap(15);
+
+        javax.swing.GroupLayout panelCustom56Layout = new javax.swing.GroupLayout(panelCustom56);
+        panelCustom56.setLayout(panelCustom56Layout);
+        panelCustom56Layout.setHorizontalGroup(
+            panelCustom56Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom56Layout.createSequentialGroup()
+                .addComponent(jLabel31, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 44, Short.MAX_VALUE))
+        );
+        panelCustom56Layout.setVerticalGroup(
+            panelCustom56Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom56Layout.createSequentialGroup()
+                .addGap(0, 12, Short.MAX_VALUE)
+                .addComponent(jLabel31))
+        );
+
+        panelCustom54.add(panelCustom56, java.awt.BorderLayout.PAGE_START);
+
+        jPanel21.add(panelCustom54, java.awt.BorderLayout.PAGE_START);
+
+        jPanel25.add(jPanel21);
 
         jPanel12.add(jPanel25, "card2");
 
@@ -774,7 +862,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         panelCustom11Layout.setVerticalGroup(
             panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom11Layout.createSequentialGroup()
-                .addContainerGap(348, Short.MAX_VALUE)
+                .addContainerGap(285, Short.MAX_VALUE)
                 .addGroup(panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(buttonCustom1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(buttonCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -795,9 +883,9 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
         );
         panelCustom26Layout.setVerticalGroup(
             panelCustom26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 410, Short.MAX_VALUE)
+            .addGap(0, 347, Short.MAX_VALUE)
             .addGroup(panelCustom26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(panelCustom11, javax.swing.GroupLayout.DEFAULT_SIZE, 410, Short.MAX_VALUE))
+                .addComponent(panelCustom11, javax.swing.GroupLayout.DEFAULT_SIZE, 347, Short.MAX_VALUE))
         );
 
         panelCustom1.add(panelCustom26);
@@ -826,9 +914,11 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel24;
     private javax.swing.JLabel jLabel25;
+    private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel29;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel30;
+    private javax.swing.JLabel jLabel31;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -837,6 +927,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel17;
     private javax.swing.JPanel jPanel19;
     private javax.swing.JPanel jPanel20;
+    private javax.swing.JPanel jPanel21;
     private javax.swing.JPanel jPanel25;
     private javax.swing.JPanel jPanel26;
     private javax.swing.JScrollPane jScrollPane2;
@@ -878,6 +969,9 @@ public class panelLaporanDataMaster extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom51;
     private custom.PanelCustom panelCustom52;
     private custom.PanelCustom panelCustom53;
+    private custom.PanelCustom panelCustom54;
+    private custom.PanelCustom panelCustom55;
+    private custom.PanelCustom panelCustom56;
     private custom.PanelCustom panelCustom6;
     // End of variables declaration//GEN-END:variables
 }

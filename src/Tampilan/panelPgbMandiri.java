@@ -48,6 +48,7 @@ public class panelPgbMandiri extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPopupMenu1 = new javax.swing.JPopupMenu();
         jPanel1 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
@@ -84,6 +85,8 @@ public class panelPgbMandiri extends javax.swing.JPanel {
         panelCustom2 = new custom.PanelCustom();
         panelCustom10 = new custom.PanelCustom();
         panelUtama = new custom.PanelCustom();
+
+        jPopupMenu1.setPreferredSize(new java.awt.Dimension(500, 500));
 
         setBackground(new java.awt.Color(221, 240, 251));
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(221, 240, 251), 30));
@@ -554,6 +557,7 @@ public class panelPgbMandiri extends javax.swing.JPanel {
     private javax.swing.JList<String> jList1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JPopupMenu jPopupMenu1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JTextField jTextField2;

@@ -57,6 +57,8 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         jTextField1 = new javax.swing.JTextField();
         panelCustom18 = new custom.PanelCustom();
         jLabel7 = new javax.swing.JLabel();
+        panelCustom16 = new custom.PanelCustom();
+        jComboBox3 = new javax.swing.JComboBox<>();
         panelCustom14 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
         panelCustom15 = new custom.PanelCustom();
@@ -343,8 +345,8 @@ public class panelTambahSiswa extends javax.swing.JPanel {
             panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom8Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 537, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(59, 59, 59))
+                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 380, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(216, 216, 216))
         );
         panelCustom8Layout.setVerticalGroup(
             panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -380,14 +382,44 @@ public class panelTambahSiswa extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
+        panelCustom16.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom16.setRoundBottomLeft(20);
+        panelCustom16.setRoundBottomRight(20);
+        panelCustom16.setRoundTopLeft(20);
+        panelCustom16.setRoundTopRight(20);
+        panelCustom16.setStrokeColor(new java.awt.Color(204, 204, 204));
+        panelCustom16.setStrokeWidth(1);
+
+        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua kelas", "Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4", "Kelas 5", "Kelas 6" }));
+        jComboBox3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+
+        javax.swing.GroupLayout panelCustom16Layout = new javax.swing.GroupLayout(panelCustom16);
+        panelCustom16.setLayout(panelCustom16Layout);
+        panelCustom16Layout.setHorizontalGroup(
+            panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom16Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jComboBox3, 0, 143, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        panelCustom16Layout.setVerticalGroup(
+            panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom16Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jComboBox3)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout panelCustom11Layout = new javax.swing.GroupLayout(panelCustom11);
         panelCustom11.setLayout(panelCustom11Layout);
         panelCustom11Layout.setHorizontalGroup(
             panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom11Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, 550, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, 395, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(panelCustom16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelCustom18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(20, Short.MAX_VALUE))
         );
@@ -397,7 +429,8 @@ public class panelTambahSiswa extends javax.swing.JPanel {
                 .addGap(15, 15, 15)
                 .addGroup(panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(panelCustom18, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(panelCustom8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(panelCustom8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelCustom16, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(9, Short.MAX_VALUE))
         );
 
@@ -473,6 +506,7 @@ public class panelTambahSiswa extends javax.swing.JPanel {
     private custom.ButtonCustom buttonCustom5;
     private custom.ButtonCustom buttonCustom6;
     private javax.swing.JComboBox<String> jComboBox2;
+    private javax.swing.JComboBox<String> jComboBox3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -492,6 +526,7 @@ public class panelTambahSiswa extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom13;
     private custom.PanelCustom panelCustom14;
     private custom.PanelCustom panelCustom15;
+    private custom.PanelCustom panelCustom16;
     private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom18;
     private custom.PanelCustom panelCustom2;

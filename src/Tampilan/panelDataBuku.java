@@ -67,6 +67,9 @@ public class panelDataBuku extends javax.swing.JPanel {
         jLabel7 = new javax.swing.JLabel();
         panelCustom18 = new custom.PanelCustom();
         jTextField6 = new javax.swing.JTextField();
+        jLabel8 = new javax.swing.JLabel();
+        panelCustom19 = new custom.PanelCustom();
+        jTextField5 = new javax.swing.JTextField();
         panelCustom1 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
@@ -149,7 +152,7 @@ public class panelDataBuku extends javax.swing.JPanel {
 
         panelCustom12.setBackground(new java.awt.Color(221, 240, 251));
         panelCustom12.setMinimumSize(new java.awt.Dimension(964, 700));
-        panelCustom12.setPreferredSize(new java.awt.Dimension(964, 500));
+        panelCustom12.setPreferredSize(new java.awt.Dimension(964, 580));
         panelCustom12.setLayout(new java.awt.BorderLayout(20, 0));
 
         panelCustom6.setBackground(new java.awt.Color(255, 255, 255));
@@ -404,6 +407,35 @@ public class panelDataBuku extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
+        jLabel8.setText("Stok");
+
+        panelCustom19.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom19.setRoundBottomLeft(20);
+        panelCustom19.setRoundBottomRight(20);
+        panelCustom19.setRoundTopLeft(20);
+        panelCustom19.setRoundTopRight(20);
+        panelCustom19.setStrokeColor(new java.awt.Color(204, 204, 204));
+        panelCustom19.setStrokeWidth(1);
+
+        jTextField5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+
+        javax.swing.GroupLayout panelCustom19Layout = new javax.swing.GroupLayout(panelCustom19);
+        panelCustom19.setLayout(panelCustom19Layout);
+        panelCustom19Layout.setHorizontalGroup(
+            panelCustom19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom19Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jTextField5, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        panelCustom19Layout.setVerticalGroup(
+            panelCustom19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom19Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jTextField5, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout panelCustom7Layout = new javax.swing.GroupLayout(panelCustom7);
         panelCustom7.setLayout(panelCustom7Layout);
         panelCustom7Layout.setHorizontalGroup(
@@ -420,7 +452,9 @@ public class panelDataBuku extends javax.swing.JPanel {
                     .addComponent(jLabel4)
                     .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel2)
-                    .addComponent(panelCustom9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(panelCustom9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel8)
+                    .addComponent(panelCustom19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(18, Short.MAX_VALUE))
         );
         panelCustom7Layout.setVerticalGroup(
@@ -438,6 +472,10 @@ public class panelDataBuku extends javax.swing.JPanel {
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(panelCustom15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel8)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(panelCustom19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -650,6 +688,7 @@ public class panelDataBuku extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
@@ -664,6 +703,7 @@ public class panelDataBuku extends javax.swing.JPanel {
     private javax.swing.JTextField jTextField2;
     private javax.swing.JTextField jTextField3;
     private javax.swing.JTextField jTextField4;
+    private javax.swing.JTextField jTextField5;
     private javax.swing.JTextField jTextField6;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
@@ -675,6 +715,7 @@ public class panelDataBuku extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom16;
     private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom18;
+    private custom.PanelCustom panelCustom19;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom20;
     private custom.PanelCustom panelCustom3;
