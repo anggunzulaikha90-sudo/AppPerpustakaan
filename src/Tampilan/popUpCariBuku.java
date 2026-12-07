@@ -52,7 +52,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
         jLabel6 = new javax.swing.JLabel();
         panelCustom8 = new custom.PanelCustom();
         jTextField3 = new javax.swing.JTextField();
-        buttonCustom2 = new custom.ButtonCustom();
+        bTambahKeranjang = new custom.ButtonCustom();
         buttonCustom3 = new custom.ButtonCustom();
 
         setBackground(new java.awt.Color(255, 255, 255));
@@ -65,7 +65,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom2.setPreferredSize(new java.awt.Dimension(590, 70));
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel2.setText("Pilih Buku");
+        jLabel2.setText("Pilih Buku Mandiri");
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Arrow Pointing Left (1).png"))); // NOI18N
         jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -83,7 +83,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2)
-                .addContainerGap(440, Short.MAX_VALUE))
+                .addContainerGap(369, Short.MAX_VALUE))
         );
         panelCustom2Layout.setVerticalGroup(
             panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -301,7 +301,8 @@ public class popUpCariBuku extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
-        buttonCustom2.setText("Tambah");
+        bTambahKeranjang.setText("Tambah");
+        bTambahKeranjang.addActionListener(this::bTambahKeranjangActionPerformed);
 
         buttonCustom3.setBackground(new java.awt.Color(255, 51, 51));
         buttonCustom3.setText("Hapus");
@@ -320,7 +321,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
                     .addComponent(jLabel6)
                     .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(buttonCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(bTambahKeranjang, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(90, Short.MAX_VALUE))
@@ -339,7 +340,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
                             .addComponent(panelCustom7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGap(3, 3, 3))
                         .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(buttonCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(bTambahKeranjang, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(23, Short.MAX_VALUE))
@@ -365,9 +366,14 @@ public class popUpCariBuku extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField1ActionPerformed
 
+    private void bTambahKeranjangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahKeranjangActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_bTambahKeranjangActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private custom.ButtonCustom buttonCustom2;
+    private custom.ButtonCustom bTambahKeranjang;
     private custom.ButtonCustom buttonCustom3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

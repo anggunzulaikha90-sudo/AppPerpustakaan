@@ -58,7 +58,7 @@
                       <Component id="jLabel1" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jLabel2" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace pref="440" max="32767" attributes="0"/>
+                      <EmptySpace pref="369" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -81,7 +81,7 @@
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="18" style="1"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Pilih Buku"/>
+                <Property name="text" type="java.lang.String" value="Pilih Buku Mandiri"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel1">
@@ -404,7 +404,7 @@
                               <Component id="panelCustom8" alignment="0" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                          <Component id="buttonCustom2" min="-2" pref="100" max="-2" attributes="0"/>
+                          <Component id="bTambahKeranjang" min="-2" pref="100" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="buttonCustom3" min="-2" pref="100" max="-2" attributes="0"/>
                           <EmptySpace pref="90" max="32767" attributes="0"/>
@@ -427,7 +427,7 @@
                                       <EmptySpace min="-2" pref="3" max="-2" attributes="0"/>
                                   </Group>
                                   <Group type="103" alignment="1" groupAlignment="3" attributes="0">
-                                      <Component id="buttonCustom2" alignment="3" min="-2" pref="41" max="-2" attributes="0"/>
+                                      <Component id="bTambahKeranjang" alignment="3" min="-2" pref="41" max="-2" attributes="0"/>
                                       <Component id="buttonCustom3" alignment="3" min="-2" pref="41" max="-2" attributes="0"/>
                                   </Group>
                               </Group>
@@ -544,10 +544,13 @@
                     </Component>
                   </SubComponents>
                 </Container>
-                <Component class="custom.ButtonCustom" name="buttonCustom2">
+                <Component class="custom.ButtonCustom" name="bTambahKeranjang">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Tambah"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bTambahKeranjangActionPerformed"/>
+                  </Events>
                 </Component>
                 <Component class="custom.ButtonCustom" name="buttonCustom3">
                   <Properties>
