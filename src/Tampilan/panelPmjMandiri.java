@@ -7,8 +7,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import Tampilan.popUpPilihSiswa;
 import java.util.UUID;
-import model.modelDetailPeminjaman;
-import model.modelPeminjamanMandiri;
+
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
