@@ -68,6 +68,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelLaporanDataMaster(), "laporanDataMaster");
         panelUtama.add(new panelLaporanPeminjaman(), "laporanPeminjaman");
         panelUtama.add(new panelLaporanPengembalian(), "laporanPengembalian");
+        
     }
 
     
@@ -144,7 +145,6 @@ public class FrameMain1 extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new java.awt.Dimension(1024, 737));
-        setPreferredSize(new java.awt.Dimension(1024, 737));
 
         topBar.setMinimumSize(new java.awt.Dimension(300, 70));
         topBar.setPreferredSize(new java.awt.Dimension(1024, 70));
@@ -749,6 +749,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
          setActiveMenu(bAkunPengguna1);
          tutupSemuaSub();
+         
     }//GEN-LAST:event_bAkunPengguna1ActionPerformed
 
     private void bGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuruActionPerformed
