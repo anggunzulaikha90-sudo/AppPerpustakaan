@@ -23,7 +23,8 @@ public class modelPeminjamanKolektif {
     public modelPeminjamanKolektif() {
     }
 
-    public modelPeminjamanKolektif(String idPeminjaman, String tglPinjam, String tglJatuhTempo, String periode, String semester, String status, String idKelas, String idUser) {
+    public modelPeminjamanKolektif(String idPeminjaman, String tglPinjam, 
+            String tglJatuhTempo, String periode, String semester, String status, String idKelas, String idUser) {
         this.idPeminjaman = idPeminjaman;
         this.tglPinjam = tglPinjam;
         this.tglJatuhTempo = tglJatuhTempo;
