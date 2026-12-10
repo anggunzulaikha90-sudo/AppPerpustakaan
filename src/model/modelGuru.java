@@ -18,19 +18,29 @@ import java.util.UUID;
  * @author USERR
  */
 public class modelGuru {
-    private String id_guru, nama_guru, nip;
+    private String id_guru, nama_guru, nip, status;
+
+    public String getStatus() {
+        return status;
+    }
+
+    public modelGuru(String id_guru, String nama_guru, String nip, String status) {
+        this.id_guru = id_guru;
+        this.nama_guru = nama_guru;
+        this.nip = nip;
+        this.status = status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
     public String getId_guru() {
         return id_guru;
     }
 
-    public modelGuru(String id_guru, String nama_guru, String nip) {
-        this.id_guru = id_guru;
-        this.nama_guru = nama_guru;
-        this.nip = nip;
-    }
-
     public modelGuru() {
+        
     }
 
     public void setId_guru() {
@@ -55,7 +65,7 @@ public class modelGuru {
     
     private boolean tambah() {
         String sql = "INSERT INTO guru"
-                     + "(id_guru, nama_guru, nip)"
+                     + "(id_guru, nama_guru, nip, status)"
                      + "VALUES (?, ?, ?)";
         
         try {
@@ -65,6 +75,7 @@ public class modelGuru {
             ps.setString(1, id_guru);
             ps.setString(2, nama_guru);
             ps.setString(3, nip);
+            ps.setString(4, status);
 
             ps.executeUpdate();
             return true;
@@ -77,7 +88,7 @@ public class modelGuru {
     
    private boolean ubah() {
        String sql = "UPDATE guru SET"
-                    +"nama_guru = ?, nip = ?"
+                    +"nama_guru = ?, nip = ?, status = ?"
                     +"WHERE id_guru = ?";
        
        try {
@@ -86,6 +97,7 @@ public class modelGuru {
            
            ps.setString(1, nama_guru);
            ps.setString(2, nip);
+           ps.setString(3, status);
            
            ps.executeUpdate();
             return true;
@@ -126,7 +138,8 @@ public class modelGuru {
             modelGuru k = new modelGuru(
                 rs.getString("id_guru"),
                 rs.getString("nama_guru"),
-                rs.getString("nip")
+                rs.getString("nip"),
+                rs.getString("status")
             );
 
             daftar.add(k);
