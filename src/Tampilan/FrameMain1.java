@@ -68,7 +68,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelLaporanDataMaster(), "laporanDataMaster");
         panelUtama.add(new panelLaporanPeminjaman(), "laporanPeminjaman");
         panelUtama.add(new panelLaporanPengembalian(), "laporanPengembalian");
-        
+        panelUtama.add(new panelAkunPengguna(), "akunPengguna");
     }
 
     
@@ -749,7 +749,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
          setActiveMenu(bAkunPengguna1);
          tutupSemuaSub();
-         
+         cardLayout.show(panelUtama, "akunPengguna");
     }//GEN-LAST:event_bAkunPengguna1ActionPerformed
 
     private void bGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuruActionPerformed

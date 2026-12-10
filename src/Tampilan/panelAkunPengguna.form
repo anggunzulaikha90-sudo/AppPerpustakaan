@@ -314,13 +314,13 @@
                               <Group type="102" alignment="0" attributes="0">
                                   <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                      <Component id="buttonCustom5" max="32767" attributes="0"/>
-                                      <Component id="buttonCustom4" min="-2" pref="129" max="-2" attributes="0"/>
+                                      <Component id="btnUbah" max="32767" attributes="0"/>
+                                      <Component id="btnTambah" min="-2" pref="129" max="-2" attributes="0"/>
                                   </Group>
                                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                      <Component id="buttonCustom7" min="-2" pref="124" max="-2" attributes="0"/>
-                                      <Component id="buttonCustom3" min="-2" pref="124" max="-2" attributes="0"/>
+                                      <Component id="btnHapus" min="-2" pref="124" max="-2" attributes="0"/>
+                                      <Component id="btnBatal" min="-2" pref="124" max="-2" attributes="0"/>
                                   </Group>
                                   <EmptySpace pref="21" max="32767" attributes="0"/>
                               </Group>
@@ -331,13 +331,13 @@
                               <Group type="102" alignment="0" attributes="0">
                                   <EmptySpace max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                      <Component id="buttonCustom4" pref="0" max="32767" attributes="0"/>
-                                      <Component id="buttonCustom7" min="-2" max="-2" attributes="0"/>
+                                      <Component id="btnTambah" pref="0" max="32767" attributes="0"/>
+                                      <Component id="btnHapus" min="-2" max="-2" attributes="0"/>
                                   </Group>
                                   <EmptySpace max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="3" attributes="0">
-                                      <Component id="buttonCustom5" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
-                                      <Component id="buttonCustom3" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
+                                      <Component id="btnUbah" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
+                                      <Component id="btnBatal" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
                                   </Group>
                                   <EmptySpace pref="34" max="32767" attributes="0"/>
                               </Group>
@@ -345,7 +345,7 @@
                         </DimensionLayout>
                       </Layout>
                       <SubComponents>
-                        <Component class="custom.ButtonCustom" name="buttonCustom4">
+                        <Component class="custom.ButtonCustom" name="btnTambah">
                           <Properties>
                             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
                               <Image iconType="3" name="/img/Plus Math (1).png"/>
@@ -359,7 +359,7 @@
                             </Property>
                           </Properties>
                         </Component>
-                        <Component class="custom.ButtonCustom" name="buttonCustom7">
+                        <Component class="custom.ButtonCustom" name="btnHapus">
                           <Properties>
                             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="28" green="28" red="da" type="rgb"/>
@@ -382,7 +382,7 @@
                             </Property>
                           </Properties>
                         </Component>
-                        <Component class="custom.ButtonCustom" name="buttonCustom3">
+                        <Component class="custom.ButtonCustom" name="btnBatal">
                           <Properties>
                             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="e2" green="e2" red="e2" type="rgb"/>
@@ -402,7 +402,7 @@
                             </Property>
                           </Properties>
                         </Component>
-                        <Component class="custom.ButtonCustom" name="buttonCustom5">
+                        <Component class="custom.ButtonCustom" name="btnUbah">
                           <Properties>
                             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                               <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -422,7 +422,7 @@
                             </Property>
                           </Properties>
                           <Events>
-                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="buttonCustom5ActionPerformed"/>
+                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUbahActionPerformed"/>
                           </Events>
                         </Component>
                       </SubComponents>
@@ -514,7 +514,7 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="1" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jTextField2" max="32767" attributes="0"/>
+                                      <Component id="txtUsername" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
@@ -523,14 +523,14 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jTextField2" pref="30" max="32767" attributes="0"/>
+                                      <Component id="txtUsername" pref="30" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
                             </DimensionLayout>
                           </Layout>
                           <SubComponents>
-                            <Component class="javax.swing.JTextField" name="jTextField2">
+                            <Component class="javax.swing.JTextField" name="txtUsername">
                               <Properties>
                                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                                   <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo">
@@ -569,7 +569,7 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jTextField3" pref="256" max="32767" attributes="0"/>
+                                      <Component id="txtPassword" pref="256" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
@@ -578,14 +578,14 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jTextField3" pref="30" max="32767" attributes="0"/>
+                                      <Component id="txtPassword" pref="30" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
                             </DimensionLayout>
                           </Layout>
                           <SubComponents>
-                            <Component class="javax.swing.JTextField" name="jTextField3">
+                            <Component class="javax.swing.JTextField" name="txtPassword">
                               <Properties>
                                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                                   <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo">
@@ -594,7 +594,7 @@
                                 </Property>
                               </Properties>
                               <Events>
-                                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jTextField3ActionPerformed"/>
+                                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="txtPasswordActionPerformed"/>
                               </Events>
                             </Component>
                           </SubComponents>
@@ -627,7 +627,7 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jComboBox1" pref="256" max="32767" attributes="0"/>
+                                      <Component id="cmbPeran" pref="256" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
@@ -636,14 +636,14 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jComboBox1" pref="30" max="32767" attributes="0"/>
+                                      <Component id="cmbPeran" pref="30" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
                             </DimensionLayout>
                           </Layout>
                           <SubComponents>
-                            <Component class="javax.swing.JComboBox" name="jComboBox1">
+                            <Component class="javax.swing.JComboBox" name="cmbPeran">
                               <Properties>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
                                   <StringArray count="2">
@@ -686,7 +686,7 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jComboBox2" pref="256" max="32767" attributes="0"/>
+                                      <Component id="cmbGuruTerkait" pref="256" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
@@ -695,14 +695,14 @@
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="102" alignment="0" attributes="0">
                                       <EmptySpace max="-2" attributes="0"/>
-                                      <Component id="jComboBox2" pref="30" max="32767" attributes="0"/>
+                                      <Component id="cmbGuruTerkait" pref="30" max="32767" attributes="0"/>
                                       <EmptySpace max="-2" attributes="0"/>
                                   </Group>
                               </Group>
                             </DimensionLayout>
                           </Layout>
                           <SubComponents>
-                            <Component class="javax.swing.JComboBox" name="jComboBox2">
+                            <Component class="javax.swing.JComboBox" name="cmbGuruTerkait">
                               <Properties>
                                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
                                   <StringArray count="1">
@@ -806,7 +806,7 @@
                                   <Group type="103" groupAlignment="0" attributes="0">
                                       <Group type="102" alignment="0" attributes="0">
                                           <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-                                          <Component id="panelCustom8" min="-2" pref="550" max="-2" attributes="0"/>
+                                          <Component id="txtCariAkun" min="-2" pref="550" max="-2" attributes="0"/>
                                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                           <Component id="panelCustom18" min="-2" max="-2" attributes="0"/>
                                           <EmptySpace pref="20" max="32767" attributes="0"/>
@@ -819,7 +819,7 @@
                                           <EmptySpace min="-2" pref="15" max="-2" attributes="0"/>
                                           <Group type="103" groupAlignment="0" max="-2" attributes="0">
                                               <Component id="panelCustom18" max="32767" attributes="0"/>
-                                              <Component id="panelCustom8" max="32767" attributes="0"/>
+                                              <Component id="txtCariAkun" max="32767" attributes="0"/>
                                           </Group>
                                           <EmptySpace pref="9" max="32767" attributes="0"/>
                                       </Group>
@@ -827,7 +827,7 @@
                                 </DimensionLayout>
                               </Layout>
                               <SubComponents>
-                                <Container class="custom.PanelCustom" name="panelCustom8">
+                                <Container class="custom.PanelCustom" name="txtCariAkun">
                                   <Properties>
                                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                       <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -900,7 +900,7 @@
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Group type="102" alignment="0" attributes="0">
                                               <EmptySpace max="-2" attributes="0"/>
-                                              <Component id="jLabel7" pref="34" max="32767" attributes="0"/>
+                                              <Component id="btnCari" pref="34" max="32767" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
                                           </Group>
                                       </Group>
@@ -909,14 +909,14 @@
                                       <Group type="103" groupAlignment="0" attributes="0">
                                           <Group type="102" alignment="1" attributes="0">
                                               <EmptySpace max="-2" attributes="0"/>
-                                              <Component id="jLabel7" max="32767" attributes="0"/>
+                                              <Component id="btnCari" max="32767" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
                                           </Group>
                                       </Group>
                                     </DimensionLayout>
                                   </Layout>
                                   <SubComponents>
-                                    <Component class="javax.swing.JLabel" name="jLabel7">
+                                    <Component class="javax.swing.JLabel" name="btnCari">
                                       <Properties>
                                         <Property name="horizontalAlignment" type="int" value="0"/>
                                         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
@@ -1002,7 +1002,7 @@
 
                                   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignCardLayout"/>
                                   <SubComponents>
-                                    <Container class="javax.swing.JScrollPane" name="jScrollPane2">
+                                    <Container class="javax.swing.JScrollPane" name="tblAkun">
                                       <Properties>
                                         <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
                                           <Dimension value="[100, 490]"/>
