@@ -2,7 +2,15 @@ package Tampilan;
 
 
 
-
+import config.koneksi; 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
@@ -13,18 +21,331 @@ package Tampilan;
  * @author ANGGUN Z
  */
 public class panelAkunPengguna extends javax.swing.JPanel {
+    
+
+    private final Map<String, String> mapGuru = new HashMap<>();
+    private String selectedIdUser = null;
+
+    public panelAkunPengguna() {
+        initComponents();
+        loadRole();
+        loadGuru();
+        loadTableUser("");
+        resetForm();
+        initEvents();
+    }
+
+    private void initEvents() {
+        btnTambah.addActionListener(e -> aksiTambah());
+        btnHapus.addActionListener(e -> aksiHapus());
+        btnBatal.addActionListener(e -> aksiBatal());
+        btnCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                aksiCari();
+            }
+        });
+        jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                aksiKlikTabel();
+            }
+        });
+    }
+
+    private void loadRole() {
+        cmbPeran.removeAllItems();
+        cmbPeran.addItem("-- Pilih Peran --");
+        cmbPeran.addItem("Kepala Sekolah");
+        cmbPeran.addItem("Petugas Perpustakaan");
+    }
+
+    private void loadGuru() {
+        cmbGuruTerkait.removeAllItems();
+        cmbGuruTerkait.addItem("pilih guru");
+        mapGuru.clear();
+
+        Connection conn = koneksi.getConnection();
+        if (conn == null) {
+            return;
+        }
+
+        String sql = "SELECT id_guru, nama_guru FROM guru ORDER BY nama_guru ASC";
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                String idGuru = rs.getString("id_guru");
+                String namaGuru = rs.getString("nama_guru");
+                cmbGuruTerkait.addItem(namaGuru);
+                mapGuru.put(namaGuru, idGuru);
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat data guru: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadTableUser(String keyword) {
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[]{"ID User", "Username", "Role", "Guru Terkait"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        Connection conn = koneksi.getConnection();
+        if (conn == null) {
+            jTable2.setModel(model);
+            return;
+        }
+
+        String sql = "SELECT u.id_user, u.username, u.role, COALESCE(g.nama_guru, '-') AS nama_guru "
+                   + "FROM user u "
+                   + "LEFT JOIN guru g ON u.id_guru = g.id_guru "
+                   + "WHERE u.id_user LIKE ? OR u.username LIKE ? OR u.role LIKE ? OR COALESCE(g.nama_guru, '') LIKE ? "
+                   + "ORDER BY u.id_user ASC";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            String cari = "%" + keyword.trim() + "%";
+            ps.setString(1, cari);
+            ps.setString(2, cari);
+            ps.setString(3, cari);
+            ps.setString(4, cari);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    model.addRow(new Object[]{
+                        rs.getString("id_user"),
+                        rs.getString("username"),
+                        rs.getString("role"),
+                        rs.getString("nama_guru")
+                    });
+                }
+            }
+            jTable2.setModel(model);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat data user: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void resetForm() {
+        selectedIdUser = null;
+        txtUsername.setText("");
+        txtPassword.setText("");
+        if (cmbPeran.getItemCount() > 0) {
+            cmbPeran.setSelectedIndex(0);
+        }
+        if (cmbGuruTerkait.getItemCount() > 0) {
+            cmbGuruTerkait.setSelectedIndex(0);
+        }
+        jTable2.clearSelection();
+        btnTambah.setEnabled(true);
+        btnUbah.setEnabled(false);
+        btnHapus.setEnabled(false);
+        txtUsername.requestFocus();
+    }
+
+    private String getKeywordCari() {
+        String teks = jTextField1.getText().trim();
+        return "Cari akun".equalsIgnoreCase(teks) ? "" : teks;
+    }
+
+    private boolean validasiInput(boolean wajibPassword) {
+        String username = txtUsername.getText().trim();
+        String password = txtPassword.getText();
+        String idGuru = getSelectedIdGuru();
+
+        if (username.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username wajib diisi.");
+            txtUsername.requestFocus();
+            return false;
+        }
+        if (wajibPassword && password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Password wajib diisi.");
+            txtPassword.requestFocus();
+            return false;
+        }
+        if (cmbPeran.getSelectedIndex() <= 0) {
+            JOptionPane.showMessageDialog(this, "Silakan pilih peran terlebih dahulu.");
+            cmbPeran.requestFocus();
+            return false;
+        }
+        if (idGuru == null || idGuru.isBlank()) {
+            JOptionPane.showMessageDialog(this, "Silakan pilih guru terkait terlebih dahulu.");
+            cmbGuruTerkait.requestFocus();
+            return false;
+        }
+        return true;
+    }
+
+    private String getSelectedIdGuru() {
+        Object selected = cmbGuruTerkait.getSelectedItem();
+        if (selected == null || "pilih guru".equalsIgnoreCase(selected.toString())) {
+            return null;
+        }
+        return mapGuru.get(selected.toString());
+    }
+
+    private String generateIdUser() {
+        return "USR-" + System.currentTimeMillis();
+    }
+
+    private void aksiTambah() {
+        if (!validasiInput(true)) {
+            return;
+        }
+
+        Connection conn = koneksi.getConnection();
+        if (conn == null) {
+            JOptionPane.showMessageDialog(this, "Koneksi ke database db_perpus gagal.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String idUser = generateIdUser();
+        String username = txtUsername.getText().trim();
+        String password = txtPassword.getText();
+        String role = cmbPeran.getSelectedItem().toString();
+        String idGuru = getSelectedIdGuru();
+
+        String sql = "INSERT INTO user (id_user, username, password, role, id_guru) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idUser);
+            ps.setString(2, username);
+            ps.setString(3, password);
+            ps.setString(4, role);
+            ps.setString(5, idGuru);
+
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Akun user berhasil ditambahkan.");
+            loadTableUser(getKeywordCari());
+            resetForm();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal menambah user: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void aksiUbah() {
+        if (selectedIdUser == null) {
+            JOptionPane.showMessageDialog(this, "Pilih data user pada tabel terlebih dahulu.");
+            return;
+        }
+        boolean adaPasswordBaru = !txtPassword.getText().isEmpty();
+        if (!validasiInput(false)) {
+            return;
+        }
+
+        Connection conn = koneksi.getConnection();
+        if (conn == null) {
+            JOptionPane.showMessageDialog(this, "Koneksi ke database db_perpus gagal.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String username = txtUsername.getText().trim();
+        String password = txtPassword.getText();
+        String role = cmbPeran.getSelectedItem().toString();
+        String idGuru = getSelectedIdGuru();
+
+        String sql = adaPasswordBaru
+                ? "UPDATE user SET username = ?, password = ?, role = ?, id_guru = ? WHERE id_user = ?"
+                : "UPDATE user SET username = ?, role = ?, id_guru = ? WHERE id_user = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int idx = 1;
+            ps.setString(idx++, username);
+            if (adaPasswordBaru) {
+                ps.setString(idx++, password);
+            }
+            ps.setString(idx++, role);
+            ps.setString(idx++, idGuru);
+            ps.setString(idx, selectedIdUser);
+
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Akun user berhasil diperbarui.");
+            loadTableUser(getKeywordCari());
+            resetForm();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah user: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void aksiHapus() {
+        if (selectedIdUser == null) {
+            JOptionPane.showMessageDialog(this, "Pilih data user pada tabel terlebih dahulu.");
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin menghapus akun user ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Connection conn = koneksi.getConnection();
+        if (conn == null) {
+            JOptionPane.showMessageDialog(this, "Koneksi ke database db_perpus gagal.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String sql = "DELETE FROM user WHERE id_user = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, selectedIdUser);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Akun user berhasil dihapus.");
+            loadTableUser(getKeywordCari());
+            resetForm();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal menghapus user: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void aksiBatal() {
+        resetForm();
+    }
+
+    private void aksiCari() {
+        loadTableUser(getKeywordCari());
+    }
+
+    private void aksiKlikTabel() {
+        int row = jTable2.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+
+        selectedIdUser = String.valueOf(jTable2.getValueAt(row, 0));
+        txtUsername.setText(String.valueOf(jTable2.getValueAt(row, 1)));
+        txtPassword.setText("");
+        cmbPeran.setSelectedItem(String.valueOf(jTable2.getValueAt(row, 2)));
+
+        String guruTerkait = String.valueOf(jTable2.getValueAt(row, 3));
+        if ("-".equals(guruTerkait) || guruTerkait.isBlank()) {
+            cmbGuruTerkait.setSelectedIndex(0);
+        } else {
+            cmbGuruTerkait.setSelectedItem(guruTerkait);
+        }
+
+        btnTambah.setEnabled(false);
+        btnUbah.setEnabled(true);
+        btnHapus.setEnabled(true);
+    }
 
    
     /**
-     * Creates new form dashboard
-     */
-    public panelAkunPengguna() {
-        initComponents();
-        
-    }
-     
-   
-    /**
+     * 
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
      * regenerated by the Form Editor.
@@ -46,37 +367,37 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom2 = new custom.PanelCustom();
         jLabel1 = new javax.swing.JLabel();
         panelCustom5 = new custom.PanelCustom();
-        buttonCustom4 = new custom.ButtonCustom();
-        buttonCustom7 = new custom.ButtonCustom();
-        buttonCustom3 = new custom.ButtonCustom();
-        buttonCustom5 = new custom.ButtonCustom();
+        btnTambah = new custom.ButtonCustom();
+        btnHapus = new custom.ButtonCustom();
+        btnBatal = new custom.ButtonCustom();
+        btnUbah = new custom.ButtonCustom();
         panelCustom7 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
         panelCustom9 = new custom.PanelCustom();
-        jTextField2 = new javax.swing.JTextField();
+        txtUsername = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         panelCustom10 = new custom.PanelCustom();
-        jTextField3 = new javax.swing.JTextField();
+        txtPassword = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         panelCustom15 = new custom.PanelCustom();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cmbPeran = new javax.swing.JComboBox<>();
         jLabel6 = new javax.swing.JLabel();
         panelCustom16 = new custom.PanelCustom();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        cmbGuruTerkait = new javax.swing.JComboBox<>();
         panelCustom1 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
         panelCustom11 = new custom.PanelCustom();
-        panelCustom8 = new custom.PanelCustom();
+        txtCariAkun = new custom.PanelCustom();
         jTextField1 = new javax.swing.JTextField();
         panelCustom18 = new custom.PanelCustom();
-        jLabel7 = new javax.swing.JLabel();
+        btnCari = new javax.swing.JLabel();
         panelCustom13 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
         panelCustom14 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
-        jScrollPane2 = new javax.swing.JScrollPane();
+        tblAkun = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(221, 240, 251));
@@ -188,33 +509,33 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom5.setRoundBottomLeft(30);
         panelCustom5.setRoundBottomRight(30);
 
-        buttonCustom4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
-        buttonCustom4.setText("Tambah");
-        buttonCustom4.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom4.setStrokeColor(new java.awt.Color(35, 127, 72));
+        btnTambah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
+        btnTambah.setText("Tambah");
+        btnTambah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        btnTambah.setStrokeColor(new java.awt.Color(35, 127, 72));
 
-        buttonCustom7.setBackground(new java.awt.Color(218, 40, 40));
-        buttonCustom7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
-        buttonCustom7.setText("Hapus");
-        buttonCustom7.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom7.setMinimumSize(new java.awt.Dimension(152, 42));
-        buttonCustom7.setPreferredSize(new java.awt.Dimension(152, 42));
-        buttonCustom7.setStrokeColor(new java.awt.Color(218, 40, 40));
+        btnHapus.setBackground(new java.awt.Color(218, 40, 40));
+        btnHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
+        btnHapus.setText("Hapus");
+        btnHapus.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        btnHapus.setMinimumSize(new java.awt.Dimension(152, 42));
+        btnHapus.setPreferredSize(new java.awt.Dimension(152, 42));
+        btnHapus.setStrokeColor(new java.awt.Color(218, 40, 40));
 
-        buttonCustom3.setBackground(new java.awt.Color(226, 226, 226));
-        buttonCustom3.setForeground(new java.awt.Color(0, 0, 0));
-        buttonCustom3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icons8-close-25.png"))); // NOI18N
-        buttonCustom3.setText("Batal");
-        buttonCustom3.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom3.setStrokeColor(new java.awt.Color(226, 226, 226));
+        btnBatal.setBackground(new java.awt.Color(226, 226, 226));
+        btnBatal.setForeground(new java.awt.Color(0, 0, 0));
+        btnBatal.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icons8-close-25.png"))); // NOI18N
+        btnBatal.setText("Batal");
+        btnBatal.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        btnBatal.setStrokeColor(new java.awt.Color(226, 226, 226));
 
-        buttonCustom5.setBackground(new java.awt.Color(255, 255, 255));
-        buttonCustom5.setForeground(new java.awt.Color(0, 0, 0));
-        buttonCustom5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Crayon (1).png"))); // NOI18N
-        buttonCustom5.setText("Ubah");
-        buttonCustom5.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom5.setStrokeColor(new java.awt.Color(35, 127, 72));
-        buttonCustom5.addActionListener(this::buttonCustom5ActionPerformed);
+        btnUbah.setBackground(new java.awt.Color(255, 255, 255));
+        btnUbah.setForeground(new java.awt.Color(0, 0, 0));
+        btnUbah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Crayon (1).png"))); // NOI18N
+        btnUbah.setText("Ubah");
+        btnUbah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        btnUbah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        btnUbah.addActionListener(this::btnUbahActionPerformed);
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -223,12 +544,12 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
                 .addGroup(panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(buttonCustom5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(buttonCustom4, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnUbah, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(buttonCustom7, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(21, Short.MAX_VALUE))
         );
         panelCustom5Layout.setVerticalGroup(
@@ -236,12 +557,12 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(buttonCustom4, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addComponent(buttonCustom7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(buttonCustom5, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(34, Short.MAX_VALUE))
         );
 
@@ -261,7 +582,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom9.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom9.setStrokeWidth(1);
 
-        jTextField2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        txtUsername.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
         panelCustom9.setLayout(panelCustom9Layout);
@@ -269,14 +590,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom9Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField2)
+                .addComponent(txtUsername)
                 .addContainerGap())
         );
         panelCustom9Layout.setVerticalGroup(
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom9Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(txtUsername, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -291,8 +612,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom10.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom10.setStrokeWidth(1);
 
-        jTextField3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jTextField3.addActionListener(this::jTextField3ActionPerformed);
+        txtPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        txtPassword.addActionListener(this::txtPasswordActionPerformed);
 
         javax.swing.GroupLayout panelCustom10Layout = new javax.swing.GroupLayout(panelCustom10);
         panelCustom10.setLayout(panelCustom10Layout);
@@ -300,14 +621,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom10Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField3, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
+                .addComponent(txtPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom10Layout.setVerticalGroup(
             panelCustom10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom10Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField3, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(txtPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -322,8 +643,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom15.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom15.setStrokeWidth(1);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "kepala sekolah", "petugas perpustakaan" }));
-        jComboBox1.setBorder(null);
+        cmbPeran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "kepala sekolah", "petugas perpustakaan" }));
+        cmbPeran.setBorder(null);
 
         javax.swing.GroupLayout panelCustom15Layout = new javax.swing.GroupLayout(panelCustom15);
         panelCustom15.setLayout(panelCustom15Layout);
@@ -331,14 +652,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, 0, 256, Short.MAX_VALUE)
+                .addComponent(cmbPeran, 0, 256, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom15Layout.setVerticalGroup(
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(cmbPeran, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -352,8 +673,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom16.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom16.setStrokeWidth(1);
 
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "pilih guru" }));
-        jComboBox2.setBorder(null);
+        cmbGuruTerkait.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "pilih guru" }));
+        cmbGuruTerkait.setBorder(null);
 
         javax.swing.GroupLayout panelCustom16Layout = new javax.swing.GroupLayout(panelCustom16);
         panelCustom16.setLayout(panelCustom16Layout);
@@ -361,14 +682,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox2, 0, 256, Short.MAX_VALUE)
+                .addComponent(cmbGuruTerkait, 0, 256, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom16Layout.setVerticalGroup(
             panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox2, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(cmbGuruTerkait, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -439,13 +760,13 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom11.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom11.setPreferredSize(new java.awt.Dimension(580, 70));
 
-        panelCustom8.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom8.setRoundBottomLeft(20);
-        panelCustom8.setRoundBottomRight(20);
-        panelCustom8.setRoundTopLeft(20);
-        panelCustom8.setRoundTopRight(20);
-        panelCustom8.setStrokeColor(new java.awt.Color(204, 204, 204));
-        panelCustom8.setStrokeWidth(1);
+        txtCariAkun.setBackground(new java.awt.Color(255, 255, 255));
+        txtCariAkun.setRoundBottomLeft(20);
+        txtCariAkun.setRoundBottomRight(20);
+        txtCariAkun.setRoundTopLeft(20);
+        txtCariAkun.setRoundTopRight(20);
+        txtCariAkun.setStrokeColor(new java.awt.Color(204, 204, 204));
+        txtCariAkun.setStrokeWidth(1);
 
         jTextField1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jTextField1.setForeground(new java.awt.Color(153, 153, 153));
@@ -453,18 +774,18 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
         jTextField1.addActionListener(this::jTextField1ActionPerformed);
 
-        javax.swing.GroupLayout panelCustom8Layout = new javax.swing.GroupLayout(panelCustom8);
-        panelCustom8.setLayout(panelCustom8Layout);
-        panelCustom8Layout.setHorizontalGroup(
-            panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom8Layout.createSequentialGroup()
+        javax.swing.GroupLayout txtCariAkunLayout = new javax.swing.GroupLayout(txtCariAkun);
+        txtCariAkun.setLayout(txtCariAkunLayout);
+        txtCariAkunLayout.setHorizontalGroup(
+            txtCariAkunLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, txtCariAkunLayout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 530, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(66, 66, 66))
         );
-        panelCustom8Layout.setVerticalGroup(
-            panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom8Layout.createSequentialGroup()
+        txtCariAkunLayout.setVerticalGroup(
+            txtCariAkunLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(txtCariAkunLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
@@ -476,8 +797,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom18.setRoundTopLeft(15);
         panelCustom18.setRoundTopRight(15);
 
-        jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        btnCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        btnCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
 
         javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
         panelCustom18.setLayout(panelCustom18Layout);
@@ -485,14 +806,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(btnCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom18Layout.setVerticalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnCari, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -502,7 +823,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom11Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, 550, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtCariAkun, javax.swing.GroupLayout.PREFERRED_SIZE, 550, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(panelCustom18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(20, Short.MAX_VALUE))
@@ -513,7 +834,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
                 .addGap(15, 15, 15)
                 .addGroup(panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(panelCustom18, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(panelCustom8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(txtCariAkun, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(9, Short.MAX_VALUE))
         );
 
@@ -543,8 +864,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom17.setRoundTopRight(30);
         panelCustom17.setLayout(new java.awt.CardLayout());
 
-        jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 490));
-        jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
+        tblAkun.setMinimumSize(new java.awt.Dimension(100, 490));
+        tblAkun.setPreferredSize(new java.awt.Dimension(100, 490));
 
         jTable2.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -557,9 +878,9 @@ public class panelAkunPengguna extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tblAkun.setViewportView(jTable2);
 
-        panelCustom17.add(jScrollPane2, "card2");
+        panelCustom17.add(tblAkun, "card2");
 
         panelCustom14.add(panelCustom17, java.awt.BorderLayout.CENTER);
 
@@ -578,27 +899,30 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         add(JPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
+    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
+    }//GEN-LAST:event_txtPasswordActionPerformed
 
-    private void buttonCustom5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom5ActionPerformed
+    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_buttonCustom5ActionPerformed
+        aksiUbah();
+    }//GEN-LAST:event_btnUbahActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
+        aksiCari();
     }//GEN-LAST:event_jTextField1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.PanelCustom JPanel;
-    private custom.ButtonCustom buttonCustom3;
-    private custom.ButtonCustom buttonCustom4;
-    private custom.ButtonCustom buttonCustom5;
-    private custom.ButtonCustom buttonCustom7;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
+    private custom.ButtonCustom btnBatal;
+    private javax.swing.JLabel btnCari;
+    private custom.ButtonCustom btnHapus;
+    private custom.ButtonCustom btnTambah;
+    private custom.ButtonCustom btnUbah;
+    private javax.swing.JComboBox<String> cmbGuruTerkait;
+    private javax.swing.JComboBox<String> cmbPeran;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel2;
@@ -606,7 +930,6 @@ public class panelAkunPengguna extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel4;
@@ -614,11 +937,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
     private custom.PanelCustom panelCustom11;
@@ -635,7 +955,10 @@ public class panelAkunPengguna extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
-    private custom.PanelCustom panelCustom8;
     private custom.PanelCustom panelCustom9;
+    private javax.swing.JScrollPane tblAkun;
+    private custom.PanelCustom txtCariAkun;
+    private javax.swing.JTextField txtPassword;
+    private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }
