@@ -1,0 +1,156 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package model;
+
+import config.koneksi;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ *
+ * @author USERR
+ */
+public class modelKelas {
+    private String id_kelas, tingkat, nama_kelas, id_guru;
+
+    public String getId_kelas() {
+        return id_kelas;
+    }
+
+    public void setId_kelas(String id_kelas) {
+        this.id_kelas = UUID.randomUUID().toString();
+    }
+
+    public modelKelas(String id_kelas, String tingkat, String nama_kelas, String id_guru) {
+        this.id_kelas = id_kelas;
+        this.tingkat = tingkat;
+        this.nama_kelas = nama_kelas;
+        this.id_guru = id_guru;
+    }
+
+    public modelKelas() {
+    }
+
+    public String getTingkat() {
+        return tingkat;
+    }
+
+    public void setTingkat(String tingkat) {
+        this.tingkat = tingkat;
+    }
+
+    public String getNama_kelas() {
+        return nama_kelas;
+    }
+
+    public void setNama_kelas(String nama_kelas) {
+        this.nama_kelas = nama_kelas;
+    }
+
+    public String getId_guru() {
+        return id_guru;
+    }
+
+    public void setId_guru(String id_guru) {
+        this.id_guru = id_guru;
+    }
+    private boolean tambah(){
+        String sql = "INSERT INTO kelas"
+                    + "(id_kelas, tingkat, nama_kelas, id_guru)"
+                    + "VALUES (?, ?, ?, ?)";
+        
+        try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+
+        ps.setString(1, id_kelas);
+        ps.setString(2, tingkat);
+        ps.setString(3, nama_kelas);
+        ps.setString(4, id_guru);
+
+        ps.executeUpdate();
+        return true;
+
+    } catch (SQLException e) {
+        System.out.println("Gagal menambahkan data: " + e.getMessage());
+        return false;
+    }
+    }
+    
+    private boolean ubah() {
+        String sql = "UPDATE kelas SET"
+                    +"tingkat = ?, nama_kelas = ?, id_guru = ?"
+                    +"WHERE id_kelas = ?";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            
+            ps.setString(1, tingkat);
+            ps.setString(2, nama_kelas);
+            ps.setString(3, id_guru);
+            ps.setString(4, id_kelas);
+            
+            ps.executeUpdate();
+            return true;
+        }catch (SQLException e) {
+            System.out.println("Gagal mengubah data: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    private boolean hapus() {
+        String sql = "DELETE FROM kelas WHERE id_kelas = ?";
+        
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            
+            ps.setString(1, tingkat);
+            ps.setString(2, nama_kelas);
+            ps.setString(3, id_guru);
+            ps.setString(4, id_kelas);
+            
+            ps.setString(1, id_kelas);
+            return ps.executeUpdate() > 0;
+        }catch (SQLException e) {
+            System.out.println("Gagal menghapus data: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    public List<modelKelas> tampilSemua() {
+    List<modelKelas> daftar = new ArrayList<>();
+
+    String sql = "SELECT * FROM kelas";
+
+    try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement st = conn.prepareStatement(sql);
+        ResultSet rs = st.executeQuery();
+
+        while (rs.next()) {
+            modelKelas k = new modelKelas(
+                rs.getString("id_kelas"),
+                rs.getString("tingkat"),
+                rs.getString("nama_kelas"),
+                rs.getString("id_guru")
+            );
+
+            daftar.add(k);
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Gagal menampilkan data: " + e.getMessage());
+    }
+
+    return daftar;
+}
+}
