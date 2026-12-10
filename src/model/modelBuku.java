@@ -140,7 +140,10 @@ public class modelBuku {
       public List<modelBuku> tampilSemua() {
     List<modelBuku> daftar = new ArrayList<>();
 
-    String sql = "SELECT * FROM Buku";
+    String sql = "SELECT b.kode_buku, b.judul, b.tahun_terbit, b.stok, b.id_kategori, "
+           + "k.nama_kategori "
+           + "FROM Buku b "
+           + "JOIN Kategori k ON b.id_kategori = k.id_kategori";
 
     try {
         Connection conn = koneksi.getConnection();
