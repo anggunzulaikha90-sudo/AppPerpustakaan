@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  *
@@ -24,7 +25,8 @@ public class modelPeminjamanKolektif {
     }
 
     public modelPeminjamanKolektif(String idPeminjaman, String tglPinjam, 
-            String tglJatuhTempo, String periode, String semester, String status, String idKelas, String idUser) {
+        String tglJatuhTempo, String periode, String semester, String status, 
+        String idSiswa, String idUser) {
         this.idPeminjaman = idPeminjaman;
         this.tglPinjam = tglPinjam;
         this.tglJatuhTempo = tglJatuhTempo;
@@ -39,8 +41,13 @@ public class modelPeminjamanKolektif {
         return idPeminjaman;
     }
 
-    public void setIdPeminjaman(String idPeminjaman) {
-        this.idPeminjaman = idPeminjaman;
+    
+    public void setIdSiswa(String idSiswa) {
+        this.idSiswa = idSiswa;
+    }
+
+    public void setIdPeminjaman() {
+        this.idPeminjaman = UUID.randomUUID().toString();
     }
 
     public String getTglPinjam() {
@@ -86,11 +93,7 @@ public class modelPeminjamanKolektif {
     public String getIdSiswa() {
         return idSiswa;
     }
-
-    public void setIdSiswa(String idKelas) {
-        this.idSiswa = idSiswa;
-    }
-
+    
     public String getIdUser() {
         return idUser;
     }

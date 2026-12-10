@@ -10,18 +10,28 @@ import java.util.List;
 import java.util.UUID;
 
 public class modelDetailPeminjamanKolektif {
-    private String idDetail, kodeBuku, idPeminjaman;
+    private String idDetail, kodeBuku, idPeminjaman, statusKembali;
     private int jumlah;
 
     public modelDetailPeminjamanKolektif() {
-        this.idDetail = UUID.randomUUID().toString();
+        
     }
 
-    public modelDetailPeminjamanKolektif(String idDetail, int jumlah, String kodeBuku, String idPeminjaman) {
+    public modelDetailPeminjamanKolektif(String idDetail, int jumlah, String 
+            kodeBuku, String idPeminjaman, String statusKembali) {
         this.idDetail = idDetail;
         this.jumlah = jumlah;
         this.kodeBuku = kodeBuku;
         this.idPeminjaman = idPeminjaman;
+        this.statusKembali = statusKembali;
+    }
+
+    public String getStatusKembali() {
+        return statusKembali;
+    }
+
+    public void setStatusKembali(String statusKembali) {
+        this.statusKembali = statusKembali;
     }
 
     public String getIdDetail() {
@@ -29,7 +39,7 @@ public class modelDetailPeminjamanKolektif {
     }
 
     public void setIdDetail(String idDetail) {
-        this.idDetail = idDetail;
+        this.idDetail = UUID.randomUUID().toString();
     }
 
     public String getKodeBuku() {
@@ -59,7 +69,7 @@ public class modelDetailPeminjamanKolektif {
     
     
     public boolean tambah() {
-        String sql = "INSERT INTO detail_peminjaman_kolektif VALUES (?,?,?,?)";
+        String sql = "INSERT INTO detail_peminjaman_kolektif (id_detail_pinjam, jumlah, kode_buku, id_peminjaman, status_kembali) VALUES (?,?,?,?,?)";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -67,6 +77,7 @@ public class modelDetailPeminjamanKolektif {
             ps.setInt(2, jumlah);
             ps.setString(3, kodeBuku);
             ps.setString(4, idPeminjaman);
+            ps.setString(5, statusKembali);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -77,14 +88,17 @@ public class modelDetailPeminjamanKolektif {
     
     // UBAH - Bop benerin, id_detail jangan di-update, cuma jadi WHERE
     public boolean ubah() {
-        String sql = "UPDATE detail_peminjaman_kolektif SET jumlah=?, kode_buku=?, id_peminjaman=? WHERE id_detail_pinjam=?";
+        String sql = "UPDATE detail_peminjaman_kolektif SET jumlah=?, kode_buku=?, id_peminjaman=?, "
+                + "status_kembali=? WHERE id_detail_pinjam=?";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, jumlah);
             ps.setString(2, kodeBuku);
             ps.setString(3, idPeminjaman);
-            ps.setString(4, idDetail); // ini buat WHERE
+            ps.setString(4, statusKembali);
+            ps.setString(5, idDetail); 
+            
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -93,7 +107,22 @@ public class modelDetailPeminjamanKolektif {
         }
     }
     
-    // HAPUS - Bop benerin, harusnya pake idDetail bukan idPeminjaman
+    // Untuk checkBox
+    public boolean updateStatusKembali() {
+        String sql = "UPDATE detail_peminjaman_kolektif SET status_kembali=? WHERE id_detail_pinjam=?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, statusKembali);
+            ps.setString(2, idDetail);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+   
     public boolean hapus() {
         String sql = "DELETE FROM detail_peminjaman_kolektif WHERE id_detail_pinjam=?";
         try {
@@ -108,7 +137,7 @@ public class modelDetailPeminjamanKolektif {
         } 
     }
 
-    // HAPUS SEMUA DETAIL PUNYA 1 PEMINJAMAN
+    
     public boolean hapusByPeminjaman(String idPeminjaman) {
         String sql = "DELETE FROM detail_peminjaman_kolektif WHERE id_peminjaman=?";
         try {
@@ -122,10 +151,10 @@ public class modelDetailPeminjamanKolektif {
         }
     }
     
-    // TAMPIL SEMUA - udah Bop benerin yang ke-double tadi
+    
     public List<modelDetailPeminjamanKolektif> tampilSemua() {
         List<modelDetailPeminjamanKolektif> daftar = new ArrayList<>();
-        String sql = "SELECT id_detail_pinjam, jumlah, kode_buku, id_peminjaman "
+        String sql = "SELECT id_detail_pinjam, jumlah, kode_buku, id_peminjaman, status_kembali "
                 + "FROM detail_peminjaman_kolektif "
                 + "ORDER BY kode_buku ASC";
         try {
@@ -137,7 +166,8 @@ public class modelDetailPeminjamanKolektif {
                         rs.getString("id_detail_pinjam"),
                         rs.getInt("jumlah"),
                         rs.getString("kode_buku"),
-                        rs.getString("id_peminjaman")
+                        rs.getString("id_peminjaman"),
+                        rs.getString("status_kembali")
                 );
                 daftar.add(detail);
             }
@@ -147,10 +177,10 @@ public class modelDetailPeminjamanKolektif {
         return daftar;
     }
 
-    // TAMPIL PER 1 PEMINJAMAN
+    
     public List<modelDetailPeminjamanKolektif> tampilByPeminjaman(String idPeminjaman) {
         List<modelDetailPeminjamanKolektif> daftar = new ArrayList<>();
-        String sql = "SELECT id_detail_pinjam, jumlah, kode_buku, id_peminjaman "
+        String sql = "SELECT id_detail_pinjam, jumlah, kode_buku, id_peminjaman, status_kembali "
                 + "FROM detail_peminjaman_kolektif "
                 + "WHERE id_peminjaman = ? "
                 + "ORDER BY kode_buku ASC";
@@ -164,7 +194,8 @@ public class modelDetailPeminjamanKolektif {
                         rs.getString("id_detail_pinjam"),
                         rs.getInt("jumlah"),
                         rs.getString("kode_buku"),
-                        rs.getString("id_peminjaman")
+                        rs.getString("id_peminjaman"),
+                        rs.getString("status_kembali")
                 );
                 daftar.add(detail);
             }

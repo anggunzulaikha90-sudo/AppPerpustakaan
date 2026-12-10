@@ -17,23 +17,24 @@ import java.util.UUID;
  * @author ANGGUN Z
  */
 public class modelSiswa {
-    private String idSiswa, namaSiswa, idKelas;
+    private String idSiswa, namaSiswa, idKelas, status;
 
     public modelSiswa() {
     }
 
-    public modelSiswa(String idSiswa, String namaSiswa, String idKelas) {
+    public modelSiswa(String idSiswa, String namaSiswa, String idKelas, String status) {
         this.idSiswa = idSiswa;
         this.namaSiswa = namaSiswa;
         this.idKelas = idKelas;
+        this.status = status;
     }
 
     public String getIdSiswa() {
         return idSiswa;
     }
 
-    public void setIdSiswa(String idSiswa) {
-        this.idSiswa = idSiswa;
+    public void setIdSiswa() {
+        this.idSiswa = UUID.randomUUID().toString();
     }
 
     public String getNamaSiswa() {
@@ -51,12 +52,20 @@ public class modelSiswa {
     public void setIdKelas(String idKelas) {
         this.idKelas = idKelas;
     }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
     
      // Method tambah()
     public boolean tambah() {
         String sql = "INSERT INTO siswa "
-                + "(id_siswa, nama_siswa, id_kelas)"
-                + "VALUES (?, ?, ?)";
+                + "(id_siswa, nama_siswa, id_kelas, status)"
+                + "VALUES (?, ?, ?, ?)";
         
         try {
             Connection conn = koneksi.getConnection();
@@ -65,7 +74,7 @@ public class modelSiswa {
             ps.setString(1, idSiswa);
             ps.setString(2, namaSiswa);
             ps.setString(3, idKelas);
-            
+            ps.setString(4, status);
             
             return ps.executeUpdate() > 0;
             
@@ -80,7 +89,7 @@ public class modelSiswa {
     // Method ubah()
     public boolean ubah() {
         String sql = "UPDATE siswa SET "
-                + "id_siswa = ?, nama_siswa = ?, id_kelas = ? "
+                + "id_siswa = ?, nama_siswa = ?, id_kelas = ?, status = ? "
                 + "WHERE id_siswa = ?";
         
         try {
@@ -89,7 +98,8 @@ public class modelSiswa {
             
             ps.setString(1, idSiswa);
             ps.setString(2, namaSiswa);
-            ps.setString(3, idKelas);
+            ps.setString(3, status);
+            ps.setString(4, idKelas);
             
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -132,7 +142,8 @@ public class modelSiswa {
                 modelSiswa siswa = new modelSiswa(
                         rs.getString("id_siswa"),
                         rs.getString("nama_siswa"),
-                        rs.getString("id_kelas")
+                        rs.getString("id_kelas"),
+                        rs.getString("status")
                         
                         
                 );

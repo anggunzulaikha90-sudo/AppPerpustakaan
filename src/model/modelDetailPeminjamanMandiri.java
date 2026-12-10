@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  *
@@ -35,8 +36,8 @@ public class modelDetailPeminjamanMandiri {
         return idDetail;
     }
 
-    public void setIdDetail(String idDetail) {
-        this.idDetail = idDetail;
+    public void setIdDetail() {
+        this.idDetail = UUID.randomUUID().toString();
     }
 
     public String getKodeBuku() {

@@ -33,7 +33,7 @@ public class modelGuru {
     public modelGuru() {
     }
 
-    public void setId_guru(String id_guru) {
+    public void setId_guru() {
         this.id_guru = UUID.randomUUID().toString();
     }
 

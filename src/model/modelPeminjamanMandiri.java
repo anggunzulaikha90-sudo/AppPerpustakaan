@@ -37,7 +37,7 @@ public class modelPeminjamanMandiri {
         return idPeminjaman;
     }
 
-    public void setIdPeminjaman(String idPeminjaman) {
+    public void setIdPeminjaman() {
         this.idPeminjaman = UUID.randomUUID().toString();
     }
 
