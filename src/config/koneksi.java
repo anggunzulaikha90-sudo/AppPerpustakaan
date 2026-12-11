@@ -12,7 +12,7 @@ import java.sql.SQLException;
  * @author ANGGUN Z
  */
 public class koneksi {
-    private static final String URL = "jdbc:mysql://localhost:3306/perpustakaan_database";
+    private static final String URL = "jdbc:mysql://localhost:3306/perpus_database";
     private static final String USER = "root";
     private static final String PASSWORD = "";
     

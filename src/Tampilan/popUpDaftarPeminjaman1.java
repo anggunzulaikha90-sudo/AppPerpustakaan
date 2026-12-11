@@ -4,6 +4,10 @@
  */
 package Tampilan;
 
+import java.util.List;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+import model.modelPeminjamanKolektif;
 /**
  *
  * @author ANGGUN Z
@@ -15,6 +19,62 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
      */
     public popUpDaftarPeminjaman1() {
         initComponents();
+        loadTable();
+    }
+
+    public void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tabel.addColumn("ID Peminjaman");   
+        tabel.addColumn("Tanggal Pinjam");  
+        tabel.addColumn("Jatuh Tempo");     
+        tabel.addColumn("Periode");         
+        tabel.addColumn("Semester");        
+        tabel.addColumn("Status");          
+        tabel.addColumn("ID Siswa");        
+        tabel.addColumn("ID User");         
+
+        List<modelPeminjamanKolektif> daftar = new modelPeminjamanKolektif().tampilSemua();
+        for (int i = 0; i < daftar.size(); i++) {
+            Object[] baris = {
+                daftar.get(i).getIdPeminjaman(),
+                daftar.get(i).getTglPinjam(),
+                daftar.get(i).getTglJatuhTempo(),
+                daftar.get(i).getPeriode(),
+                daftar.get(i).getSemester(),
+                daftar.get(i).getStatus(),
+                daftar.get(i).getIdSiswa(),
+                daftar.get(i).getIdUser()
+            };
+            tabel.addRow(baris);
+        }
+        tPeminjaman.setModel(tabel);
+
+        tPeminjaman.getColumnModel().getColumn(0).setMinWidth(0);
+        tPeminjaman.getColumnModel().getColumn(0).setMaxWidth(0);
+        tPeminjaman.getColumnModel().getColumn(0).setWidth(0);
+    }
+
+    public JTable getTabel() {
+        return tPeminjaman;
+    }
+
+    public Object[] getDataTerpilih() {
+        int baris = tPeminjaman.getSelectedRow();
+        if (baris < 0) return null;
+        Object[] data = new Object[8];
+        for (int i = 0; i < 8; i++) {
+            data[i] = tPeminjaman.getValueAt(baris, i);
+        }
+        return data;
+    }
+
+    public void bersihPilihan() {
+        tPeminjaman.clearSelection();
     }
 
     
@@ -40,7 +100,7 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         panelCustom7 = new custom.PanelCustom();
         panelCustom20 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tPeminjaman = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
@@ -168,7 +228,7 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -179,7 +239,7 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        jScrollPane2.setViewportView(tPeminjaman);
 
         panelCustom20.add(jScrollPane2, "card2");
 
@@ -200,7 +260,6 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;
     private custom.PanelCustom panelCustom11;
     private custom.PanelCustom panelCustom16;
@@ -209,5 +268,6 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
+    private javax.swing.JTable tPeminjaman;
     // End of variables declaration//GEN-END:variables
 }
