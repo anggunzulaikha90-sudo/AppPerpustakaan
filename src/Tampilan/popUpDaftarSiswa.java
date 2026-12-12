@@ -11,29 +11,48 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.table.DefaultTableModel;
+import model.modelSiswa;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpDaftarSiswa extends javax.swing.JPanel {
 
+    private panelPmjKolektif induk;
     private DefaultTableModel tabel;
+   
     /**
      * Creates new form popUpDaftarSiswa
      */
     public popUpDaftarSiswa() {
         initComponents();
-        
-             tabel = new DefaultTableModel(new Object[]{"Pilih", "ID Siswa", "NIS", "Nama"}, 0) {
+        siapkanTabel();
+
+    }
+    
+    public void setInduk(panelPmjKolektif induk) {
+        this.induk = induk;
+    }
+
+    private void siapkanTabel() {
+        // kolom pertama bertipe Boolean supaya tampil sebagai checkbox
+        tabel = new DefaultTableModel() {
             @Override
-            public Class<?> getColumnClass(int c) {
-                return c == 0 ? Boolean.class : String.class;
+            public Class<?> getColumnClass(int kolom) {
+                if (kolom == 0) {
+                    return Boolean.class;
+                }
+                return String.class;
             }
+
             @Override
-            public boolean isCellEditable(int r, int c) {
-                return c == 0;   // hanya checkbox yang bisa diklik
+            public boolean isCellEditable(int baris, int kolom) {
+                return kolom == 0;   // hanya checkbox yang bisa diklik
             }
         };
+        tabel.addColumn("Pilih");
+        tabel.addColumn("ID Siswa");
+        tabel.addColumn("Nama Siswa");
         tSiswa.setModel(tabel);
 
         // sembunyikan kolom ID Siswa
@@ -41,60 +60,63 @@ public class popUpDaftarSiswa extends javax.swing.JPanel {
         tSiswa.getColumnModel().getColumn(1).setMaxWidth(0);
         tSiswa.getColumnModel().getColumn(1).setWidth(0);
 
-        // counter ikut berubah tiap checkbox berubah
-        tabel.addTableModelListener(e -> updateCounter());
-
-        // checkbox "Pilih semua" 
-        cPilihSemua.addActionListener(e -> {
-            for (int i = 0; i < tabel.getRowCount(); i++) {
-                tabel.setValueAt(cPilihSemua.isSelected(), i, 0);
+        // setiap checkbox berubah, hitung ulang "terpilih/total"
+        tabel.addTableModelListener(new javax.swing.event.TableModelListener() {
+            @Override
+            public void tableChanged(javax.swing.event.TableModelEvent e) {
+                hitungTerpilih();
             }
         });
-
-       
     }
-    
-    public void muatSiswa(String namaKelas) {
+    // dipanggil panel induk saat ikon cari kelas diklik
+    // idKelas dipakai untuk query, namaKelas hanya untuk label
+    public void muatSiswa(String idKelas, String namaKelas) {
         lKelas.setText(namaKelas);
         cPilihSemua.setSelected(false);
         tabel.setRowCount(0);
 
-        // SESUAIKAN nama tabel dan kolom dengan databasemu
-        String sql = "SELECT id_siswa, nama FROM siswa WHERE kelas = ? ORDER BY nama";
-        try {
-            Connection conn = config.koneksi.getConnection();   // JANGAN ditutup (koneksi bersama)
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, namaKelas);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                tabel.addRow(new Object[]{false,
-                    rs.getString("id_siswa"), rs.getString("nis"), rs.getString("nama")});
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        modelSiswa siswa = new modelSiswa();
+        List<modelSiswa> daftar = siswa.tampilPerKelas(idKelas);
+
+        for (int i = 0; i < daftar.size(); i++) {
+            Object[] baris = {
+                false,
+                daftar.get(i).getIdSiswa(),
+                daftar.get(i).getNamaSiswa()
+            };
+            tabel.addRow(baris);
         }
-        updateCounter();
+        hitungTerpilih();
     }
 
-    private void updateCounter() {
-        lDipinjam.setText(getIdSiswaTerpilih().size() + "/" + tabel.getRowCount());
-    }
-
-    public List<String> getIdSiswaTerpilih() {
-        List<String> ids = new ArrayList<>();
+    private void hitungTerpilih() {
+        int terpilih = 0;
         for (int i = 0; i < tabel.getRowCount(); i++) {
-            if ((Boolean) tabel.getValueAt(i, 0)) {
-                ids.add(tabel.getValueAt(i, 1).toString());
+            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))) {
+                terpilih++;
             }
         }
-        return ids;
+        lDipinjam.setText(terpilih + "/" + tabel.getRowCount());
     }
 
+    // dipakai panel induk saat Tambah
+    public ArrayList<String> getIdSiswaTerpilih() {
+        ArrayList<String> daftarId = new ArrayList<>();
+        for (int i = 0; i < tabel.getRowCount(); i++) {
+            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))) {
+                daftarId.add(tabel.getValueAt(i, 1).toString());
+            }
+        }
+        return daftarId;
+    }
+
+    
     public void kosongkan() {
         cPilihSemua.setSelected(false);
         tabel.setRowCount(0);
-        updateCounter();
+        hitungTerpilih();
     }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -242,6 +264,9 @@ public class popUpDaftarSiswa extends javax.swing.JPanel {
 
     private void cPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cPilihSemuaActionPerformed
         // TODO add your handling code here:
+        for (int i = 0; i < tabel.getRowCount(); i++) {
+            tabel.setValueAt(cPilihSemua.isSelected(), i, 0);
+        }
     }//GEN-LAST:event_cPilihSemuaActionPerformed
 
     private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked

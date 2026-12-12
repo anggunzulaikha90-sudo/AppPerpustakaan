@@ -3,20 +3,17 @@ package Tampilan;
 
 
 import java.awt.CardLayout;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import javax.swing.DefaultListModel;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
-import model.modelPeminjamanKolektif; 
 import model.modelDetailPeminjamanKolektif;
+import model.modelPeminjamanKolektif;
+import model.modelKelas;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
@@ -30,12 +27,13 @@ public class panelPmjKolektif extends javax.swing.JPanel {
 
     private  CardLayout cardLayout;
     
-    private popUpDaftarPeminjaman panelTabel = new popUpDaftarPeminjaman();
+    private popUpDaftarPeminjaman1 panelTabel = new popUpDaftarPeminjaman1();
     private popUpDaftarSiswa     panelSiswa = new popUpDaftarSiswa();
     private popUpCariBuku1       panelBuku  = new popUpCariBuku1();
-    private DefaultListModel<String> modelBuku = new DefaultListModel<>();
-    private String idSiswaTerpilih = null;
-
+    private List<modelKelas> daftarKelas = new ArrayList<>();   // isi combobox kelas
+    private String idSiswaTerpilih = null;   // id_siswa dari baris tabel yang diklik
+    private String idUser = ""; // ganti saat login dikerjakan
+    private String statusKembaliAwal = "Belum";
     
     /**
      * Creates new form dashboard
@@ -43,33 +41,121 @@ public class panelPmjKolektif extends javax.swing.JPanel {
     public panelPmjKolektif() {
         initComponents();
         inisiasiPanel();
-        cardLayout.show(panelUtama, "daftarPinjam1");
+        siapkanForm();
+        loadKelas();
+        setTanggalOtomatis();
+    }
+    
+    
+   
+   private void setTanggalOtomatis() {
+    tTanggalPinjam.setDate(java.sql.Date.valueOf(java.time.LocalDate.now()));
+    tTanggalTempo.setDate(java.sql.Date.valueOf(java.time.LocalDate.now().plusDays(2)));
+}
+   
+   private void siapkanForm() {
         tTanggalTempo.setBorder(null);
         ((JTextField) tTanggalTempo.getDateEditor().getUiComponent()).setBorder(null);
         tTanggalPinjam.setBorder(null);
         ((JTextField) tTanggalPinjam.getDateEditor().getUiComponent()).setBorder(null);
+
         tID.setText("");
+        tPeriode.setText("");
+        tPeriode.setToolTipText("Contoh: 2026/2027");
+
         
+        cSemester.setModel(new DefaultComboBoxModel<>(new String[]{"Ganjil", "Genap"}));
+        cStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Dipinjam", "Dikembalikan"}));
+
+        jTextField1.setEditable(false);   // kolom Buku Terpilih hanya tampilan
+        jTextField1.setText("");
     }
+
+    void inisiasiPanel() {
+        
+        panelTabel.setInduk(this);
+        panelSiswa.setInduk(this);
+        panelBuku.setInduk(this);
+
+        cardLayout = (CardLayout) panelUtama.getLayout();
+        panelUtama.add(panelTabel, "daftarPinjam1");
+        panelUtama.add(panelSiswa, "pilihSiswa");
+        panelUtama.add(panelBuku, "cariBuku");
+        cardLayout.show(panelUtama, "daftarPinjam1");
+    }
+
+    // isi combobox kelas lewat model (yang tampil nama kelas,
+    // id kelas diambil lewat urutan index yang sama)
+    private void loadKelas() {
+        jComboBox5.removeAllItems();
+        modelKelas kelas = new modelKelas();
+        daftarKelas = kelas.tampilSemua();
+        for (int i = 0; i < daftarKelas.size(); i++) {
+            jComboBox5.addItem(daftarKelas.get(i).getNama_kelas());
+        }
+    }
+
     
-   
-   private void bersihForm() {
+    // dipanggil popUpDaftarPeminjaman1 saat baris tabel diklik
+    public void isiForm(String id, String tglPinjam, String tglTempo,
+            String periode, String semester, String status, String idSiswa) {
+        tID.setText(id);
+        try {
+            tTanggalPinjam.setDate(new SimpleDateFormat("yyyy-MM-dd").parse(tglPinjam));
+            tTanggalTempo.setDate(new SimpleDateFormat("yyyy-MM-dd").parse(tglTempo));
+        } catch (ParseException e) {
+            tTanggalPinjam.setDate(null);
+            tTanggalTempo.setDate(null);
+        }
+        tPeriode.setText(periode);
+        cSemester.setSelectedItem(semester);
+        cStatus.setSelectedItem(status);
+        idSiswaTerpilih = idSiswa;
+    }
+
+    // dipanggil popUpDaftarSiswa (panah kembali)
+    public void kembaliKeTabel() {
+        cardLayout.show(panelUtama, "daftarPinjam1");
+    }
+
+    // dipanggil popUpCariBuku1 (panah kembali)
+    public void kembaliDariBuku() {
+        jTextField1.setText(panelBuku.getRingkasanBuku());
+        cardLayout.show(panelUtama, "daftarPinjam1");
+    }
+
+    
+
+    private boolean validasi() {
+        if (tTanggalPinjam.getDate() == null || tTanggalTempo.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "Tanggal pinjam dan jatuh tempo wajib diisi!");
+            return false;
+        }
+        if (tTanggalTempo.getDate().before(tTanggalPinjam.getDate())) {
+            JOptionPane.showMessageDialog(this, "Jatuh tempo tidak boleh sebelum tanggal pinjam!");
+            return false;
+        }
+        if (tPeriode.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Periode wajib diisi! Contoh: 2026/2027");
+            return false;
+        }
+        return true;
+    }
+
+    
+    private void bersihForm() {
         tID.setText("");
-        tTanggalPinjam.setDate(null);
-        tTanggalTempo.setDate(null);
+        idSiswaTerpilih = null;
+        setTanggalOtomatis();
         tPeriode.setText("");
         cSemester.setSelectedIndex(0);
         cStatus.setSelectedIndex(0);
-        
+        panelTabel.bersihPilihan();
     }
-   void inisiasiPanel(){
-        cardLayout = (CardLayout)panelUtama.getLayout();
-        panelUtama.add(new popUpDaftarPeminjaman1(), "daftarPinjam1");
-        panelUtama.add(new popUpDaftarSiswa(), "pilihSiswa");
-        panelUtama.add(new popUpCariBuku1(), "cariBuku");
-        
-   
-   }
+
+    private String formatTanggal(java.util.Date tanggal) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(tanggal);
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -105,10 +191,10 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         cStatus = new javax.swing.JComboBox<>();
         jLabel9 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
-        buttonCustom4 = new custom.ButtonCustom();
-        buttonCustom5 = new custom.ButtonCustom();
-        buttonCustom3 = new custom.ButtonCustom();
-        buttonCustom7 = new custom.ButtonCustom();
+        bTambah = new custom.ButtonCustom();
+        bUbah = new custom.ButtonCustom();
+        bBatal = new custom.ButtonCustom();
+        bHapus = new custom.ButtonCustom();
         panelCustom20 = new custom.PanelCustom();
         jTextField1 = new javax.swing.JTextField();
         panelCustom17 = new custom.PanelCustom();
@@ -348,33 +434,36 @@ public class panelPmjKolektif extends javax.swing.JPanel {
 
         jLabel5.setText("Buku Terpilih");
 
-        buttonCustom4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
-        buttonCustom4.setText("Tambah");
-        buttonCustom4.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom4.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bTambah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
+        bTambah.setText("Tambah");
+        bTambah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bTambah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bTambah.addActionListener(this::bTambahActionPerformed);
 
-        buttonCustom5.setBackground(new java.awt.Color(255, 255, 255));
-        buttonCustom5.setForeground(new java.awt.Color(0, 0, 0));
-        buttonCustom5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Crayon (1).png"))); // NOI18N
-        buttonCustom5.setText("Ubah");
-        buttonCustom5.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom5.setStrokeColor(new java.awt.Color(35, 127, 72));
-        buttonCustom5.addActionListener(this::buttonCustom5ActionPerformed);
+        bUbah.setBackground(new java.awt.Color(255, 255, 255));
+        bUbah.setForeground(new java.awt.Color(0, 0, 0));
+        bUbah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Crayon (1).png"))); // NOI18N
+        bUbah.setText("Ubah");
+        bUbah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bUbah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bUbah.addActionListener(this::bUbahActionPerformed);
 
-        buttonCustom3.setBackground(new java.awt.Color(226, 226, 226));
-        buttonCustom3.setForeground(new java.awt.Color(0, 0, 0));
-        buttonCustom3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icons8-close-25.png"))); // NOI18N
-        buttonCustom3.setText("Batal");
-        buttonCustom3.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom3.setStrokeColor(new java.awt.Color(226, 226, 226));
+        bBatal.setBackground(new java.awt.Color(226, 226, 226));
+        bBatal.setForeground(new java.awt.Color(0, 0, 0));
+        bBatal.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icons8-close-25.png"))); // NOI18N
+        bBatal.setText("Batal");
+        bBatal.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bBatal.setStrokeColor(new java.awt.Color(226, 226, 226));
+        bBatal.addActionListener(this::bBatalActionPerformed);
 
-        buttonCustom7.setBackground(new java.awt.Color(218, 40, 40));
-        buttonCustom7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
-        buttonCustom7.setText("Hapus");
-        buttonCustom7.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom7.setMinimumSize(new java.awt.Dimension(152, 42));
-        buttonCustom7.setPreferredSize(new java.awt.Dimension(152, 42));
-        buttonCustom7.setStrokeColor(new java.awt.Color(218, 40, 40));
+        bHapus.setBackground(new java.awt.Color(218, 40, 40));
+        bHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
+        bHapus.setText("Hapus");
+        bHapus.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bHapus.setMinimumSize(new java.awt.Dimension(152, 42));
+        bHapus.setPreferredSize(new java.awt.Dimension(152, 42));
+        bHapus.setStrokeColor(new java.awt.Color(218, 40, 40));
+        bHapus.addActionListener(this::bHapusActionPerformed);
 
         panelCustom20.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom20.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -498,12 +587,12 @@ public class panelPmjKolektif extends javax.swing.JPanel {
                         .addComponent(jLabel9)
                         .addGroup(panelFormPeminjamanLayout.createSequentialGroup()
                             .addGroup(panelFormPeminjamanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                .addComponent(buttonCustom4, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(buttonCustom5, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(bTambah, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(bUbah, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                             .addGroup(panelFormPeminjamanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(buttonCustom7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(buttonCustom3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                                .addComponent(bHapus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(bBatal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                         .addComponent(panelCustom10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jLabel2)
                         .addComponent(jLabel5)))
@@ -549,13 +638,13 @@ public class panelPmjKolektif extends javax.swing.JPanel {
                     .addGroup(panelFormPeminjamanLayout.createSequentialGroup()
                         .addComponent(panelCustom15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(buttonCustom4, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(bTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(panelFormPeminjamanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(buttonCustom5, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(bUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(bBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(panelFormPeminjamanLayout.createSequentialGroup()
-                        .addComponent(buttonCustom7, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(48, 48, 48)))
                 .addContainerGap(11, Short.MAX_VALUE))
         );
@@ -617,9 +706,35 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_tPeriodeActionPerformed
 
-    private void buttonCustom5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom5ActionPerformed
+    private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_buttonCustom5ActionPerformed
+        if (tID.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+            return;
+        }
+        if (!validasi()) {
+            return;
+        }
+
+        modelPeminjamanKolektif pinjam = new modelPeminjamanKolektif(
+                tID.getText(),
+                formatTanggal(tTanggalPinjam.getDate()),
+                formatTanggal(tTanggalTempo.getDate()),
+                tPeriode.getText().trim(),
+                cSemester.getSelectedItem().toString(),
+                cStatus.getSelectedItem().toString(),
+                idSiswaTerpilih,
+                idUser
+        );
+
+        if (pinjam.ubah()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            bersihForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
+        }
+        panelTabel.loadTable();
+    }//GEN-LAST:event_bUbahActionPerformed
 
     private void lCariKelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariKelasMouseClicked
         // TODO add your handling code here:
@@ -633,13 +748,104 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         
     }//GEN-LAST:event_lBukuMouseClicked
 
+    private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
+        // TODO add your handling code here:
+        if (!validasi()) {
+            return;
+        }
+
+        ArrayList<String> daftarSiswa = panelSiswa.getIdSiswaTerpilih();
+        ArrayList<modelDetailPeminjamanKolektif> keranjang = panelBuku.getKeranjang();
+
+        if (daftarSiswa.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih siswa dulu (ikon cari di samping kelas)!");
+            return;
+        }
+        if (keranjang.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih buku dulu (ikon keranjang)!");
+            return;
+        }
+
+        int berhasil = 0;
+        for (int i = 0; i < daftarSiswa.size(); i++) {
+            String idPinjam = UUID.randomUUID().toString();
+
+            modelPeminjamanKolektif pinjam = new modelPeminjamanKolektif(
+                    idPinjam,
+                    formatTanggal(tTanggalPinjam.getDate()),
+                    formatTanggal(tTanggalTempo.getDate()),
+                    tPeriode.getText().trim(),
+                    cSemester.getSelectedItem().toString(),
+                    cStatus.getSelectedItem().toString(),
+                    daftarSiswa.get(i),
+                    idUser
+            );
+
+            if (pinjam.tambah()) {
+                for (int j = 0; j < keranjang.size(); j++) {
+                    keranjang.get(j).setIdDetail();                  
+                    keranjang.get(j).setIdPeminjaman(idPinjam);
+                    keranjang.get(j).setStatusKembali(statusKembaliAwal);
+                    keranjang.get(j).tambah();
+                }
+                berhasil++;
+            }
+        }
+
+        JOptionPane.showMessageDialog(this,
+                berhasil + " dari " + daftarSiswa.size() + " peminjaman berhasil disimpan");
+
+        if (berhasil > 0) {
+            panelBuku.kosongkan();
+            panelSiswa.kosongkan();
+            jTextField1.setText("");
+            bersihForm();
+        }
+        panelTabel.loadTable();
+    }//GEN-LAST:event_bTambahActionPerformed
+
+    private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
+        // TODO add your handling code here:
+         if (tID.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+            return;
+        }
+        int pilihan = JOptionPane.showConfirmDialog(this, "Hapus data ini?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (pilihan != JOptionPane.YES_OPTION) {
+            return;
+        }
+        
+        new modelDetailPeminjamanKolektif().hapusByPeminjaman(tID.getText());
+
+        modelPeminjamanKolektif pinjam = new modelPeminjamanKolektif();
+        pinjam.setIdPeminjaman(tID.getText());
+
+        if (pinjam.hapus()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+            bersihForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+        }
+        panelTabel.loadTable();
+
+    }//GEN-LAST:event_bHapusActionPerformed
+
+    private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed
+        // TODO add your handling code here:
+        bersihForm();
+        panelBuku.kosongkan();
+        panelSiswa.kosongkan();
+        jTextField1.setText("");
+    }//GEN-LAST:event_bBatalActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.PanelCustom JPanel;
-    private custom.ButtonCustom buttonCustom3;
-    private custom.ButtonCustom buttonCustom4;
-    private custom.ButtonCustom buttonCustom5;
-    private custom.ButtonCustom buttonCustom7;
+    private custom.ButtonCustom bBatal;
+    private custom.ButtonCustom bHapus;
+    private custom.ButtonCustom bTambah;
+    private custom.ButtonCustom bUbah;
     private javax.swing.JComboBox<String> cSemester;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JComboBox<String> jComboBox5;

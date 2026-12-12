@@ -50,6 +50,9 @@ public class modelPeminjamanKolektif {
         this.idPeminjaman = UUID.randomUUID().toString();
     }
 
+    public void setIdPeminjaman(String idPeminjaman) {   // TAMBAHKAN: memakai id yang diberikan
+    this.idPeminjaman = idPeminjaman;
+}
     public String getTglPinjam() {
         return tglPinjam;
     }

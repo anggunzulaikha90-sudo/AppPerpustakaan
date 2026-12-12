@@ -13,7 +13,7 @@ import model.modelPeminjamanKolektif;
  * @author ANGGUN Z
  */
 public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
-    private java.util.function.Consumer<String[]> aksiPilih;
+   private panelPmjKolektif induk;
     /**
      * Creates new form popUpPilihSiswa
      */
@@ -21,7 +21,17 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         initComponents();
         loadTable();
     }
-
+    
+    public void setInduk(panelPmjKolektif induk) {
+        this.induk = induk;
+    }
+    private String ambil(int baris, int kolom) {
+    Object nilai = tPeminjaman.getValueAt(baris, kolom);
+    if (nilai == null) {
+        return null;
+    }
+    return nilai.toString();
+}
     public void loadTable() {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
@@ -227,6 +237,11 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         panelCustom20.setLayout(new java.awt.CardLayout());
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
+        jScrollPane2.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jScrollPane2MouseClicked(evt);
+            }
+        });
 
         tPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -253,6 +268,11 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void jScrollPane2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane2MouseClicked
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_jScrollPane2MouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

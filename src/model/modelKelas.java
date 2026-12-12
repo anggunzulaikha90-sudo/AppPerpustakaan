@@ -1,7 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+// FILE: model/modelKelas.java  (punyamu, dengan 3 perbaikan bug)
+// Getter tetap pakai nama kamu: getId_kelas(), getNama_kelas(), dst.
 package model;
 
 import config.koneksi;
@@ -13,11 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- *
- * @author USERR
- */
-public class modelKelas {
+    public class modelKelas {
     private String id_kelas, tingkat, nama_kelas, id_guru;
 
     public String getId_kelas() {
@@ -61,96 +55,94 @@ public class modelKelas {
     public void setId_guru(String id_guru) {
         this.id_guru = id_guru;
     }
-    private boolean tambah(){
-        String sql = "INSERT INTO kelas"
-                    + "(id_kelas, tingkat, nama_kelas, id_guru)"
-                    + "VALUES (?, ?, ?, ?)";
-        
-        try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
 
-        ps.setString(1, id_kelas);
-        ps.setString(2, tingkat);
-        ps.setString(3, nama_kelas);
-        ps.setString(4, id_guru);
+    // PERBAIKAN 1: private -> public (supaya bisa dipanggil dari panel)
+    public boolean tambah() {
+        String sql = "INSERT INTO kelas "
+                + "(id_kelas, tingkat, nama_kelas, id_guru) "
+                + "VALUES (?, ?, ?, ?)";
 
-        ps.executeUpdate();
-        return true;
-
-    } catch (SQLException e) {
-        System.out.println("Gagal menambahkan data: " + e.getMessage());
-        return false;
-    }
-    }
-    
-    private boolean ubah() {
-        String sql = "UPDATE kelas SET"
-                    +"tingkat = ?, nama_kelas = ?, id_guru = ?"
-                    +"WHERE id_kelas = ?";
-        
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
+
+            ps.setString(1, id_kelas);
+            ps.setString(2, tingkat);
+            ps.setString(3, nama_kelas);
+            ps.setString(4, id_guru);
+
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menambahkan data: " + e.getMessage());
+            return false;
+        }
+    }
+
+    
+    public boolean ubah() {
+        String sql = "UPDATE kelas SET "
+                + "tingkat = ?, nama_kelas = ?, id_guru = ? "
+                + "WHERE id_kelas = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
             ps.setString(1, tingkat);
             ps.setString(2, nama_kelas);
             ps.setString(3, id_guru);
             ps.setString(4, id_kelas);
-            
+
             ps.executeUpdate();
             return true;
-        }catch (SQLException e) {
+        } catch (SQLException e) {
             System.out.println("Gagal mengubah data: " + e.getMessage());
             return false;
         }
     }
+
     
-    private boolean hapus() {
+    public boolean hapus() {
         String sql = "DELETE FROM kelas WHERE id_kelas = ?";
-        
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, tingkat);
-            ps.setString(2, nama_kelas);
-            ps.setString(3, id_guru);
-            ps.setString(4, id_kelas);
-            
+
             ps.setString(1, id_kelas);
             return ps.executeUpdate() > 0;
-        }catch (SQLException e) {
+        } catch (SQLException e) {
             System.out.println("Gagal menghapus data: " + e.getMessage());
             return false;
         }
     }
-    
-    public List<modelKelas> tampilSemua() {
-    List<modelKelas> daftar = new ArrayList<>();
 
-    String sql = "SELECT * FROM kelas";
+        public List<modelKelas> tampilSemua() {
+        List<modelKelas> daftar = new ArrayList<>();
 
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement st = conn.prepareStatement(sql);
-        ResultSet rs = st.executeQuery();
+        String sql = "SELECT * FROM kelas ORDER BY nama_kelas ASC";
 
-        while (rs.next()) {
-            modelKelas k = new modelKelas(
-                rs.getString("id_kelas"),
-                rs.getString("tingkat"),
-                rs.getString("nama_kelas"),
-                rs.getString("id_guru")
-            );
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement st = conn.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
 
-            daftar.add(k);
+            while (rs.next()) {
+                modelKelas k = new modelKelas(
+                        rs.getString("id_kelas"),
+                        rs.getString("tingkat"),
+                        rs.getString("nama_kelas"),
+                        rs.getString("id_guru")
+                );
+                daftar.add(k);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data: " + e.getMessage());
         }
 
-    } catch (SQLException e) {
-        System.out.println("Gagal menampilkan data: " + e.getMessage());
+        return daftar;
     }
-
-    return daftar;
-}
 }

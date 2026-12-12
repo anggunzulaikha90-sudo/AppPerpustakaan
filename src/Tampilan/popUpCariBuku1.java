@@ -4,115 +4,86 @@
  */
 package Tampilan;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import javax.swing.JComponent;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import model.modelBuku;
+import model.modelDetailPeminjamanKolektif;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpCariBuku1 extends javax.swing.JPanel {
+    private panelPmjKolektif induk;
     private DefaultTableModel tabel;
-    private final Map<String, Integer> keranjang = new LinkedHashMap<>();
+    private ArrayList<modelDetailPeminjamanKolektif> keranjang = new ArrayList<>();
     /**
      * Creates new form popUpPilihSiswa
      */
     public popUpCariBuku1() {
         initComponents();
+        siapkanTabel();
+        tampilBuku("");
         
-        tabel = new DefaultTableModel(new Object[]{"Kode Buku", "Judul", "Stok"}, 0) {
+    }
+    
+    public void setInduk(panelPmjKolektif induk) {
+        this.induk = induk;
+    }
+
+    private void siapkanTabel() {
+        tabel = new DefaultTableModel() {
             @Override
-            public boolean isCellEditable(int r, int c) {
+            public boolean isCellEditable(int baris, int kolom) {
                 return false;
             }
         };
+        tabel.addColumn("Kode Buku");
+        tabel.addColumn("Judul");
+        tabel.addColumn("Stok");
         tBuku.setModel(tabel);
-        cariBuku("");
-
-        // klik baris -> isi kode buku
-        tBuku.getSelectionModel().addListSelectionListener(e -> {
-            int r = tBuku.getSelectedRow();
-            if (!e.getValueIsAdjusting() && r >= 0) {
-                tKodeBuku.setText(tabel.getValueAt(r, 0).toString());
-                tJumlah.setText("1");
-            }
-        });
-
-        
-        addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            cariBuku(tCari.getText().trim());
-        }
-        });
-        bTambah.addActionListener(e -> tambahKeKeranjang());
-        bHapus.addActionListener(e -> hapusDariKeranjang());
     }
 
-    public Map<String, Integer> getKeranjang() {
+    private void tampilBuku(String kata) {
+        tabel.setRowCount(0);
+
+        modelBuku buku = new modelBuku();
+        List<modelBuku> daftar = buku.cari(kata);
+
+        for (int i = 0; i < daftar.size(); i++) {
+            Object[] baris = {
+                daftar.get(i).getKode_buku(),
+                daftar.get(i).getJudul(),
+                daftar.get(i).getStok()
+            };
+            tabel.addRow(baris);
+        }
+    }
+
+    // dipakai panel induk
+    public ArrayList<modelDetailPeminjamanKolektif> getKeranjang() {
         return keranjang;
     }
-    
-    private void cariBuku(String kata) {
-        tabel.setRowCount(0);
-        
-        String sql = "SELECT kode_buku, judul, stok FROM buku "
-                + "WHERE judul LIKE ? OR kode_buku LIKE ? ORDER BY judul";
-        try {
-            Connection conn = config.koneksi.getConnection();   
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, "%" + kata + "%");
-            ps.setString(2, "%" + kata + "%");
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                tabel.addRow(new Object[]{rs.getString(1), rs.getString(2), rs.getInt(3)});
+
+    // teks ringkas untuk kolom "Buku Terpilih", contoh: "B001 x2, B005 x1"
+    public String getRingkasanBuku() {
+        String teks = "";
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (i > 0) {
+                teks = teks + ", ";
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
+            teks = teks + keranjang.get(i).getKodeBuku() + " x" + keranjang.get(i).getJumlah();
         }
+        return teks;
     }
-
-    private void tambahKeKeranjang() {
-        String kode = tKodeBuku.getText().trim();
-        if (kode.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih buku dulu!");
-            return;
-        }
-        int jml;
-        try {
-            jml = Integer.parseInt(tJumlah.getText().trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Jumlah harus angka!");
-            return;
-        }
-        if (jml <= 0) {
-            JOptionPane.showMessageDialog(this, "Jumlah harus lebih dari 0!");
-            return;
-        }
-        keranjang.put(kode, jml);
-        JOptionPane.showMessageDialog(this, "Ditambahkan ke keranjang");
-    }
-
-    private void hapusDariKeranjang() {
-        keranjang.remove(tKodeBuku.getText().trim());
-        tKodeBuku.setText("");
-        tJumlah.setText("");
-    }
-
-    
-
 
     public void kosongkan() {
         keranjang.clear();
         tKodeBuku.setText("");
         tJumlah.setText("");
     }
+
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -235,6 +206,11 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
 
         lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -347,6 +323,7 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
         panelCustom7.setStrokeWidth(1);
 
         tKodeBuku.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tKodeBuku.addActionListener(this::tKodeBukuActionPerformed);
 
         javax.swing.GroupLayout panelCustom7Layout = new javax.swing.GroupLayout(panelCustom7);
         panelCustom7.setLayout(panelCustom7Layout);
@@ -396,9 +373,11 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
         );
 
         bTambah.setText("Tambah");
+        bTambah.addActionListener(this::bTambahActionPerformed);
 
         bHapus.setBackground(new java.awt.Color(255, 51, 51));
         bHapus.setText("Hapus");
+        bHapus.addActionListener(this::bHapusActionPerformed);
 
         javax.swing.GroupLayout panelCustom11Layout = new javax.swing.GroupLayout(panelCustom11);
         panelCustom11.setLayout(panelCustom11Layout);
@@ -454,6 +433,68 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
         card.show(parent, "daftarPinjam1");
         }
     }//GEN-LAST:event_jLabel1MouseClicked
+
+    private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
+        // TODO add your handling code here:
+        tampilBuku(tCari.getText().trim());
+    }//GEN-LAST:event_lCariMouseClicked
+
+    private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
+        // TODO add your handling code here:
+        String kode = tKodeBuku.getText().trim();
+        if (kode.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih buku dulu!");
+            return;
+        }
+
+        int jumlah;
+        try {
+            jumlah = Integer.parseInt(tJumlah.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Jumlah harus angka!");
+            return;
+        }
+        if (jumlah <= 0) {
+            JOptionPane.showMessageDialog(this, "Jumlah harus lebih dari 0!");
+            return;
+        }
+
+        // kalau buku sudah ada di keranjang, ubah jumlahnya saja
+        boolean sudahAda = false;
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (keranjang.get(i).getKodeBuku().equals(kode)) {
+                keranjang.get(i).setJumlah(jumlah);
+                sudahAda = true;
+            }
+        }
+        if (!sudahAda) {
+            keranjang.add(new modelDetailPeminjamanKolektif(kode, jumlah));
+        }
+        JOptionPane.showMessageDialog(this, "Ditambahkan ke keranjang");
+    }//GEN-LAST:event_bTambahActionPerformed
+
+    private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
+        // TODO add your handling code here:
+        String kode = tKodeBuku.getText().trim();
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (keranjang.get(i).getKodeBuku().equals(kode)) {
+                keranjang.remove(i);
+                break;
+            }
+        }
+        tKodeBuku.setText("");
+        tJumlah.setText("");
+    }//GEN-LAST:event_bHapusActionPerformed
+
+    private void tKodeBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tKodeBukuActionPerformed
+        // TODO add your handling code here:
+        int baris = tBuku.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        tKodeBuku.setText(tBuku.getValueAt(baris, 0).toString());
+        tJumlah.setText("1");
+    }//GEN-LAST:event_tKodeBukuActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

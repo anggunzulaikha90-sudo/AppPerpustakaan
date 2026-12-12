@@ -25,6 +25,12 @@ public class modelDetailPeminjamanKolektif {
         this.idPeminjaman = idPeminjaman;
         this.statusKembali = statusKembali;
     }
+    
+    // Untuk isi keranjang
+    public modelDetailPeminjamanKolektif(String kodeBuku, int jumlah) {
+    this.kodeBuku = kodeBuku;
+    this.jumlah = jumlah;
+}
 
     public String getStatusKembali() {
         return statusKembali;
@@ -38,10 +44,14 @@ public class modelDetailPeminjamanKolektif {
         return idDetail;
     }
 
-    public void setIdDetail(String idDetail) {
+    public void setIdDetail() {
         this.idDetail = UUID.randomUUID().toString();
     }
 
+    public void setIdDetail(String idDetail) {
+        this.idDetail = idDetail;
+    }
+    
     public String getKodeBuku() {
         return kodeBuku;
     }

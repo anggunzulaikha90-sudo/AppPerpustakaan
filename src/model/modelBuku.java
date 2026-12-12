@@ -21,10 +21,7 @@ import java.util.UUID;
 public class modelBuku {
    private String kode_buku, judul, tahun_terbit, stok, id_kategori;
 
-    public String getKode_buku() {
-        return kode_buku;
-    }
-
+   
     public modelBuku(String kode_buku, String judul, String tahun_terbit, String stok, String id_kategori) {
         this.kode_buku = kode_buku;
         this.judul = judul;
@@ -36,6 +33,10 @@ public class modelBuku {
     public modelBuku() {
     }
 
+     public String getKode_buku() {
+        return kode_buku;
+    }
+
     public void setKode_buku(String kode_buku) {
         this.kode_buku = kode_buku;
     }
@@ -44,6 +45,7 @@ public class modelBuku {
         return judul;
     }
 
+    
     public void setJudul(String judul) {
         this.judul = judul;
     }
@@ -71,6 +73,8 @@ public class modelBuku {
     public void setId_kategori(String id_kategori) {
         this.id_kategori = id_kategori;
     }
+    
+    
    
    private boolean tambah() {
         String sql = "INSERT INTO buku"
@@ -137,6 +141,7 @@ public class modelBuku {
     }
 }
 
+     
       public List<modelBuku> tampilSemua() {
     List<modelBuku> daftar = new ArrayList<>();
 
@@ -168,5 +173,31 @@ public class modelBuku {
 
     return daftar;
       }
+      
+      public List<modelBuku> cari(String kata) {
+        List<modelBuku> daftar = new ArrayList<>();
+        String sql = "SELECT kode_buku, judul, stok FROM buku "
+                + "WHERE judul LIKE ? OR kode_buku LIKE ? ORDER BY judul";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, "%" + kata + "%");
+            ps.setString(2, "%" + kata + "%");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelBuku b = new modelBuku(
+                    rs.getString("kode_buku"),
+                    rs.getString("judul"),
+                    rs.getString("tahun_terbit"),
+                    rs.getString("stok"),
+                    rs.getString("id_kategori")
+                );
+                daftar.add(b);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mencari buku: " + e.getMessage());
+        }
+        return daftar;
+    }
 }
 
