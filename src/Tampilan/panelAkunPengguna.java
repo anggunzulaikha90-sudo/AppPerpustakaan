@@ -2,15 +2,11 @@ package Tampilan;
 
 
 
-import config.koneksi; 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
+import model.modelAkunPengguna;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
@@ -23,6 +19,8 @@ import javax.swing.table.DefaultTableModel;
 public class panelAkunPengguna extends javax.swing.JPanel {
     
 
+
+    private final modelAkunPengguna userModel = new modelAkunPengguna();
     private final Map<String, String> mapGuru = new HashMap<>();
     private String selectedIdUser = null;
 
@@ -39,12 +37,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         btnTambah.addActionListener(e -> aksiTambah());
         btnHapus.addActionListener(e -> aksiHapus());
         btnBatal.addActionListener(e -> aksiBatal());
+
         btnCari.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 aksiCari();
             }
         });
+
         jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -65,70 +65,32 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         cmbGuruTerkait.addItem("pilih guru");
         mapGuru.clear();
 
-        Connection conn = koneksi.getConnection();
-        if (conn == null) {
-            return;
-        }
-
-        String sql = "SELECT id_guru, nama_guru FROM guru ORDER BY nama_guru ASC";
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                String idGuru = rs.getString("id_guru");
-                String namaGuru = rs.getString("nama_guru");
+        try {
+            Map<String, String> dataGuru = userModel.ambilMapGuru();
+            mapGuru.putAll(dataGuru);
+            for (String namaGuru : dataGuru.keySet()) {
                 cmbGuruTerkait.addItem(namaGuru);
-                mapGuru.put(namaGuru, idGuru);
             }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data guru: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat data guru: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
     private void loadTableUser(String keyword) {
-        DefaultTableModel model = new DefaultTableModel(
-                new Object[]{"ID User", "Username", "Role", "Guru Terkait"}, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        Connection conn = koneksi.getConnection();
-        if (conn == null) {
-            jTable2.setModel(model);
-            return;
-        }
-
-        String sql = "SELECT u.id_user, u.username, u.role, COALESCE(g.nama_guru, '-') AS nama_guru "
-                   + "FROM user u "
-                   + "LEFT JOIN guru g ON u.id_guru = g.id_guru "
-                   + "WHERE u.id_user LIKE ? OR u.username LIKE ? OR u.role LIKE ? OR COALESCE(g.nama_guru, '') LIKE ? "
-                   + "ORDER BY u.id_user ASC";
-
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            String cari = "%" + keyword.trim() + "%";
-            ps.setString(1, cari);
-            ps.setString(2, cari);
-            ps.setString(3, cari);
-            ps.setString(4, cari);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("id_user"),
-                        rs.getString("username"),
-                        rs.getString("role"),
-                        rs.getString("nama_guru")
-                    });
-                }
-            }
-            jTable2.setModel(model);
+        try {
+            jTable2.setModel(userModel.getTableModel(keyword));
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data user: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat data user: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
@@ -152,6 +114,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
     private String getKeywordCari() {
         String teks = jTextField1.getText().trim();
         return "Cari akun".equalsIgnoreCase(teks) ? "" : teks;
+    }
+
+    private String getSelectedIdGuru() {
+        Object selected = cmbGuruTerkait.getSelectedItem();
+        if (selected == null || "pilih guru".equalsIgnoreCase(selected.toString())) {
+            return null;
+        }
+        return mapGuru.get(selected.toString());
     }
 
     private boolean validasiInput(boolean wajibPassword) {
@@ -182,51 +152,32 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         return true;
     }
 
-    private String getSelectedIdGuru() {
-        Object selected = cmbGuruTerkait.getSelectedItem();
-        if (selected == null || "pilih guru".equalsIgnoreCase(selected.toString())) {
-            return null;
-        }
-        return mapGuru.get(selected.toString());
-    }
-
-    private String generateIdUser() {
-        return "USR-" + System.currentTimeMillis();
-    }
-
     private void aksiTambah() {
         if (!validasiInput(true)) {
             return;
         }
 
-        Connection conn = koneksi.getConnection();
-        if (conn == null) {
-            JOptionPane.showMessageDialog(this, "Koneksi ke database db_perpus gagal.",
-                    "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+        modelAkunPengguna data = new modelAkunPengguna(
+                userModel.generateIdUser(),
+                txtUsername.getText().trim(),
+                txtPassword.getText(),
+                cmbPeran.getSelectedItem().toString(),
+                getSelectedIdGuru()
+        );
 
-        String idUser = generateIdUser();
-        String username = txtUsername.getText().trim();
-        String password = txtPassword.getText();
-        String role = cmbPeran.getSelectedItem().toString();
-        String idGuru = getSelectedIdGuru();
-
-        String sql = "INSERT INTO user (id_user, username, password, role, id_guru) VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, idUser);
-            ps.setString(2, username);
-            ps.setString(3, password);
-            ps.setString(4, role);
-            ps.setString(5, idGuru);
-
-            ps.executeUpdate();
-            JOptionPane.showMessageDialog(this, "Akun user berhasil ditambahkan.");
-            loadTableUser(getKeywordCari());
-            resetForm();
+        try {
+            if (userModel.simpanUser(data)) {
+                JOptionPane.showMessageDialog(this, "Akun user berhasil ditambahkan.");
+                loadTableUser(getKeywordCari());
+                resetForm();
+            }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menambah user: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal menambah user: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
@@ -235,44 +186,33 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Pilih data user pada tabel terlebih dahulu.");
             return;
         }
+
         boolean adaPasswordBaru = !txtPassword.getText().isEmpty();
         if (!validasiInput(false)) {
             return;
         }
 
-        Connection conn = koneksi.getConnection();
-        if (conn == null) {
-            JOptionPane.showMessageDialog(this, "Koneksi ke database db_perpus gagal.",
-                    "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+        modelAkunPengguna data = new modelAkunPengguna(
+                selectedIdUser,
+                txtUsername.getText().trim(),
+                txtPassword.getText(),
+                cmbPeran.getSelectedItem().toString(),
+                getSelectedIdGuru()
+        );
 
-        String username = txtUsername.getText().trim();
-        String password = txtPassword.getText();
-        String role = cmbPeran.getSelectedItem().toString();
-        String idGuru = getSelectedIdGuru();
-
-        String sql = adaPasswordBaru
-                ? "UPDATE user SET username = ?, password = ?, role = ?, id_guru = ? WHERE id_user = ?"
-                : "UPDATE user SET username = ?, role = ?, id_guru = ? WHERE id_user = ?";
-
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            int idx = 1;
-            ps.setString(idx++, username);
-            if (adaPasswordBaru) {
-                ps.setString(idx++, password);
+        try {
+            if (userModel.ubahUser(data, adaPasswordBaru)) {
+                JOptionPane.showMessageDialog(this, "Akun user berhasil diperbarui.");
+                loadTableUser(getKeywordCari());
+                resetForm();
             }
-            ps.setString(idx++, role);
-            ps.setString(idx++, idGuru);
-            ps.setString(idx, selectedIdUser);
-
-            ps.executeUpdate();
-            JOptionPane.showMessageDialog(this, "Akun user berhasil diperbarui.");
-            loadTableUser(getKeywordCari());
-            resetForm();
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal mengubah user: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal mengubah user: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
@@ -292,23 +232,19 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             return;
         }
 
-        Connection conn = koneksi.getConnection();
-        if (conn == null) {
-            JOptionPane.showMessageDialog(this, "Koneksi ke database db_perpus gagal.",
-                    "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        String sql = "DELETE FROM user WHERE id_user = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, selectedIdUser);
-            ps.executeUpdate();
-            JOptionPane.showMessageDialog(this, "Akun user berhasil dihapus.");
-            loadTableUser(getKeywordCari());
-            resetForm();
+        try {
+            if (userModel.hapusUser(selectedIdUser)) {
+                JOptionPane.showMessageDialog(this, "Akun user berhasil dihapus.");
+                loadTableUser(getKeywordCari());
+                resetForm();
+            }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menghapus user: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal menghapus user: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
@@ -317,7 +253,16 @@ public class panelAkunPengguna extends javax.swing.JPanel {
     }
 
     private void aksiCari() {
-        loadTableUser(getKeywordCari());
+        try {
+            jTable2.setModel(userModel.cariUser(getKeywordCari()));
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal mencari data user: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     private void aksiKlikTabel() {
@@ -343,7 +288,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         btnHapus.setEnabled(true);
     }
 
-   
+    
     /**
      * 
      * This method is called from within the constructor to initialize the form.
