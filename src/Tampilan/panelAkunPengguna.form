@@ -358,6 +358,9 @@
                               <Color blue="48" green="7f" red="23" type="rgb"/>
                             </Property>
                           </Properties>
+                          <Events>
+                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTambahActionPerformed"/>
+                          </Events>
                         </Component>
                         <Component class="custom.ButtonCustom" name="btnHapus">
                           <Properties>

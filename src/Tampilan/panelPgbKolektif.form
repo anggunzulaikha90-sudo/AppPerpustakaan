@@ -181,13 +181,13 @@
                                   <Group type="103" alignment="0" groupAlignment="0" max="-2" attributes="0">
                                       <Group type="102" alignment="0" attributes="0">
                                           <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                              <Component id="buttonCustom4" max="32767" attributes="0"/>
-                                              <Component id="buttonCustom5" min="-2" pref="152" max="-2" attributes="0"/>
+                                              <Component id="bTambah" max="32767" attributes="0"/>
+                                              <Component id="bUbah" min="-2" pref="152" max="-2" attributes="0"/>
                                           </Group>
                                           <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                           <Group type="103" groupAlignment="0" attributes="0">
-                                              <Component id="buttonCustom6" max="32767" attributes="0"/>
-                                              <Component id="buttonCustom2" max="32767" attributes="0"/>
+                                              <Component id="bHapus" max="32767" attributes="0"/>
+                                              <Component id="bBatal" max="32767" attributes="0"/>
                                           </Group>
                                       </Group>
                                       <Component id="jLabel4" alignment="0" min="-2" max="-2" attributes="0"/>
@@ -245,13 +245,13 @@
                       <Component id="panelCustom15" min="-2" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="27" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
-                          <Component id="buttonCustom4" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
-                          <Component id="buttonCustom6" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
+                          <Component id="bTambah" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
+                          <Component id="bHapus" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
-                          <Component id="buttonCustom2" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
-                          <Component id="buttonCustom5" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
+                          <Component id="bBatal" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
+                          <Component id="bUbah" alignment="3" min="-2" pref="42" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace pref="20" max="32767" attributes="0"/>
                   </Group>
@@ -531,6 +531,16 @@
               </Layout>
               <SubComponents>
                 <Component class="com.toedter.calendar.JDateChooser" name="tTanggalKembali">
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                    </Property>
+                    <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+                      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+                        <EmptyBorder/>
+                      </Border>
+                    </Property>
+                  </Properties>
                 </Component>
               </SubComponents>
             </Container>
@@ -592,7 +602,7 @@
                 </Component>
               </SubComponents>
             </Container>
-            <Component class="custom.ButtonCustom" name="buttonCustom2">
+            <Component class="custom.ButtonCustom" name="bBatal">
               <Properties>
                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="e2" green="e2" red="e2" type="rgb"/>
@@ -611,8 +621,11 @@
                   <Color blue="e2" green="e2" red="e2" type="rgb"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bBatalActionPerformed"/>
+              </Events>
             </Component>
-            <Component class="custom.ButtonCustom" name="buttonCustom4">
+            <Component class="custom.ButtonCustom" name="bTambah">
               <Properties>
                 <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
                   <Image iconType="3" name="/img/Plus Math (1).png"/>
@@ -625,8 +638,11 @@
                   <Color blue="48" green="7f" red="23" type="rgb"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bTambahActionPerformed"/>
+              </Events>
             </Component>
-            <Component class="custom.ButtonCustom" name="buttonCustom5">
+            <Component class="custom.ButtonCustom" name="bUbah">
               <Properties>
                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
@@ -646,10 +662,10 @@
                 </Property>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="buttonCustom5ActionPerformed"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bUbahActionPerformed"/>
               </Events>
             </Component>
-            <Component class="custom.ButtonCustom" name="buttonCustom6">
+            <Component class="custom.ButtonCustom" name="bHapus">
               <Properties>
                 <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="28" green="28" red="da" type="rgb"/>
@@ -665,6 +681,9 @@
                   <Color blue="28" green="28" red="da" type="rgb"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bHapusActionPerformed"/>
+              </Events>
             </Component>
             <Container class="custom.PanelCustom" name="panelCustom20">
               <Properties>

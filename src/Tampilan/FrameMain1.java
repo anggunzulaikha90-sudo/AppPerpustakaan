@@ -36,7 +36,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     void setActiveMenu(JButton active) {
     JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
         bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
-        bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1};
+        bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat};
     
 
     java.awt.Color kuning = new java.awt.Color(255, 233, 168);
@@ -69,6 +69,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelLaporanPeminjaman(), "laporanPeminjaman");
         panelUtama.add(new panelLaporanPengembalian(), "laporanPengembalian");
         panelUtama.add(new panelAkunPengguna(), "akunPengguna");
+        panelUtama.add(new PanelRiwayat(), "riwayat");
     }
 
     
@@ -141,6 +142,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         bLaporanPmg = new custom.ButtonCustom();
         jLabel7 = new javax.swing.JLabel();
         bAkunPengguna1 = new custom.ButtonCustom();
+        bAkunPengguna2 = new custom.ButtonCustom();
+        bRiwayat = new custom.ButtonCustom();
         panelUtama = new custom.PanelCustom();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -257,7 +260,7 @@ public class FrameMain1 extends javax.swing.JFrame {
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel2)
-                .addContainerGap(442, Short.MAX_VALUE))
+                .addContainerGap(607, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -701,6 +704,38 @@ public class FrameMain1 extends javax.swing.JFrame {
         bAkunPengguna1.addActionListener(this::bAkunPengguna1ActionPerformed);
         sideBar1.add(bAkunPengguna1);
 
+        bAkunPengguna2.setBackground(new java.awt.Color(255, 233, 168));
+        bAkunPengguna2.setForeground(new java.awt.Color(35, 127, 72));
+        bAkunPengguna2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-24.png"))); // NOI18N
+        bAkunPengguna2.setText("Kelola Batas Pinjam");
+        bAkunPengguna2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        bAkunPengguna2.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        bAkunPengguna2.setIconTextGap(5);
+        bAkunPengguna2.setMargin(new java.awt.Insets(2, 20, 3, 20));
+        bAkunPengguna2.setPreferredSize(new java.awt.Dimension(190, 44));
+        bAkunPengguna2.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-aktif-24.png"))); // NOI18N
+        bAkunPengguna2.setStrokeColor(new java.awt.Color(255, 153, 0));
+        bAkunPengguna2.setStrokeWidth(0);
+        bAkunPengguna2.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        bAkunPengguna2.addActionListener(this::bAkunPengguna2ActionPerformed);
+        sideBar1.add(bAkunPengguna2);
+
+        bRiwayat.setBackground(new java.awt.Color(255, 233, 168));
+        bRiwayat.setForeground(new java.awt.Color(35, 127, 72));
+        bRiwayat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-24.png"))); // NOI18N
+        bRiwayat.setText("Riwayat Transaksi");
+        bRiwayat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        bRiwayat.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        bRiwayat.setIconTextGap(5);
+        bRiwayat.setMargin(new java.awt.Insets(2, 20, 3, 20));
+        bRiwayat.setPreferredSize(new java.awt.Dimension(190, 44));
+        bRiwayat.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-aktif-24.png"))); // NOI18N
+        bRiwayat.setStrokeColor(new java.awt.Color(255, 153, 0));
+        bRiwayat.setStrokeWidth(0);
+        bRiwayat.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        bRiwayat.addActionListener(this::bRiwayatActionPerformed);
+        sideBar1.add(bRiwayat);
+
         sideBar.add(sideBar1, java.awt.BorderLayout.LINE_START);
 
         getContentPane().add(sideBar, java.awt.BorderLayout.LINE_START);
@@ -825,6 +860,16 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_bLogout2ActionPerformed
 
+    private void bAkunPengguna2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bAkunPengguna2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_bAkunPengguna2ActionPerformed
+
+    private void bRiwayatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bRiwayatActionPerformed
+        // TODO add your handling code here:
+        setActiveMenu(bRiwayat);
+        cardLayout.show(panelUtama, "riwayat");
+    }//GEN-LAST:event_bRiwayatActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -846,6 +891,7 @@ public class FrameMain1 extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.ButtonCustom bAkunPengguna1;
+    private custom.ButtonCustom bAkunPengguna2;
     private custom.ButtonCustom bBuku;
     private custom.ButtonCustom bDashboard1;
     private custom.ButtonCustom bDataMaster2;
@@ -861,6 +907,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private custom.ButtonCustom bPgbMandiri;
     private custom.ButtonCustom bPmjKolektif;
     private custom.ButtonCustom bPmjMandiri;
+    private custom.ButtonCustom bRiwayat;
     private custom.ButtonCustom bSiswa;
     private custom.ButtonCustom bTransaksi4;
     private javax.swing.JLabel jLabel1;

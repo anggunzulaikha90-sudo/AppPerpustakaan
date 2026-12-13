@@ -513,6 +513,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         btnTambah.setText("Tambah");
         btnTambah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
         btnTambah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
 
         btnHapus.setBackground(new java.awt.Color(218, 40, 40));
         btnHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
@@ -912,6 +913,10 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         // TODO add your handling code here:
         aksiCari();
     }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnTambahActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

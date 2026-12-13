@@ -45,7 +45,7 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         cardLayout.show(panelUtama, "daftarKembaliKlf");
         tTanggalKembali.setBorder(null);
         ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
-        
+        siapkanForm();
         
     }
     
@@ -248,10 +248,10 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         tTanggalKembali = new com.toedter.calendar.JDateChooser();
         panelCustom15 = new custom.PanelCustom();
         cStatus = new javax.swing.JComboBox<>();
-        buttonCustom2 = new custom.ButtonCustom();
-        buttonCustom4 = new custom.ButtonCustom();
-        buttonCustom5 = new custom.ButtonCustom();
-        buttonCustom6 = new custom.ButtonCustom();
+        bBatal = new custom.ButtonCustom();
+        bTambah = new custom.ButtonCustom();
+        bUbah = new custom.ButtonCustom();
+        bHapus = new custom.ButtonCustom();
         panelCustom20 = new custom.PanelCustom();
         jLabel16 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -443,6 +443,9 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         panelCustom11.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom11.setStrokeWidth(1);
 
+        tTanggalKembali.setBackground(new java.awt.Color(255, 255, 255));
+        tTanggalKembali.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+
         javax.swing.GroupLayout panelCustom11Layout = new javax.swing.GroupLayout(panelCustom11);
         panelCustom11.setLayout(panelCustom11Layout);
         panelCustom11Layout.setHorizontalGroup(
@@ -488,31 +491,34 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
-        buttonCustom2.setBackground(new java.awt.Color(226, 226, 226));
-        buttonCustom2.setForeground(new java.awt.Color(0, 0, 0));
-        buttonCustom2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icons8-close-25.png"))); // NOI18N
-        buttonCustom2.setText("Batal");
-        buttonCustom2.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom2.setStrokeColor(new java.awt.Color(226, 226, 226));
+        bBatal.setBackground(new java.awt.Color(226, 226, 226));
+        bBatal.setForeground(new java.awt.Color(0, 0, 0));
+        bBatal.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icons8-close-25.png"))); // NOI18N
+        bBatal.setText("Batal");
+        bBatal.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bBatal.setStrokeColor(new java.awt.Color(226, 226, 226));
+        bBatal.addActionListener(this::bBatalActionPerformed);
 
-        buttonCustom4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
-        buttonCustom4.setText("Tambah");
-        buttonCustom4.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom4.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bTambah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
+        bTambah.setText("Tambah");
+        bTambah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bTambah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bTambah.addActionListener(this::bTambahActionPerformed);
 
-        buttonCustom5.setBackground(new java.awt.Color(255, 255, 255));
-        buttonCustom5.setForeground(new java.awt.Color(0, 0, 0));
-        buttonCustom5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Crayon (1).png"))); // NOI18N
-        buttonCustom5.setText("Ubah");
-        buttonCustom5.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom5.setStrokeColor(new java.awt.Color(35, 127, 72));
-        buttonCustom5.addActionListener(this::buttonCustom5ActionPerformed);
+        bUbah.setBackground(new java.awt.Color(255, 255, 255));
+        bUbah.setForeground(new java.awt.Color(0, 0, 0));
+        bUbah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Crayon (1).png"))); // NOI18N
+        bUbah.setText("Ubah");
+        bUbah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bUbah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bUbah.addActionListener(this::bUbahActionPerformed);
 
-        buttonCustom6.setBackground(new java.awt.Color(218, 40, 40));
-        buttonCustom6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
-        buttonCustom6.setText("Hapus");
-        buttonCustom6.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom6.setStrokeColor(new java.awt.Color(218, 40, 40));
+        bHapus.setBackground(new java.awt.Color(218, 40, 40));
+        bHapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Empty Trash.png"))); // NOI18N
+        bHapus.setText("Hapus");
+        bHapus.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bHapus.setStrokeColor(new java.awt.Color(218, 40, 40));
+        bHapus.addActionListener(this::bHapusActionPerformed);
 
         panelCustom20.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom20.setRoundBottomLeft(20);
@@ -648,12 +654,12 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                             .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addGroup(panelCustom1Layout.createSequentialGroup()
                                     .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(buttonCustom4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(buttonCustom5, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addComponent(bTambah, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(bUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                     .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addComponent(buttonCustom6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(buttonCustom2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                                        .addComponent(bHapus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(bBatal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                                 .addComponent(jLabel4)
                                 .addComponent(panelCustom15, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(jLabel9)
@@ -697,12 +703,12 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addComponent(panelCustom15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(27, 27, 27)
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(buttonCustom4, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(buttonCustom6, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(bTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(buttonCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(buttonCustom5, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(bBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(20, Short.MAX_VALUE))
         );
 
@@ -759,9 +765,33 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         add(JPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void buttonCustom5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom5ActionPerformed
+    private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_buttonCustom5ActionPerformed
+        if (tID.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+            return;
+        }
+        if (!validasiTanggal()) {
+            return;
+        }
+
+        modelPengembalianKolektif kembali = new modelPengembalianKolektif(
+                tID.getText(),
+                formatTanggal(tTanggalKembali.getDate()),
+                cStatus.getSelectedItem().toString(),
+                idPeminjamanTerpilih,
+                idUser
+        );
+
+        if (kembali.ubah()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            bersihForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
+        }
+        panelTabel.loadTable();
+    
+    }//GEN-LAST:event_bUbahActionPerformed
 
     private void lJumlahSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lJumlahSiswaActionPerformed
         // TODO add your handling code here:
@@ -789,13 +819,68 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField3ActionPerformed
 
+    private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
+        // TODO add your handling code here:
+        if (kelasTerpilih == null) {
+            JOptionPane.showMessageDialog(this, "Pilih kelas dulu (ikon cari di samping Kelas)!");
+            return;
+        }
+        if (!validasiTanggal()) {
+            return;
+        }
+
+        ArrayList<String> daftarSiswa = panelSiswa.getIdSiswaTerpilih();
+        if (daftarSiswa.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Centang siswa yang mengembalikan buku!");
+            return;
+        }
+
+        int berhasil = 0;
+        for (int i = 0; i < daftarSiswa.size(); i++) {
+            modelPengembalianKolektif kembali = new modelPengembalianKolektif();
+            kembali.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
+            
+        }       
+    }//GEN-LAST:event_bTambahActionPerformed
+
+    private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
+        // TODO add your handling code here:
+        if (tID.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+            return;
+        }
+        int pilihan = JOptionPane.showConfirmDialog(this,
+                "Hapus pengembalian ini? Buku akan dianggap belum kembali.",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (pilihan != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        modelPengembalianKolektif kembali = new modelPengembalianKolektif();
+        kembali.setIdPengembalian(tID.getText());
+        kembali.setIdPeminjaman(idPeminjamanTerpilih);
+
+        if (kembali.hapus()) {
+            JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+            bersihForm();
+        } else {
+            JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+        }
+        panelTabel.loadTable();
+    }//GEN-LAST:event_bHapusActionPerformed
+
+    private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed
+        // TODO add your handling code here:
+        bersihForm();
+    }//GEN-LAST:event_bBatalActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.PanelCustom JPanel;
-    private custom.ButtonCustom buttonCustom2;
-    private custom.ButtonCustom buttonCustom4;
-    private custom.ButtonCustom buttonCustom5;
-    private custom.ButtonCustom buttonCustom6;
+    private custom.ButtonCustom bBatal;
+    private custom.ButtonCustom bHapus;
+    private custom.ButtonCustom bTambah;
+    private custom.ButtonCustom bUbah;
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel15;
