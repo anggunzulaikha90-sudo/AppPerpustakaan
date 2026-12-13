@@ -36,7 +36,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     void setActiveMenu(JButton active) {
     JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
         bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
-        bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat};
+        bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat, bKelolaPinjam};
     
 
     java.awt.Color kuning = new java.awt.Color(255, 233, 168);
@@ -70,6 +70,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelUtama.add(new panelLaporanPengembalian(), "laporanPengembalian");
         panelUtama.add(new panelAkunPengguna(), "akunPengguna");
         panelUtama.add(new PanelRiwayat(), "riwayat");
+        panelUtama.add(new panelKelolaPinjam(), "KelolaWaktu");
     }
 
     
@@ -141,8 +142,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         bLaporanPmj = new custom.ButtonCustom();
         bLaporanPmg = new custom.ButtonCustom();
         jLabel7 = new javax.swing.JLabel();
+        bKelolaPinjam = new custom.ButtonCustom();
         bAkunPengguna1 = new custom.ButtonCustom();
-        bAkunPengguna2 = new custom.ButtonCustom();
         bRiwayat = new custom.ButtonCustom();
         panelUtama = new custom.PanelCustom();
 
@@ -291,6 +292,7 @@ public class FrameMain1 extends javax.swing.JFrame {
 
         bLogout2.setBackground(new java.awt.Color(255, 233, 168));
         bLogout2.setForeground(new java.awt.Color(35, 127, 72));
+        bLogout2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icon-logout-24.png"))); // NOI18N
         bLogout2.setText("Logout");
         bLogout2.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
         bLogout2.setStrokeWidth(0);
@@ -685,8 +687,24 @@ public class FrameMain1 extends javax.swing.JFrame {
         jLabel7.setForeground(new java.awt.Color(35, 127, 72));
         jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         jLabel7.setText("PENGATURAN");
-        jLabel7.setPreferredSize(new java.awt.Dimension(190, 30));
+        jLabel7.setPreferredSize(new java.awt.Dimension(190, 38));
         sideBar1.add(jLabel7);
+
+        bKelolaPinjam.setBackground(new java.awt.Color(255, 233, 168));
+        bKelolaPinjam.setForeground(new java.awt.Color(35, 127, 72));
+        bKelolaPinjam.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icon-kelola-batas-pinjam-24.png"))); // NOI18N
+        bKelolaPinjam.setText("Kelola Batas Pinjam");
+        bKelolaPinjam.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        bKelolaPinjam.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        bKelolaPinjam.setIconTextGap(5);
+        bKelolaPinjam.setMargin(new java.awt.Insets(2, 20, 3, 20));
+        bKelolaPinjam.setPreferredSize(new java.awt.Dimension(190, 44));
+        bKelolaPinjam.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-aktif-24.png"))); // NOI18N
+        bKelolaPinjam.setStrokeColor(new java.awt.Color(255, 153, 0));
+        bKelolaPinjam.setStrokeWidth(0);
+        bKelolaPinjam.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        bKelolaPinjam.addActionListener(this::bKelolaPinjamActionPerformed);
+        sideBar1.add(bKelolaPinjam);
 
         bAkunPengguna1.setBackground(new java.awt.Color(255, 233, 168));
         bAkunPengguna1.setForeground(new java.awt.Color(35, 127, 72));
@@ -704,25 +722,9 @@ public class FrameMain1 extends javax.swing.JFrame {
         bAkunPengguna1.addActionListener(this::bAkunPengguna1ActionPerformed);
         sideBar1.add(bAkunPengguna1);
 
-        bAkunPengguna2.setBackground(new java.awt.Color(255, 233, 168));
-        bAkunPengguna2.setForeground(new java.awt.Color(35, 127, 72));
-        bAkunPengguna2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-24.png"))); // NOI18N
-        bAkunPengguna2.setText("Kelola Batas Pinjam");
-        bAkunPengguna2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        bAkunPengguna2.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        bAkunPengguna2.setIconTextGap(5);
-        bAkunPengguna2.setMargin(new java.awt.Insets(2, 20, 3, 20));
-        bAkunPengguna2.setPreferredSize(new java.awt.Dimension(190, 44));
-        bAkunPengguna2.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-aktif-24.png"))); // NOI18N
-        bAkunPengguna2.setStrokeColor(new java.awt.Color(255, 153, 0));
-        bAkunPengguna2.setStrokeWidth(0);
-        bAkunPengguna2.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        bAkunPengguna2.addActionListener(this::bAkunPengguna2ActionPerformed);
-        sideBar1.add(bAkunPengguna2);
-
         bRiwayat.setBackground(new java.awt.Color(255, 233, 168));
         bRiwayat.setForeground(new java.awt.Color(35, 127, 72));
-        bRiwayat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/akun-pengguna-24.png"))); // NOI18N
+        bRiwayat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icon-riwayat-transaksi-24.png"))); // NOI18N
         bRiwayat.setText("Riwayat Transaksi");
         bRiwayat.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         bRiwayat.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
@@ -860,9 +862,11 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_bLogout2ActionPerformed
 
-    private void bAkunPengguna2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bAkunPengguna2ActionPerformed
+    private void bKelolaPinjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelolaPinjamActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_bAkunPengguna2ActionPerformed
+        setActiveMenu(bKelolaPinjam);
+        cardLayout.show(panelUtama, "KelolaWaktu");
+    }//GEN-LAST:event_bKelolaPinjamActionPerformed
 
     private void bRiwayatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bRiwayatActionPerformed
         // TODO add your handling code here:
@@ -891,13 +895,13 @@ public class FrameMain1 extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.ButtonCustom bAkunPengguna1;
-    private custom.ButtonCustom bAkunPengguna2;
     private custom.ButtonCustom bBuku;
     private custom.ButtonCustom bDashboard1;
     private custom.ButtonCustom bDataMaster2;
     private custom.ButtonCustom bGuru;
     private custom.ButtonCustom bKategori;
     private custom.ButtonCustom bKelas;
+    private custom.ButtonCustom bKelolaPinjam;
     private custom.ButtonCustom bLaporan5;
     private custom.ButtonCustom bLaporanMaster;
     private custom.ButtonCustom bLaporanPmg;

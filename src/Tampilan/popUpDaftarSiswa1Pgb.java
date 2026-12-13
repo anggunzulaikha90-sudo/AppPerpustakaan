@@ -265,9 +265,9 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked
         // TODO add your handling code here:
         java.awt.Container parent = this.getParent();
-        if (parent != null && parent.getLayout() instanceof java.awt.CardLayout)
-        {java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
-            card.show(parent, "daftarPinjam1");
+        if (parent != null && parent.getLayout() instanceof java.awt.CardLayout) {
+            java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
+            card.show(parent, "daftarKembaliKlf");
         }
     }//GEN-LAST:event_jLabel5MouseClicked
 

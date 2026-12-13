@@ -81,7 +81,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
         panelCustom4 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
@@ -91,8 +90,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
         jDateChooser2 = new com.toedter.calendar.JDateChooser();
         panelCustom18 = new custom.PanelCustom();
         jDateChooser3 = new com.toedter.calendar.JDateChooser();
-        panelCustom19 = new custom.PanelCustom();
-        jComboBox2 = new javax.swing.JComboBox<>();
         panelCustom5 = new custom.PanelCustom();
         jLabel6 = new javax.swing.JLabel();
         panelCustom33 = new custom.PanelCustom();
@@ -229,7 +226,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
 
         jLabel14.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel14.setText("0");
+        jLabel14.setText("4");
 
         jLabel15.setForeground(new java.awt.Color(102, 102, 102));
 
@@ -276,7 +273,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
 
         jLabel18.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel18.setText("0");
+        jLabel18.setText("1");
 
         javax.swing.GroupLayout panelCustom44Layout = new javax.swing.GroupLayout(panelCustom44);
         panelCustom44.setLayout(panelCustom44Layout);
@@ -361,7 +358,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
 
         jLabel24.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel24.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel24.setText("0");
+        jLabel24.setText("1");
 
         javax.swing.GroupLayout panelCustom47Layout = new javax.swing.GroupLayout(panelCustom47);
         panelCustom47.setLayout(panelCustom47Layout);
@@ -429,7 +426,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
 
         jLabel25.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel25.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel25.setText("0");
+        jLabel25.setText("8");
 
         javax.swing.GroupLayout panelCustom51Layout = new javax.swing.GroupLayout(panelCustom51);
         panelCustom51.setLayout(panelCustom51Layout);
@@ -532,11 +529,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
         jLabel4.setText("  Sampai tanggal");
         panelCustom2.add(jLabel4);
 
-        jLabel5.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel5.setText("   Status");
-        panelCustom2.add(jLabel5);
-
         panelCustom4.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom4.setRoundTopRight(30);
 
@@ -544,7 +536,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
         panelCustom4.setLayout(panelCustom4Layout);
         panelCustom4Layout.setHorizontalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 192, Short.MAX_VALUE)
+            .addGap(0, 241, Short.MAX_VALUE)
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -583,7 +575,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, 0, 162, Short.MAX_VALUE)
+                .addComponent(jComboBox1, 0, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom15Layout.setVerticalGroup(
@@ -610,7 +602,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
             panelCustom14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom14Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser2, javax.swing.GroupLayout.DEFAULT_SIZE, 162, Short.MAX_VALUE)
+                .addComponent(jDateChooser2, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom14Layout.setVerticalGroup(
@@ -637,7 +629,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser3, javax.swing.GroupLayout.DEFAULT_SIZE, 162, Short.MAX_VALUE)
+                .addComponent(jDateChooser3, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom18Layout.setVerticalGroup(
@@ -649,36 +641,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
         );
 
         panelCustom6.add(panelCustom18);
-
-        panelCustom19.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom19.setRoundBottomLeft(20);
-        panelCustom19.setRoundBottomRight(20);
-        panelCustom19.setRoundTopLeft(20);
-        panelCustom19.setRoundTopRight(20);
-        panelCustom19.setStrokeColor(new java.awt.Color(204, 204, 204));
-        panelCustom19.setStrokeWidth(1);
-
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semua jenis", "Tepat waktu", "Terlambat" }));
-        jComboBox2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-
-        javax.swing.GroupLayout panelCustom19Layout = new javax.swing.GroupLayout(panelCustom19);
-        panelCustom19.setLayout(panelCustom19Layout);
-        panelCustom19Layout.setHorizontalGroup(
-            panelCustom19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom19Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jComboBox2, 0, 162, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-        panelCustom19Layout.setVerticalGroup(
-            panelCustom19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom19Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jComboBox2, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        panelCustom6.add(panelCustom19);
 
         panelCustom5.setBackground(new java.awt.Color(255, 143, 34));
         panelCustom5.setPreferredSize(new java.awt.Dimension(156, 51));
@@ -696,7 +658,7 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 162, Short.MAX_VALUE)
+                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom5Layout.setVerticalGroup(
@@ -864,7 +826,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
     private custom.ButtonCustom buttonCustom1;
     private custom.ButtonCustom buttonCustom2;
     private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
     private com.toedter.calendar.JDateChooser jDateChooser2;
     private com.toedter.calendar.JDateChooser jDateChooser3;
     private javax.swing.JLabel jLabel1;
@@ -884,7 +845,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel30;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel12;
@@ -904,7 +864,6 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom16;
     private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom18;
-    private custom.PanelCustom panelCustom19;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom24;
     private custom.PanelCustom panelCustom26;

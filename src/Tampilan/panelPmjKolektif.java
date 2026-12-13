@@ -14,6 +14,7 @@ import javax.swing.JTextField;
 import model.modelDetailPeminjamanKolektif;
 import model.modelPeminjamanKolektif;
 import model.modelKelas;
+import model.modelPengaturan;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
@@ -34,16 +35,19 @@ public class panelPmjKolektif extends javax.swing.JPanel {
     private String idSiswaTerpilih = null;   // id_siswa dari baris tabel yang diklik
     private String idUser = ""; // ganti saat login dikerjakan
     private String statusKembaliAwal = "Belum";
+    private modelPengaturan pengaturan = new modelPengaturan();
     
     /**
      * Creates new form dashboard
      */
     public panelPmjKolektif() {
         initComponents();
+        pengaturan.muatKolektif();
         inisiasiPanel();
         siapkanForm();
         loadKelas();
         setTanggalOtomatis();
+        cardLayout.show(panelUtama, "daftarPinjam1");
          tTanggalPinjam.setBorder(null);
         ((JTextField) tTanggalPinjam.getDateEditor().getUiComponent()).setBorder(null);
          tTanggalTempo.setBorder(null);
@@ -54,7 +58,9 @@ public class panelPmjKolektif extends javax.swing.JPanel {
    
    private void setTanggalOtomatis() {
     tTanggalPinjam.setDate(java.sql.Date.valueOf(java.time.LocalDate.now()));
-    tTanggalTempo.setDate(java.sql.Date.valueOf(java.time.LocalDate.now().plusDays(2)));
+    tTanggalTempo.setDate(java.sql.Date.valueOf(java.time.LocalDate.now().plusDays
+        (pengaturan.getMaksHariKolektif())));
+    
 }
    
    private void siapkanForm() {
@@ -85,7 +91,7 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         panelUtama.add(panelTabel, "daftarPinjam1");
         panelUtama.add(panelSiswa, "pilihSiswa");
         panelUtama.add(panelBuku, "cariBuku");
-        cardLayout.show(panelUtama, "daftarPinjam1");
+        
     }
 
     // isi combobox kelas lewat model (yang tampil nama kelas,
@@ -117,10 +123,7 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         idSiswaTerpilih = idSiswa;
     }
 
-    // dipanggil popUpDaftarSiswa (panah kembali)
-    public void kembaliKeTabel() {
-        cardLayout.show(panelUtama, "daftarPinjam1");
-    }
+    
 
     // dipanggil popUpCariBuku1 (panah kembali)
     public void kembaliDariBuku() {
@@ -139,6 +142,16 @@ public class panelPmjKolektif extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Jatuh tempo tidak boleh sebelum tanggal pinjam!");
             return false;
         }
+        
+        long lamaHari = java.time.temporal.ChronoUnit.DAYS.between(
+        java.time.LocalDate.parse(formatTanggal(tTanggalPinjam.getDate())),
+        java.time.LocalDate.parse(formatTanggal(tTanggalTempo.getDate())));
+        if (lamaHari > pengaturan.getMaksHariKolektif()) {
+            JOptionPane.showMessageDialog(this, "Maksimal peminjaman kolektif "
+                    + pengaturan.getMaksHariKolektif() + " hari!");
+            return false;
+        }
+        
         if (tPeriode.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Periode wajib diisi! Contoh: 2026/2027");
             return false;
@@ -769,7 +782,15 @@ public class panelPmjKolektif extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Pilih buku dulu (ikon keranjang)!");
             return;
         }
-
+        int totalBuku = 0;
+        for (int j = 0; j < keranjang.size(); j++) {
+            totalBuku = totalBuku + keranjang.get(j).getJumlah();
+        }
+        if (totalBuku > pengaturan.getMaksBukuKolektif()) {
+            JOptionPane.showMessageDialog(this, "Maksimal " + pengaturan.getMaksBukuKolektif()
+                    + " buku per siswa! Buku di keranjang: " + totalBuku);
+            return;
+        }
         int berhasil = 0;
         for (int i = 0; i < daftarSiswa.size(); i++) {
             String idPinjam = UUID.randomUUID().toString();

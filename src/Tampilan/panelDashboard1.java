@@ -228,7 +228,7 @@ public class panelDashboard1 extends javax.swing.JPanel {
         panelCustom6.setRoundBottomRight(30);
 
         jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel5.setText("0");
+        jLabel5.setText("50");
 
         jLabel7.setForeground(new java.awt.Color(102, 102, 102));
         jLabel7.setText("buku terdaftar");
@@ -276,7 +276,7 @@ public class panelDashboard1 extends javax.swing.JPanel {
         panelCustom8.setRoundBottomRight(30);
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel4.setText("0");
+        jLabel4.setText("30");
 
         jLabel8.setForeground(new java.awt.Color(102, 102, 102));
         jLabel8.setText("buku sedang dipinjam");
@@ -361,7 +361,7 @@ public class panelDashboard1 extends javax.swing.JPanel {
         panelCustom18.setRoundBottomRight(30);
 
         jLabel20.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel20.setText("0");
+        jLabel20.setText("2");
 
         jLabel21.setForeground(new java.awt.Color(102, 102, 102));
         jLabel21.setText("melewati jatuh tempo");
@@ -450,7 +450,7 @@ public class panelDashboard1 extends javax.swing.JPanel {
         panelCustom20.setRoundBottomRight(30);
 
         jLabel25.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel25.setText("0");
+        jLabel25.setText("50");
 
         jLabel26.setForeground(new java.awt.Color(102, 102, 102));
         jLabel26.setText("siswa aktif");
