@@ -146,8 +146,47 @@ public class modelDetailPeminjamanKolektif {
             return false;
         } 
     }
-
     
+    public List<String> ringkasanBelumKembali(String idKelas) {
+    List<String> daftar = new ArrayList<>();
+    String sql = "SELECT d.kode_buku, SUM(d.jumlah) AS total "
+            + "FROM detail_peminjaman_kolektif d "
+            + "JOIN peminjaman_kolektif p ON d.id_peminjaman = p.id_peminjaman "
+            + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+            + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
+            + "AND d.status_kembali <> 'Sudah Kembali' "
+            + "GROUP BY d.kode_buku ORDER BY d.kode_buku";
+    try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, idKelas);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            daftar.add(rs.getString("kode_buku") + " x" + rs.getInt("total"));
+        }
+    } catch (SQLException e) {
+        System.out.println("Gagal menampilkan ringkasan buku: " + e.getMessage());
+    }
+    return daftar;
+}
+
+    // ubah status_kembali semua buku milik satu peminjaman
+public boolean updateStatusByPeminjaman(String idPeminjaman, String statusBaru) {
+    String sql = "UPDATE detail_peminjaman_kolektif SET status_kembali = ? "
+            + "WHERE id_peminjaman = ?";
+    try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, statusBaru);
+        ps.setString(2, idPeminjaman);
+        return ps.executeUpdate() > 0;
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return false;
+    }
+}
+
+
     public boolean hapusByPeminjaman(String idPeminjaman) {
         String sql = "DELETE FROM detail_peminjaman_kolektif WHERE id_peminjaman=?";
         try {

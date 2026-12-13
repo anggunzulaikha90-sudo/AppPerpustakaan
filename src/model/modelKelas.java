@@ -118,6 +118,33 @@ import java.util.UUID;
             return false;
         }
     }
+    
+    public List<modelKelas> tampilMasihDipinjam() {
+        List<modelKelas> daftar = new ArrayList<>();
+        String sql = "SELECT DISTINCT k.id_kelas, k.tingkat, k.nama_kelas, k.id_guru "
+                + "FROM peminjaman_kolektif p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE p.status <> 'Kembali' "
+                + "ORDER BY k.nama_kelas ASC";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement st = conn.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                modelKelas k = new modelKelas(
+                        rs.getString("id_kelas"),
+                        rs.getString("tingkat"),
+                        rs.getString("nama_kelas"),
+                        rs.getString("id_guru")
+                );
+                daftar.add(k);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan kelas yang dipinjam: " + e.getMessage());
+        }
+        return daftar;
+    }
 
         public List<modelKelas> tampilSemua() {
         List<modelKelas> daftar = new ArrayList<>();

@@ -3,9 +3,19 @@ package Tampilan;
 
 
 import java.awt.CardLayout;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
-import Tampilan.popUpPilihSiswa;
+import model.modelDetailPeminjamanKolektif;
+import model.modelKelas;
+import model.modelPeminjamanKolektif;
+import model.modelPengembalianKolektif;
+import model.modelSiswa;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -19,6 +29,13 @@ import Tampilan.popUpPilihSiswa;
 public class panelPgbKolektif extends javax.swing.JPanel {
 
     private  CardLayout cardLayout;
+    
+    private popUpDaftarPengembalianKlf panelTabel = new popUpDaftarPengembalianKlf();
+    private popUpDaftarSiswa1Pgb panelSiswa = new popUpDaftarSiswa1Pgb();
+    private modelKelas kelasTerpilih = null;      // kelas yang dipilih lewat ikon cari
+    private String idPeminjamanTerpilih = null;   // dari baris tabel (untuk Ubah / Hapus)
+    private String tglJatuhTempo = null;          // yyyy-MM-dd, dasar hitung status otomatis
+    private String idUser = "";
     /**
      * Creates new form dashboard
      */
@@ -26,19 +43,178 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         initComponents();
         inisiasiPanel();
         cardLayout.show(panelUtama, "daftarKembaliKlf");
-        
-        jDateChooser2.setBorder(null);
-        ((JTextField) jDateChooser2.getDateEditor().getUiComponent()).setBorder(null);
+        tTanggalKembali.setBorder(null);
+        ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
         
         
     }
-     
-   void inisiasiPanel(){
-        cardLayout = (CardLayout)panelUtama.getLayout();
-        panelUtama.add(new popUpDaftarPengembalianKlf(), "daftarKembaliKlf");
-        panelUtama.add(new popUpDaftarSiswa1Pgb(), "daftarSiswaPgb");
+    
+     private void siapkanForm() {
+        tTanggalKembali.setBorder(null);
+        ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
+
+        tID.setText("");
+
+        // kartu hanya tampilan, tidak diketik
+        lNamaKelas.setEditable(false);
+        lJumlahSiswa.setEditable(false);
+        lPeriode.setEditable(false);
+        lJatuhTempo.setEditable(false);
+        jTextField3.setEditable(false);
+
         
-   }
+        cStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Tepat Waktu", "Terlambat"}));
+        cStatus.setEnabled(false);   // status dihitung otomatis
+
+        // setiap tanggal kembali berubah, hitung ulang statusnya
+        tTanggalKembali.addPropertyChangeListener("date", new java.beans.PropertyChangeListener() {
+            @Override
+            public void propertyChange(java.beans.PropertyChangeEvent e) {
+                perbaruiStatus();
+            }
+        });
+
+        
+
+        jLabel16.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        setTanggalOtomatis();
+        kosongkanKartu();
+    }
+
+    void inisiasiPanel() {
+        panelTabel.setInduk(this);
+        panelSiswa.setInduk(this);
+
+        cardLayout = (CardLayout) panelUtama.getLayout();
+        panelUtama.add(panelTabel, "daftarKembaliKlf");
+        panelUtama.add(panelSiswa, "daftarSiswaPgb");
+        cardLayout.show(panelUtama, "daftarKembaliKlf");
+    }
+
+    // tanggal kembali = hari ini
+    private void setTanggalOtomatis() {
+        tTanggalKembali.setDate(java.sql.Date.valueOf(java.time.LocalDate.now()));
+    }
+
+    private void kosongkanKartu() {
+        lNamaKelas.setText("Nama Kelas");
+        jLabel18.setText("NK");
+        lJumlahSiswa.setText("0");          
+        jTextField3.setText("");
+        lPeriode.setText("-");
+        lJatuhTempo.setText("Jatuh tempo -");
+    }
+
+    
+
+    // dipanggil popUpDaftarPengembalianKlf saat baris tabel diklik
+    public void isiForm(String id, String tglKembali, String status, String idPeminjaman) {
+        tID.setText(id);
+        idPeminjamanTerpilih = idPeminjaman;
+        tglJatuhTempo = new modelPeminjamanKolektif().ambilJatuhTempo(idPeminjaman);
+        try {
+            tTanggalKembali.setDate(new SimpleDateFormat("yyyy-MM-dd").parse(tglKembali));
+        } catch (ParseException e) {
+            tTanggalKembali.setDate(null);
+        }
+        cStatus.setSelectedItem(status);
+    }
+
+    // dipanggil popUpDaftarSiswa1Pgb (panah kembali)
+    public void kembaliKeTabel() {
+        cardLayout.show(panelUtama, "daftarKembaliKlf");
+    }
+
+   
+
+    // isi kartu Kelas, Buku, dan Periode dari kelas yang dipilih
+    private void pilihKelas(modelKelas kelas) {
+        kelasTerpilih = kelas;
+        lNamaKelas.setText(kelas.getNama_kelas());
+        jLabel18.setText(inisial(kelas.getNama_kelas()));
+
+        // jumlah siswa yang masih meminjam
+        List<modelSiswa> siswa = new modelSiswa().tampilMasihDipinjam(kelas.getId_kelas());
+        lJumlahSiswa.setText(String.valueOf(siswa.size()));
+
+        // buku yang belum kembali, ditampilkan satu baris: "B001 x12, B005 x3"
+        List<String> buku = new modelDetailPeminjamanKolektif()
+                .ringkasanBelumKembali(kelas.getId_kelas());
+        String teksBuku = "";
+        for (int i = 0; i < buku.size(); i++) {
+            if (i > 0) {
+                teksBuku = teksBuku + ", ";
+            }
+            teksBuku = teksBuku + buku.get(i);
+        }
+        jTextField3.setText(teksBuku);
+
+        // periode dan jatuh tempo
+        tglJatuhTempo = null;
+        modelPeminjamanKolektif aktif = new modelPeminjamanKolektif()
+                .ambilAktifPerKelas(kelas.getId_kelas());
+        if (aktif != null) {
+            lPeriode.setText(aktif.getPeriode() + " " + aktif.getSemester());
+            lJatuhTempo.setText("Jatuh tempo " + formatTampil(aktif.getTglJatuhTempo()));
+            tglJatuhTempo = aktif.getTglJatuhTempo();
+        }
+        perbaruiStatus();
+    }
+
+    // dua huruf pertama nama kelas untuk avatar
+    private String inisial(String nama) {
+        String bersih = nama.trim();
+        if (bersih.isEmpty()) {
+            return "NK";
+        }
+        return bersih.substring(0, Math.min(2, bersih.length())).toUpperCase();
+    }
+
+    // status otomatis = tanggal kembali (hari ini) dibanding jatuh tempo
+    // selisih 0 atau kurang -> Tepat Waktu, lebih dari 0 -> Terlambat
+    private void perbaruiStatus() {
+        if (tglJatuhTempo == null || tTanggalKembali.getDate() == null) {
+            return;
+        }
+        String hasil = new modelPengembalianKolektif()
+                .hitungStatus(tglJatuhTempo, formatTanggal(tTanggalKembali.getDate()));
+        cStatus.setSelectedItem(hasil);
+    }
+
+    private boolean validasiTanggal() {
+        if (tTanggalKembali.getDate() == null) {
+            JOptionPane.showMessageDialog(this, "Tanggal kembali wajib diisi!");
+            return false;
+        }
+        return true;
+    }
+
+    private void bersihForm() {
+        tID.setText("");
+        idPeminjamanTerpilih = null;
+        tglJatuhTempo = null;
+        kelasTerpilih = null;
+        kosongkanKartu();
+        setTanggalOtomatis();
+        cStatus.setSelectedIndex(0);
+        panelTabel.bersihPilihan();
+        panelSiswa.kosongkan();
+    }
+
+    private String formatTanggal(java.util.Date tanggal) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(tanggal);
+    }
+
+    // "2026-12-20" -> "20-12-2026" (kalau gagal, tampilkan apa adanya)
+    private String formatTampil(String tanggal) {
+        try {
+            java.util.Date d = new SimpleDateFormat("yyyy-MM-dd").parse(tanggal);
+            return new SimpleDateFormat("dd-MM-yyyy").format(d);
+        } catch (Exception e) {
+            return tanggal;
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -51,6 +227,7 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         jPanel1 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jLabel15 = new javax.swing.JLabel();
+        tID = new javax.swing.JLabel();
         JPanel = new custom.PanelCustom();
         panelCustom1 = new custom.PanelCustom();
         jLabel1 = new javax.swing.JLabel();
@@ -58,20 +235,19 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         panelCustom9 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
         jLabel18 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
+        lNamaKelas = new javax.swing.JTextField();
+        lJumlahSiswa = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
         panelCustom18 = new custom.PanelCustom();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jList1 = new javax.swing.JList<>();
+        jTextField3 = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         panelCustom11 = new custom.PanelCustom();
-        jDateChooser2 = new com.toedter.calendar.JDateChooser();
+        tTanggalKembali = new com.toedter.calendar.JDateChooser();
         panelCustom15 = new custom.PanelCustom();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cStatus = new javax.swing.JComboBox<>();
         buttonCustom2 = new custom.ButtonCustom();
         buttonCustom4 = new custom.ButtonCustom();
         buttonCustom5 = new custom.ButtonCustom();
@@ -82,8 +258,8 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         panelCustom12 = new custom.PanelCustom();
         panelCustom22 = new custom.PanelCustom();
         jLabel20 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
-        jTextField5 = new javax.swing.JTextField();
+        lPeriode = new javax.swing.JTextField();
+        lJatuhTempo = new javax.swing.JTextField();
         panelCustom21 = new custom.PanelCustom();
         panelCustom2 = new custom.PanelCustom();
         panelCustom10 = new custom.PanelCustom();
@@ -111,6 +287,10 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         jPanel4.add(jLabel15, java.awt.BorderLayout.CENTER);
 
         jPanel1.add(jPanel4, java.awt.BorderLayout.PAGE_START);
+
+        tID.setForeground(new java.awt.Color(221, 240, 251));
+        tID.setText("jLabel7");
+        jPanel1.add(tID, java.awt.BorderLayout.LINE_END);
 
         add(jPanel1, java.awt.BorderLayout.NORTH);
 
@@ -172,15 +352,15 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
-        jTextField1.setBackground(new java.awt.Color(204, 255, 204));
-        jTextField1.setText("Nama Kelas");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
+        lNamaKelas.setBackground(new java.awt.Color(204, 255, 204));
+        lNamaKelas.setText("Nama Kelas");
+        lNamaKelas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        lNamaKelas.addActionListener(this::lNamaKelasActionPerformed);
 
-        jTextField2.setBackground(new java.awt.Color(204, 255, 204));
-        jTextField2.setText("34");
-        jTextField2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jTextField2.addActionListener(this::jTextField2ActionPerformed);
+        lJumlahSiswa.setBackground(new java.awt.Color(204, 255, 204));
+        lJumlahSiswa.setText("34");
+        lJumlahSiswa.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        lJumlahSiswa.addActionListener(this::lJumlahSiswaActionPerformed);
 
         jLabel6.setText("siswa");
 
@@ -193,9 +373,9 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
-                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lJumlahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel6)))
                 .addContainerGap(14, Short.MAX_VALUE))
@@ -206,10 +386,10 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addGap(12, 12, 12)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lJumlahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel6)))
                     .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(10, Short.MAX_VALUE))
@@ -226,30 +406,29 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         panelCustom18.setStrokeColor(new java.awt.Color(151, 196, 89));
         panelCustom18.setStrokeWidth(2);
 
-        jList1.setBackground(new java.awt.Color(204, 255, 204));
-        jList1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jList1.setModel(new javax.swing.AbstractListModel<String>() {
-            String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
-            public int getSize() { return strings.length; }
-            public String getElementAt(int i) { return strings[i]; }
-        });
-        jScrollPane1.setViewportView(jList1);
+        jTextField3.setBackground(new java.awt.Color(204, 255, 204));
+        jTextField3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jTextField3.addActionListener(this::jTextField3ActionPerformed);
 
         javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
         panelCustom18.setLayout(panelCustom18Layout);
         panelCustom18Layout.setHorizontalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom18Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
-                .addContainerGap())
+            .addGap(0, 316, Short.MAX_VALUE)
+            .addGroup(panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(panelCustom18Layout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(jTextField3, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
+                    .addContainerGap()))
         );
         panelCustom18Layout.setVerticalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom18Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGap(0, 53, Short.MAX_VALUE)
+            .addGroup(panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(panelCustom18Layout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(jTextField3, javax.swing.GroupLayout.DEFAULT_SIZE, 41, Short.MAX_VALUE)
+                    .addContainerGap()))
         );
 
         jLabel9.setText("Status");
@@ -270,14 +449,14 @@ public class panelPgbKolektif extends javax.swing.JPanel {
             panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom11Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser2, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
+                .addComponent(tTanggalKembali, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom11Layout.setVerticalGroup(
             panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom11Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser2, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(tTanggalKembali, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -289,8 +468,8 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         panelCustom15.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom15.setStrokeWidth(1);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cStatus.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom15Layout = new javax.swing.GroupLayout(panelCustom15);
         panelCustom15.setLayout(panelCustom15Layout);
@@ -298,14 +477,14 @@ public class panelPgbKolektif extends javax.swing.JPanel {
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(cStatus, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom15Layout.setVerticalGroup(
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(cStatus, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -405,15 +584,15 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
-        jTextField4.setBackground(new java.awt.Color(204, 255, 204));
-        jTextField4.setText("2026/2027 Ganjil");
-        jTextField4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jTextField4.addActionListener(this::jTextField4ActionPerformed);
+        lPeriode.setBackground(new java.awt.Color(204, 255, 204));
+        lPeriode.setText("2026/2027 Ganjil");
+        lPeriode.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        lPeriode.addActionListener(this::lPeriodeActionPerformed);
 
-        jTextField5.setBackground(new java.awt.Color(204, 255, 204));
-        jTextField5.setText("Jatuh tempo 20-12-2026");
-        jTextField5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jTextField5.addActionListener(this::jTextField5ActionPerformed);
+        lJatuhTempo.setBackground(new java.awt.Color(204, 255, 204));
+        lJatuhTempo.setText("Jatuh tempo 20-12-2026");
+        lJatuhTempo.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        lJatuhTempo.addActionListener(this::lJatuhTempoActionPerformed);
 
         javax.swing.GroupLayout panelCustom12Layout = new javax.swing.GroupLayout(panelCustom12);
         panelCustom12.setLayout(panelCustom12Layout);
@@ -422,11 +601,11 @@ public class panelPgbKolektif extends javax.swing.JPanel {
             .addGroup(panelCustom12Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addGroup(panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lJatuhTempo, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelCustom12Layout.createSequentialGroup()
                         .addComponent(panelCustom22, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(lPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(65, Short.MAX_VALUE))
         );
         panelCustom12Layout.setVerticalGroup(
@@ -435,9 +614,9 @@ public class panelPgbKolektif extends javax.swing.JPanel {
                 .addGap(12, 12, 12)
                 .addGroup(panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelCustom12Layout.createSequentialGroup()
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lPeriode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(lJatuhTempo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(panelCustom22, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(10, Short.MAX_VALUE))
         );
@@ -584,9 +763,9 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_buttonCustom5ActionPerformed
 
-    private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
+    private void lJumlahSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lJumlahSiswaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField2ActionPerformed
+    }//GEN-LAST:event_lJumlahSiswaActionPerformed
 
     private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
         // TODO add your handling code here:
@@ -594,17 +773,21 @@ public class panelPgbKolektif extends javax.swing.JPanel {
 
     }//GEN-LAST:event_jLabel16MouseClicked
 
-    private void jTextField5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField5ActionPerformed
+    private void lJatuhTempoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lJatuhTempoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField5ActionPerformed
+    }//GEN-LAST:event_lJatuhTempoActionPerformed
 
-    private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
+    private void lPeriodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lPeriodeActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField4ActionPerformed
+    }//GEN-LAST:event_lPeriodeActionPerformed
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void lNamaKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lNamaKelasActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_lNamaKelasActionPerformed
+
+    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTextField3ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -613,8 +796,7 @@ public class panelPgbKolektif extends javax.swing.JPanel {
     private custom.ButtonCustom buttonCustom4;
     private custom.ButtonCustom buttonCustom5;
     private custom.ButtonCustom buttonCustom6;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private com.toedter.calendar.JDateChooser jDateChooser2;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
@@ -627,14 +809,13 @@ public class panelPgbKolektif extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel9;
-    private javax.swing.JList<String> jList1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
+    private javax.swing.JTextField jTextField3;
+    private javax.swing.JTextField lJatuhTempo;
+    private javax.swing.JTextField lJumlahSiswa;
+    private javax.swing.JTextField lNamaKelas;
+    private javax.swing.JTextField lPeriode;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
     private custom.PanelCustom panelCustom11;
@@ -648,5 +829,7 @@ public class panelPgbKolektif extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom22;
     private custom.PanelCustom panelCustom9;
     private custom.PanelCustom panelUtama;
+    private javax.swing.JLabel tID;
+    private com.toedter.calendar.JDateChooser tTanggalKembali;
     // End of variables declaration//GEN-END:variables
 }

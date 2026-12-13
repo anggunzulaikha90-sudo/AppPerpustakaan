@@ -150,6 +150,33 @@ public class modelSiswa {
             return false;
         }
     }
+    
+    public List<modelSiswa> tampilMasihDipinjam(String idKelas) {
+        List<modelSiswa> daftar = new ArrayList<>();
+        String sql = "SELECT DISTINCT s.id_siswa, s.nama_siswa, s.id_kelas, s.status "
+                + "FROM siswa s "
+                + "JOIN peminjaman_kolektif p ON p.id_siswa = s.id_siswa "
+                + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
+                + "ORDER BY s.nama_siswa ASC";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idKelas);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelSiswa s = new modelSiswa(
+                        rs.getString("id_siswa"),
+                        rs.getString("nama_siswa"),
+                        rs.getString("id_kelas"),
+                        rs.getString("status")
+                );
+                daftar.add(s);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan siswa yang meminjam: " + e.getMessage());
+        }
+        return daftar;
+    }
 
     // Method tampilSemua()
     public List<modelSiswa> tampilSemua() {

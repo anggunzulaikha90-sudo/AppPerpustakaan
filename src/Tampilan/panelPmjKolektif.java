@@ -44,6 +44,10 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         siapkanForm();
         loadKelas();
         setTanggalOtomatis();
+         tTanggalPinjam.setBorder(null);
+        ((JTextField) tTanggalPinjam.getDateEditor().getUiComponent()).setBorder(null);
+         tTanggalTempo.setBorder(null);
+        ((JTextField) tTanggalTempo.getDateEditor().getUiComponent()).setBorder(null);
     }
     
     

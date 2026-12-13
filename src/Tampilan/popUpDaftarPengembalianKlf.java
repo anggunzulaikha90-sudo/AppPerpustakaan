@@ -3,18 +3,72 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package Tampilan;
-
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import model.modelPengembalianKolektif;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
-    private java.util.function.Consumer<String[]> aksiPilih;
+    private panelPgbKolektif induk;
     /**
      * Creates new form popUpPilihSiswa
      */
     public popUpDaftarPengembalianKlf() {
         initComponents();
+    }
+
+    public void setInduk(panelPgbKolektif induk) {
+        this.induk = induk;
+    }
+
+    public void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tabel.addColumn("ID Pengembalian");   
+        tabel.addColumn("Tanggal Kembali");   
+        tabel.addColumn("Nama Siswa");        
+        tabel.addColumn("Kelas");             
+        tabel.addColumn("Periode");           
+        tabel.addColumn("Status");            
+        tabel.addColumn("ID Peminjaman");     
+
+        // urutan isi sama dengan urutan kolom di atas
+        List<String[]> daftar = new modelPengembalianKolektif().tampilLengkap();
+        for (int i = 0; i < daftar.size(); i++) {
+            String[] d = daftar.get(i);
+            Object[] baris = {d[0], d[1], d[2], d[3], d[4], d[5], d[6]};
+            tabel.addRow(baris);
+        }
+        tPengembalian.setModel(tabel);
+
+        // sembunyikan kolom 0 dan kolom 6 
+        sembunyikanKolom(0);
+        sembunyikanKolom(6);
+    }
+
+    private void sembunyikanKolom(int index) {
+        tPengembalian.getColumnModel().getColumn(index).setMinWidth(0);
+        tPengembalian.getColumnModel().getColumn(index).setMaxWidth(0);
+        tPengembalian.getColumnModel().getColumn(index).setWidth(0);
+    }
+
+    public void bersihPilihan() {
+        tPengembalian.clearSelection();
+    }
+
+    // ambil isi sel sebagai String 
+    private String ambil(int baris, int kolom) {
+        Object nilai = tPengembalian.getValueAt(baris, kolom);
+        if (nilai == null) {
+            return null;
+        }
+        return nilai.toString();
     }
 
     
@@ -40,7 +94,7 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
         panelCustom7 = new custom.PanelCustom();
         panelCustom20 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tPengembalian = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
@@ -170,7 +224,7 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tPengembalian.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -181,7 +235,12 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tPengembalian.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tPengembalianMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tPengembalian);
 
         panelCustom20.add(jScrollPane2, "card2");
 
@@ -192,12 +251,21 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
         add(panelCustom6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
+        // TODO add your handling code here:
+        int baris = tPengembalian.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        // id, tanggal kembali, status, id peminjaman
+        induk.isiForm(ambil(baris, 0), ambil(baris, 1), ambil(baris, 5), ambil(baris, 6));
+    }//GEN-LAST:event_tPengembalianMouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
@@ -207,5 +275,6 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
+    private javax.swing.JTable tPengembalian;
     // End of variables declaration//GEN-END:variables
 }

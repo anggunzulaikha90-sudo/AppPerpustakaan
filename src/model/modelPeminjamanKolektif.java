@@ -50,7 +50,7 @@ public class modelPeminjamanKolektif {
         this.idPeminjaman = UUID.randomUUID().toString();
     }
 
-    public void setIdPeminjaman(String idPeminjaman) {   // TAMBAHKAN: memakai id yang diberikan
+    public void setIdPeminjaman(String idPeminjaman) {   
     this.idPeminjaman = idPeminjaman;
 }
     public String getTglPinjam() {
@@ -217,5 +217,51 @@ public class modelPeminjamanKolektif {
             System.out.println("Gagal menampilkan peminjaman kolektif: " + e.getMessage());
         }
         return daftar;
+    }
+        public modelPeminjamanKolektif ambilAktifPerKelas(String idKelas) {
+        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_jatuh_tempo, "
+                + "p.periode, p.semester, p.status, p.id_siswa, p.id_user "
+                + "FROM peminjaman_kolektif p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
+                + "ORDER BY p.tgl_jatuh_tempo ASC LIMIT 1";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idKelas);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return new modelPeminjamanKolektif(
+                        rs.getString("id_peminjaman"),
+                        rs.getString("tgl_pinjam"),
+                        rs.getString("tgl_jatuh_tempo"),
+                        rs.getString("periode"),
+                        rs.getString("semester"),
+                        rs.getString("status"),
+                        rs.getString("id_siswa"),
+                        rs.getString("id_user")
+                );
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil peminjaman aktif: " + e.getMessage());
+        }
+        return null;
+    }
+
+    
+    public String ambilJatuhTempo(String idPeminjaman) {
+        String sql = "SELECT tgl_jatuh_tempo FROM peminjaman_kolektif WHERE id_peminjaman = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeminjaman);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getString("tgl_jatuh_tempo");
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil jatuh tempo: " + e.getMessage());
+        }
+        return null;
     }
 }

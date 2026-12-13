@@ -3,18 +3,112 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package Tampilan;
-
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import model.modelSiswa;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
+    
+    private panelPgbKolektif induk;
+    private DefaultTableModel tabel;
+    
     /**
      * Creates new form popUpDaftarSiswa
      */
     public popUpDaftarSiswa1Pgb() {
         initComponents();
+    }
+    
+     public void setInduk(panelPgbKolektif induk) {
+        this.induk = induk;
+    }
+
+    private void siapkanTabel() {
+        // kolom pertama bertipe Boolean supaya tampil sebagai checkbox
+        tabel = new DefaultTableModel() {
+            @Override
+            public Class<?> getColumnClass(int kolom) {
+                if (kolom == 0) {
+                    return Boolean.class;
+                }
+                return String.class;
+            }
+
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return kolom == 0;   // hanya checkbox yang bisa diklik
+            }
+        };
+        tabel.addColumn("Pilih");
+        tabel.addColumn("ID Siswa");
+        tabel.addColumn("Nama Siswa");
+        tSiswa.setModel(tabel);
+
+        // sembunyikan kolom ID Siswa
+        tSiswa.getColumnModel().getColumn(1).setMinWidth(0);
+        tSiswa.getColumnModel().getColumn(1).setMaxWidth(0);
+        tSiswa.getColumnModel().getColumn(1).setWidth(0);
+
+        // setiap checkbox berubah, hitung ulang "terpilih/total"
+        tabel.addTableModelListener(new javax.swing.event.TableModelListener() {
+            @Override
+            public void tableChanged(javax.swing.event.TableModelEvent e) {
+                hitungTerpilih();
+            }
+        });
+    }
+
+    // dipanggil panel induk saat ikon cari kelas diklik
+    // idKelas dipakai untuk query, namaKelas hanya untuk label
+    public void muatSiswa(String idKelas, String namaKelas) {
+        lKelas.setText(namaKelas);
+        cPilihSemua.setSelected(false);
+        tabel.setRowCount(0);
+
+        modelSiswa siswa = new modelSiswa();
+        List<modelSiswa> daftar = siswa.tampilMasihDipinjam(idKelas);
+
+        for (int i = 0; i < daftar.size(); i++) {
+            Object[] baris = {
+                false,
+                daftar.get(i).getIdSiswa(),
+                daftar.get(i).getNamaSiswa()
+            };
+            tabel.addRow(baris);
+        }
+        hitungTerpilih();
+    }
+
+    private void hitungTerpilih() {
+        int terpilih = 0;
+        for (int i = 0; i < tabel.getRowCount(); i++) {
+            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))) {
+                terpilih++;
+            }
+        }
+        lDikembalikan.setText(terpilih + "/" + tabel.getRowCount());
+    }
+
+    // dipakai panel induk saat Tambah
+    public ArrayList<String> getIdSiswaTerpilih() {
+        ArrayList<String> daftarId = new ArrayList<>();
+        for (int i = 0; i < tabel.getRowCount(); i++) {
+            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))) {
+                daftarId.add(tabel.getValueAt(i, 1).toString());
+            }
+        }
+        return daftarId;
+    }
+
+    public void kosongkan() {
+        cPilihSemua.setSelected(false);
+        tabel.setRowCount(0);
+        hitungTerpilih();
     }
 
     /**
@@ -28,16 +122,16 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
         panelCustom1 = new custom.PanelCustom();
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jCheckBox1 = new javax.swing.JCheckBox();
+        lKelas = new javax.swing.JLabel();
+        cPilihSemua = new javax.swing.JCheckBox();
         jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        lDikembalikan = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         panelCustom2 = new custom.PanelCustom();
         panelCustom13 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tSiswa = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setMinimumSize(new java.awt.Dimension(590, 597));
@@ -51,14 +145,14 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
         jLabel1.setText("Daftar Siswa ");
 
-        jLabel2.setText("Nama Kelas");
+        lKelas.setText("Nama Kelas");
 
-        jCheckBox1.setText("Pilih semua");
-        jCheckBox1.addActionListener(this::jCheckBox1ActionPerformed);
+        cPilihSemua.setText("Pilih semua");
+        cPilihSemua.addActionListener(this::cPilihSemuaActionPerformed);
 
         jLabel3.setText("Dikembalikan:");
 
-        jLabel4.setText("32/34");
+        lDikembalikan.setText("32/34");
 
         jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Arrow Pointing Left (1).png"))); // NOI18N
         jLabel5.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -77,15 +171,15 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelCustom1Layout.createSequentialGroup()
-                        .addComponent(jCheckBox1)
+                        .addComponent(cPilihSemua)
                         .addGap(18, 18, 18)
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jLabel4))
+                        .addComponent(lDikembalikan))
                     .addGroup(panelCustom1Layout.createSequentialGroup()
                         .addComponent(jLabel1)
                         .addGap(18, 18, 18)
-                        .addComponent(jLabel2)))
+                        .addComponent(lKelas)))
                 .addContainerGap(312, Short.MAX_VALUE))
         );
         panelCustom1Layout.setVerticalGroup(
@@ -95,14 +189,14 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel1)
-                        .addComponent(jLabel2))
+                        .addComponent(lKelas))
                     .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel3)
-                        .addComponent(jLabel4))
-                    .addComponent(jCheckBox1))
+                        .addComponent(lDikembalikan))
+                    .addComponent(cPilihSemua))
                 .addContainerGap())
         );
 
@@ -124,7 +218,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tSiswa.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -135,7 +229,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        jScrollPane2.setViewportView(tSiswa);
 
         panelCustom17.add(jScrollPane2, "card2");
 
@@ -161,9 +255,12 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         add(panelCustom2, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jCheckBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCheckBox1ActionPerformed
+    private void cPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cPilihSemuaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jCheckBox1ActionPerformed
+         for (int i = 0; i < tabel.getRowCount(); i++) {
+            tabel.setValueAt(cPilihSemua.isSelected(), i, 0);
+        }
+    }//GEN-LAST:event_cPilihSemuaActionPerformed
 
     private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked
         // TODO add your handling code here:
@@ -176,17 +273,17 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JCheckBox jCheckBox1;
+    private javax.swing.JCheckBox cPilihSemua;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
+    private javax.swing.JLabel lDikembalikan;
+    private javax.swing.JLabel lKelas;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom13;
     private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom2;
+    private javax.swing.JTable tSiswa;
     // End of variables declaration//GEN-END:variables
 }
