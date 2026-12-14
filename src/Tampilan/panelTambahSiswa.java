@@ -124,6 +124,7 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         buttonCustom4.setText("Tambah");
         buttonCustom4.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
         buttonCustom4.setStrokeColor(new java.awt.Color(35, 127, 72));
+        buttonCustom4.addActionListener(this::buttonCustom4ActionPerformed);
 
         buttonCustom5.setBackground(new java.awt.Color(255, 255, 255));
         buttonCustom5.setForeground(new java.awt.Color(0, 0, 0));
@@ -433,6 +434,10 @@ public class panelTambahSiswa extends javax.swing.JPanel {
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField1ActionPerformed
+
+    private void buttonCustom4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom4ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_buttonCustom4ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
