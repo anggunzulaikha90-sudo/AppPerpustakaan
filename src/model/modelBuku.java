@@ -76,8 +76,8 @@ public class modelBuku {
     
     
    
-   private boolean tambah() {
-        String sql = "INSERT INTO buku"
+    public boolean tambah() {
+    String sql = "INSERT INTO buku"
                      + "(kode_buku, judul, tahun_terbit, stok, id_kategori)"
                      + "VALUES (?, ?, ?, ?, ?)";
         
@@ -99,7 +99,8 @@ public class modelBuku {
             return false;
             }
    }
-        private boolean ubah() {
+   
+    public boolean ubah() {
     String sql = "UPDATE buku SET "
                  + "judul = ?, tahun_terbit = ?, stok = ?, id_kategori = ? "
                  + "WHERE kode_buku = ?";
@@ -123,7 +124,7 @@ public class modelBuku {
     }
 }
 
-     private boolean hapus() {
+    public boolean hapus() {
     String sql = "DELETE FROM buku WHERE kode_buku = ?";
     
     try {
@@ -176,8 +177,8 @@ public class modelBuku {
       
       public List<modelBuku> cari(String kata) {
         List<modelBuku> daftar = new ArrayList<>();
-        String sql = "SELECT kode_buku, judul, stok FROM buku "
-                + "WHERE judul LIKE ? OR kode_buku LIKE ? ORDER BY judul";
+        String sql = "SELECT * FROM buku WHERE judul LIKE ? OR kode_buku LIKE ? ORDER BY judul";
+        
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);

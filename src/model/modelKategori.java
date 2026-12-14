@@ -44,7 +44,7 @@ public class modelKategori {
         this.nama_kategori = nama_kategori;
     }
     
-    private boolean tambah() {
+    public boolean tambah() {
         String sql = "INSERT INTO kategori"
                      + "(id_kategori, nama_kategori)"
                      + "VALUES (?, ?)";
@@ -64,7 +64,7 @@ public class modelKategori {
             return false;
             }
     }
-    private boolean ubah() {
+    public boolean ubah() {
        String sql = "UPDATE kategori SET"
                     +"nama_kategori = ?"
                     +"WHERE id_kategori = ?";
@@ -82,7 +82,7 @@ public class modelKategori {
             return false;
         }
     }
-     private boolean hapus() {
+     public boolean hapus() {
        String sql = "DELETE FROM kelas WHERE id_kategori = ?";
         
         try {
@@ -122,4 +122,28 @@ public class modelKategori {
 
     return daftar;
 }
+         public List<modelKategori> cari(String keyword) {
+        List<modelKategori> list = new ArrayList<>();
+        String sql = "SELECT * FROM Kategori WHERE id_kategori LIKE ? OR nama_kategori LIKE ? ORDER BY nama_kategori";
+        
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            
+            String kataKunci = "%" + keyword + "%";
+            ps.setString(1, kataKunci);
+            ps.setString(2, kataKunci);
+            
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                modelKategori kat = new modelKategori();
+                kat.setId_kategori(rs.getString("id_kategori"));
+                kat.setNama_kategori(rs.getString("nama_kategori"));
+                list.add(kat);
+            }
+        } catch (SQLException e) {
+            System.err.println("Gagal mencari kategori: " + e.getMessage());
+        }
+        return list;
+    }
+
 }
