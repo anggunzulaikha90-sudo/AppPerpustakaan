@@ -63,7 +63,7 @@ public class modelGuru {
         this.nip = nip;
     }
     
-    private boolean tambah() {
+    public boolean tambah() {
         String sql = "INSERT INTO guru"
                      + "(id_guru, nama_guru, nip, status)"
                      + "VALUES (?, ?, ?)";
@@ -86,7 +86,7 @@ public class modelGuru {
             }
          }
     
-   private boolean ubah() {
+   public boolean ubah() {
        String sql = "UPDATE guru SET"
                     +"nama_guru = ?, nip = ?, status = ?"
                     +"WHERE id_guru = ?";
@@ -107,7 +107,7 @@ public class modelGuru {
         }
    } 
     
-   private boolean hapus() {
+   public boolean hapus() {
        String sql = "DELETE FROM kelas WHERE id_guru = ?";
         
         try {
