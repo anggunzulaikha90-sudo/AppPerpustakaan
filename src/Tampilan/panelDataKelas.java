@@ -67,8 +67,8 @@ public class panelDataKelas extends javax.swing.JPanel {
         tblKelas.setModel(tabel);
     }
     
-    void reset() {
-        tIdKelas.setText(null);
+        void reset() {
+        tId.setText(null);
         tNamaKelas.setText(null);
         if (cTingkatan.getItemCount() > 0) {
             cTingkatan.setSelectedIndex(0);
@@ -76,7 +76,6 @@ public class panelDataKelas extends javax.swing.JPanel {
         if (cWaliKelas.getItemCount() > 0) {
             cWaliKelas.setSelectedIndex(0);
         }
-        tIdKelas.setEditable(true);
     }
 
     /**
@@ -88,6 +87,7 @@ public class panelDataKelas extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tId = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
@@ -107,8 +107,6 @@ public class panelDataKelas extends javax.swing.JPanel {
         btnUbah = new custom.ButtonCustom();
         panelCustom7 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
-        panelCustom9 = new custom.PanelCustom();
-        tIdKelas = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         panelCustom10 = new custom.PanelCustom();
         tNamaKelas = new javax.swing.JTextField();
@@ -133,6 +131,8 @@ public class panelDataKelas extends javax.swing.JPanel {
         panelCustom17 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblKelas = new javax.swing.JTable();
+
+        tId.setText("jLabel7");
 
         setBackground(new java.awt.Color(221, 240, 251));
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(221, 240, 251), 30));
@@ -203,7 +203,7 @@ public class panelDataKelas extends javax.swing.JPanel {
         panelCustom12.setLayout(new java.awt.BorderLayout(20, 0));
 
         panelCustom6.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom6.setPreferredSize(new java.awt.Dimension(300, 520));
+        panelCustom6.setPreferredSize(new java.awt.Dimension(300, 500));
         panelCustom6.setRoundBottomLeft(30);
         panelCustom6.setRoundBottomRight(30);
         panelCustom6.setRoundTopLeft(30);
@@ -308,36 +308,6 @@ public class panelDataKelas extends javax.swing.JPanel {
         panelCustom7.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom7.setPreferredSize(new java.awt.Dimension(300, 230));
 
-        jLabel2.setText("ID Kelas");
-
-        panelCustom9.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom9.setPreferredSize(new java.awt.Dimension(268, 42));
-        panelCustom9.setRoundBottomLeft(20);
-        panelCustom9.setRoundBottomRight(20);
-        panelCustom9.setRoundTopLeft(20);
-        panelCustom9.setRoundTopRight(20);
-        panelCustom9.setStrokeColor(new java.awt.Color(204, 204, 204));
-        panelCustom9.setStrokeWidth(1);
-
-        tIdKelas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-
-        javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
-        panelCustom9.setLayout(panelCustom9Layout);
-        panelCustom9Layout.setHorizontalGroup(
-            panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom9Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(tIdKelas)
-                .addContainerGap())
-        );
-        panelCustom9Layout.setVerticalGroup(
-            panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom9Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(tIdKelas, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
         jLabel4.setText("Nama Kelas");
 
         panelCustom10.setBackground(new java.awt.Color(255, 255, 255));
@@ -389,7 +359,7 @@ public class panelDataKelas extends javax.swing.JPanel {
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(cTingkatan, 0, 256, Short.MAX_VALUE)
+                .addComponent(cTingkatan, 0, 268, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom15Layout.setVerticalGroup(
@@ -419,7 +389,7 @@ public class panelDataKelas extends javax.swing.JPanel {
             panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(cWaliKelas, 0, 256, Short.MAX_VALUE)
+                .addComponent(cWaliKelas, 0, 268, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom16Layout.setVerticalGroup(
@@ -437,36 +407,40 @@ public class panelDataKelas extends javax.swing.JPanel {
             .addGroup(panelCustom7Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
                 .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jLabel6)
                     .addComponent(panelCustom16, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel5)
-                    .addComponent(panelCustom15, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel4)
-                    .addComponent(panelCustom10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel2)
-                    .addComponent(panelCustom9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(18, Short.MAX_VALUE))
+                    .addComponent(panelCustom15, javax.swing.GroupLayout.DEFAULT_SIZE, 280, Short.MAX_VALUE)
+                    .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jLabel6)
+                        .addComponent(jLabel5)
+                        .addGroup(panelCustom7Layout.createSequentialGroup()
+                            .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jLabel4)
+                                .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(jLabel2))))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         panelCustom7Layout.setVerticalGroup(
             panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom7Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(panelCustom9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelCustom7Layout.createSequentialGroup()
+                        .addGap(14, 14, 14)
+                        .addComponent(jLabel2))
+                    .addGroup(panelCustom7Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelCustom15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelCustom16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(32, Short.MAX_VALUE))
+                .addContainerGap(116, Short.MAX_VALUE))
         );
 
         panelCustom6.add(panelCustom7, java.awt.BorderLayout.CENTER);
@@ -625,6 +599,11 @@ public class panelDataKelas extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblKelas.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblKelasMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tblKelas);
 
         panelCustom17.add(jScrollPane2, "card2");
@@ -685,7 +664,7 @@ public class panelDataKelas extends javax.swing.JPanel {
         String idGuru = mapGuru.get(namaGuru);
 
         modelKelas kelas = new modelKelas(
-            tIdKelas.getText(),
+            tId.getText(),
             tNamaKelas.getText(),
             cTingkatan.getSelectedItem().toString(),
             idGuru
@@ -707,7 +686,7 @@ public class panelDataKelas extends javax.swing.JPanel {
         String idGuru = mapGuru.get(namaGuru);
 
         modelKelas kelas = new modelKelas(
-            tIdKelas.getText(),
+            tId.getText(),
             tNamaKelas.getText(),
             cTingkatan.getSelectedItem().toString(),
             idGuru
@@ -726,7 +705,7 @@ public class panelDataKelas extends javax.swing.JPanel {
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
         modelKelas kelas = new modelKelas();
-        kelas.setId_kelas(tIdKelas.getText());
+        kelas.setId_kelas(tId.getText());
 
         boolean hapus = kelas.hapus();
         if (hapus == true) {
@@ -745,6 +724,15 @@ public class panelDataKelas extends javax.swing.JPanel {
 
     private void jScrollPane2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane2MouseClicked
         // TODO add your handling code here:
+    }//GEN-LAST:event_jScrollPane2MouseClicked
+
+    private void lblCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCariMouseClicked
+        // TODO add your handling code here:
+        tCariActionPerformed(null);
+    }//GEN-LAST:event_lblCariMouseClicked
+
+    private void tblKelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblKelasMouseClicked
+        // TODO add your handling code here:
         int baris = tblKelas.rowAtPoint(evt.getPoint());
 
         String id = tblKelas.getValueAt(baris, 0).toString();
@@ -752,24 +740,17 @@ public class panelDataKelas extends javax.swing.JPanel {
         String tingkat = tblKelas.getValueAt(baris, 2).toString();
         String idGuru = tblKelas.getValueAt(baris, 3).toString();
 
-        tIdKelas.setText(id);
+        tId.setText(id);
         tNamaKelas.setText(nama);
         cTingkatan.setSelectedItem(tingkat);
 
-        // Cocokkan id_guru dari tabel ke nama guru di ComboBox Wali Kelas
         for (Map.Entry<String, String> entry : mapGuru.entrySet()) {
             if (entry.getValue().equals(idGuru)) {
                 cWaliKelas.setSelectedItem(entry.getKey());
                 break;
             }
         }
-        tIdKelas.setEditable(false);
-    }//GEN-LAST:event_jScrollPane2MouseClicked
-
-    private void lblCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCariMouseClicked
-        // TODO add your handling code here:
-        tCariActionPerformed(null);
-    }//GEN-LAST:event_lblCariMouseClicked
+    }//GEN-LAST:event_tblKelasMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -813,9 +794,8 @@ public class panelDataKelas extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
-    private custom.PanelCustom panelCustom9;
     private javax.swing.JTextField tCari;
-    private javax.swing.JTextField tIdKelas;
+    private javax.swing.JLabel tId;
     private javax.swing.JTextField tNamaKelas;
     private javax.swing.JTable tblKelas;
     // End of variables declaration//GEN-END:variables

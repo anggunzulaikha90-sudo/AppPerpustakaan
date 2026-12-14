@@ -9,5 +9,9 @@ package model;
  * @author ANGGUN Z
  */
 public class Session {
+    public static String idUser, username, password, role;
     
+    public static boolean isLogin(){
+        return idUser != null;
+    }
 }

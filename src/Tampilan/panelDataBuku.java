@@ -96,6 +96,7 @@ public class panelDataBuku extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tID = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
@@ -147,6 +148,8 @@ public class panelDataBuku extends javax.swing.JPanel {
         panelCustom17 = new custom.PanelCustom();
         jScrollPane = new javax.swing.JScrollPane();
         tBuku = new javax.swing.JTable();
+
+        tID.setText("jLabel9");
 
         setBackground(new java.awt.Color(221, 240, 251));
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(221, 240, 251), 30));
@@ -797,6 +800,9 @@ public class panelDataBuku extends javax.swing.JPanel {
         // TODO add your handling code here:
         modelBuku buku = new modelBuku();
         buku.setKode_buku(tKode.getText());
+        buku.setJudul(tJudul.getText());
+        buku.setTahun_terbit(tTahun.getText());
+        buku.setStok(tStok.getText());
 
         if (buku.hapus()) {
             JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
@@ -825,7 +831,7 @@ public class panelDataBuku extends javax.swing.JPanel {
         String tahun = tBuku.getValueAt(baris, 2).toString();
         String stok = tBuku.getValueAt(baris, 3).toString();
         String idKat = tBuku.getValueAt(baris, 4).toString();
-
+         
         tKode.setText(kode);
         tJudul.setText(judul);
         tTahun.setText(tahun);
@@ -919,6 +925,7 @@ public class panelDataBuku extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom9;
     private javax.swing.JTable tBuku;
     private javax.swing.JTextField tCari;
+    private javax.swing.JLabel tID;
     private javax.swing.JTextField tJudul;
     private javax.swing.JTextField tKode;
     private javax.swing.JTextField tStok;

@@ -1,7 +1,8 @@
 package Tampilan;
 
-
-
+import javax.swing.JOptionPane;
+import model.Session;
+import model.modelAkunPengguna;
 import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -45,9 +46,9 @@ public class FrameLogin extends javax.swing.JFrame {
         tUser = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
         panelCustom6 = new custom.PanelCustom();
-        jPasswordField1 = new javax.swing.JPasswordField();
-        jCheckBox3 = new javax.swing.JCheckBox();
-        buttonCustom1 = new custom.ButtonCustom();
+        tPassword = new javax.swing.JPasswordField();
+        tMata = new javax.swing.JCheckBox();
+        btnLogin = new custom.ButtonCustom();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -112,12 +113,12 @@ public class FrameLogin extends javax.swing.JFrame {
         panelCustom6.setRoundTopLeft(35);
         panelCustom6.setRoundTopRight(35);
 
-        jPasswordField1.setBackground(new java.awt.Color(255, 233, 168));
-        jPasswordField1.setText("Masukkan Kata Sandi");
-        jPasswordField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jPasswordField1.addActionListener(new java.awt.event.ActionListener() {
+        tPassword.setBackground(new java.awt.Color(255, 233, 168));
+        tPassword.setText("Masukkan Kata Sandi");
+        tPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jPasswordField1ActionPerformed(evt);
+                tPasswordActionPerformed(evt);
             }
         });
 
@@ -127,23 +128,28 @@ public class FrameLogin extends javax.swing.JFrame {
             panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom6Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
-                .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 317, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 317, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         panelCustom6Layout.setVerticalGroup(
             panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPasswordField1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 51, Short.MAX_VALUE)
+            .addComponent(tPassword, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 51, Short.MAX_VALUE)
         );
 
-        jCheckBox3.setText("   Show Password");
-        jCheckBox3.addActionListener(new java.awt.event.ActionListener() {
+        tMata.setText("   Show Password");
+        tMata.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jCheckBox3ActionPerformed(evt);
+                tMataActionPerformed(evt);
             }
         });
 
-        buttonCustom1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Enter.png"))); // NOI18N
-        buttonCustom1.setText("LOGIN");
+        btnLogin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Enter.png"))); // NOI18N
+        btnLogin.setText("LOGIN");
+        btnLogin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLoginActionPerformed(evt);
+            }
+        });
 
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/literaku 200.png"))); // NOI18N
@@ -164,9 +170,9 @@ public class FrameLogin extends javax.swing.JFrame {
                             .addComponent(jLabel8)
                             .addGroup(panelShadow2Layout.createSequentialGroup()
                                 .addGap(6, 6, 6)
-                                .addComponent(jCheckBox3))
+                                .addComponent(tMata))
                             .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 353, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(buttonCustom1, javax.swing.GroupLayout.PREFERRED_SIZE, 353, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 353, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel2)))
                 .addContainerGap(42, Short.MAX_VALUE))
@@ -192,9 +198,9 @@ public class FrameLogin extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(panelCustom6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(jCheckBox3)))
+                        .addComponent(tMata)))
                 .addGap(31, 31, 31)
-                .addComponent(buttonCustom1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(65, Short.MAX_VALUE))
         );
 
@@ -206,17 +212,49 @@ public class FrameLogin extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jCheckBox3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCheckBox3ActionPerformed
+    private void tMataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tMataActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jCheckBox3ActionPerformed
+        if (tMata.isSelected()) {
+            tPassword.setEchoChar((char) 0); // Menampilkan teks password
+        } else {
+            tPassword.setEchoChar('•'); // Menyembunyikan teks menjadi titik-titik
+        }
+    }//GEN-LAST:event_tMataActionPerformed
 
     private void tUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tUserActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_tUserActionPerformed
 
-    private void jPasswordField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jPasswordField1ActionPerformed
+    private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jPasswordField1ActionPerformed
+    }//GEN-LAST:event_tPasswordActionPerformed
+
+    private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
+        // TODO add your handling code here:
+        String user = tUser.getText();
+        String pass = new String(tPassword.getPassword());
+
+        // Validasi agar input tidak kosong atau masih berupa teks placeholder
+        if (user.isEmpty() || pass.isEmpty() || user.equals("Masukkan nama pengguna")) {
+            JOptionPane.showMessageDialog(this, "Username dan Password tidak boleh kosong!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Proses pengecekan login melalui modelAkunPengguna
+        modelAkunPengguna akun = new modelAkunPengguna();
+        akun.setUsername(user);
+        akun.setPassword(pass);
+
+        if (akun.login()) {
+            JOptionPane.showMessageDialog(this, "Login Berhasil! Selamat datang, " + Session.username);
+            
+            // Membuka halaman utama (FrameMain1) dan menutup FrameLogin
+            new FrameMain1().setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Username atau Password salah!", "Login Gagal", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnLoginActionPerformed
 
     /**
      * @param args the command line arguments
@@ -238,18 +276,18 @@ public class FrameLogin extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private custom.ButtonCustom buttonCustom1;
-    private javax.swing.JCheckBox jCheckBox3;
+    private custom.ButtonCustom btnLogin;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPasswordField jPasswordField1;
     private javax.swing.JSeparator jSeparator1;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom6;
     private custom.PanelShadow panelShadow2;
+    private javax.swing.JCheckBox tMata;
+    private javax.swing.JPasswordField tPassword;
     private javax.swing.JTextField tUser;
     // End of variables declaration//GEN-END:variables
 }

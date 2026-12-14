@@ -200,4 +200,41 @@ public class modelAkunPengguna {
     public DefaultTableModel cariUser(String keyword) throws SQLException {
         return getTableModel(keyword);
     }
+    
+        // Method login
+    public boolean login() {
+        // Sesuaikan nama tabel (misal: akun_pengguna atau user) dan nama kolom sesuai database Anda
+        String sql = "SELECT * FROM akun_pengguna WHERE username = ? AND password = MD5(?)";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, username);
+            ps.setString(2, password);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                // Menyimpan data hasil query ke variabel Session
+                Session.idUser = rs.getString("id_user");
+                Session.username = rs.getString("username");
+                Session.password = rs.getString("password");
+                Session.role = rs.getString("role");
+                                
+                return true;
+            } else {
+                return false;
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal login pengguna: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Method logout
+    public void logout() {
+        Session.idUser = null;
+        Session.username = null;
+        Session.password = null;
+        Session.role = null;
+    }
 }
