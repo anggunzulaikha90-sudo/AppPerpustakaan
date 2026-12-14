@@ -34,7 +34,7 @@ public class panelPmjKolektif extends javax.swing.JPanel {
     private List<modelKelas> daftarKelas = new ArrayList<>();   // isi combobox kelas
     private String idSiswaTerpilih = null;   // id_siswa dari baris tabel yang diklik
     private String idUser = ""; // ganti saat login dikerjakan
-    private String statusKembaliAwal = "Belum";
+    private String statusKembaliAwal = "Belum kembali";
     private modelPengaturan pengaturan = new modelPengaturan();
     
     /**
@@ -47,14 +47,12 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         siapkanForm();
         loadKelas();
         setTanggalOtomatis();
+        
         cardLayout.show(panelUtama, "daftarPinjam1");
-         tTanggalPinjam.setBorder(null);
-        ((JTextField) tTanggalPinjam.getDateEditor().getUiComponent()).setBorder(null);
-         tTanggalTempo.setBorder(null);
-        ((JTextField) tTanggalTempo.getDateEditor().getUiComponent()).setBorder(null);
+        
     }
     
-    
+     
    
    private void setTanggalOtomatis() {
     tTanggalPinjam.setDate(java.sql.Date.valueOf(java.time.LocalDate.now()));
@@ -750,12 +748,19 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         } else {
             JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
         }
-        panelTabel.loadTable();
+       
     }//GEN-LAST:event_bUbahActionPerformed
 
     private void lCariKelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariKelasMouseClicked
         // TODO add your handling code here:
         cardLayout.show(panelUtama, "pilihSiswa");
+        int index = jComboBox5.getSelectedIndex();
+        if (index < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih kelas dulu!");
+            return;
+        }
+        modelKelas kelas = daftarKelas.get(index);
+        panelSiswa.muatSiswa(kelas.getId_kelas(), kelas.getNama_kelas());
         
     }//GEN-LAST:event_lCariKelasMouseClicked
 

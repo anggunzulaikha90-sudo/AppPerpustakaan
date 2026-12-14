@@ -264,4 +264,27 @@ public class modelPeminjamanKolektif {
         }
         return null;
     }
+    
+    public List<String> ringkasanBelumKembali(String idKelas) {
+        List<String> daftar = new ArrayList<>();
+        String sql = "SELECT d.kode_buku, SUM(d.jumlah) AS total "
+                + "FROM detail_peminjaman_kolektif d "
+                + "JOIN peminjaman_kolektif p ON d.id_peminjaman = p.id_peminjaman "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
+                + "AND d.status_kembali <> 'Sudah kembali' "
+                + "GROUP BY d.kode_buku ORDER BY d.kode_buku";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idKelas);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                daftar.add(rs.getString("kode_buku") + " x" + rs.getInt("total"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan ringkasan buku: " + e.getMessage());
+        }
+        return daftar;
+        }
 }

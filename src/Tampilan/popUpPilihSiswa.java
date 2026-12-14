@@ -5,6 +5,9 @@
 package Tampilan;
 
 import java.awt.CardLayout;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import model.modelSiswa;
 
 /**
  *
@@ -12,16 +15,56 @@ import java.awt.CardLayout;
  */
 public class popUpPilihSiswa extends javax.swing.JPanel {
     private java.util.function.Consumer<String[]> aksiPilih;
+    private panelPmjMandiri induk;
+    private DefaultTableModel tabel;
     
     /**
      * Creates new form popUpPilihSiswa
      */
     public popUpPilihSiswa() {
         initComponents();
-        
+        siapkanTabel();
+        tampilSiswa("");
     }
 
-    
+        public void setInduk(panelPmjMandiri induk) {
+        this.induk = induk;
+    }
+
+    private void siapkanTabel() {
+        tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        tabel.addColumn("ID Siswa");     // kolom 0 (disembunyikan)
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("Kelas");
+        tSiswa.setModel(tabel);
+
+        tSiswa.getColumnModel().getColumn(0).setMinWidth(0);
+        tSiswa.getColumnModel().getColumn(0).setMaxWidth(0);
+        tSiswa.getColumnModel().getColumn(0).setWidth(0);
+    }
+
+    private void tampilSiswa(String kata) {
+        tabel.setRowCount(0);
+        List<String[]> daftar = new modelSiswa().cariDenganKelas(kata);
+        for (int i = 0; i < daftar.size(); i++) {
+            String[] d = daftar.get(i);   // [0] id [1] nama [2] kelas
+            Object[] baris = {d[0], d[1], d[2]};
+            tabel.addRow(baris);
+        }
+    }
+
+    // dipanggil panel induk setiap panel ini dibuka
+    public void muatUlang() {
+        tCari.setText("");
+        tampilSiswa("");
+        tSiswa.clearSelection();
+    }
+
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -40,12 +83,12 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         panelCustom4 = new custom.PanelCustom();
         jTextField1 = new javax.swing.JTextField();
         panelCustom5 = new custom.PanelCustom();
-        jLabel3 = new javax.swing.JLabel();
+        tCari = new javax.swing.JLabel();
         panelCustom6 = new custom.PanelCustom();
         panelCustom7 = new custom.PanelCustom();
         panelCustom20 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tSiswa = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
@@ -125,8 +168,13 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         panelCustom5.setRoundTopLeft(15);
         panelCustom5.setRoundTopRight(15);
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        tCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        tCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -134,12 +182,12 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(tCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom5Layout.setVerticalGroup(
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 49, Short.MAX_VALUE)
+            .addComponent(tCari, javax.swing.GroupLayout.DEFAULT_SIZE, 49, Short.MAX_VALUE)
         );
 
         javax.swing.GroupLayout panelCustom3Layout = new javax.swing.GroupLayout(panelCustom3);
@@ -182,7 +230,7 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tSiswa.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -193,7 +241,12 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tSiswaMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tSiswa);
 
         panelCustom20.add(jScrollPane2, "card2");
 
@@ -214,13 +267,27 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_jLabel1MouseClicked
 
+    private void tCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tCariMouseClicked
+        // TODO add your handling code here:
+        tampilSiswa(tCari.getText().trim());
+    }//GEN-LAST:event_tCariMouseClicked
+
+    private void tSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tSiswaMouseClicked
+        // TODO add your handling code here:
+        int baris = tSiswa.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        induk.pilihSiswa(tSiswa.getValueAt(baris, 0).toString(),
+                tSiswa.getValueAt(baris, 1).toString(),
+                tSiswa.getValueAt(baris, 2).toString());
+    }//GEN-LAST:event_tSiswaMouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
     private javax.swing.JTextField jTextField1;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
@@ -230,5 +297,7 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
+    private javax.swing.JLabel tCari;
+    private javax.swing.JTable tSiswa;
     // End of variables declaration//GEN-END:variables
 }

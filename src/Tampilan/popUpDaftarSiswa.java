@@ -17,7 +17,7 @@ import model.modelSiswa;
  * @author ANGGUN Z
  */
 public class popUpDaftarSiswa extends javax.swing.JPanel {
-
+    private java.util.function.Consumer<String[]> aksiPilih;
     private panelPmjKolektif induk;
     private DefaultTableModel tabel;
    
@@ -236,6 +236,11 @@ public class popUpDaftarSiswa extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tSiswaMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tSiswa);
 
         panelCustom17.add(jScrollPane2, "card2");
@@ -277,6 +282,10 @@ public class popUpDaftarSiswa extends javax.swing.JPanel {
             card.show(parent, "daftarPinjam1");
         }
     }//GEN-LAST:event_jLabel5MouseClicked
+
+    private void tSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tSiswaMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tSiswaMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

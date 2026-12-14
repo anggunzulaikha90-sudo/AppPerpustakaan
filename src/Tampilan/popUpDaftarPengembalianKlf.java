@@ -11,6 +11,7 @@ import model.modelPengembalianKolektif;
  * @author ANGGUN Z
  */
 public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
+    private java.util.function.Consumer<String[]> aksiPilih;
     private panelPgbKolektif induk;
     /**
      * Creates new form popUpPilihSiswa

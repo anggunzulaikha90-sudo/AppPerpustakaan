@@ -12,7 +12,7 @@ import model.modelSiswa;
  * @author ANGGUN Z
  */
 public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
-
+    private java.util.function.Consumer<String[]> aksiPilih;
     
     private panelPgbKolektif induk;
     private DefaultTableModel tabel;

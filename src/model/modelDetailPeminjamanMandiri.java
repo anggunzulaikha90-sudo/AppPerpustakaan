@@ -18,18 +18,34 @@ import java.util.UUID;
  * @author ANGGUN Z
  */
 public class modelDetailPeminjamanMandiri {
-    private String idDetail, kodeBuku, idPeminjaman;
+    private String idDetail, kodeBuku, idPeminjaman, statusKembali;
     private int jumlah;
 
     public modelDetailPeminjamanMandiri() {
     }
 
-    public modelDetailPeminjamanMandiri(String idDetail, int jumlah, String kodeBuku, String idPeminjaman) {
+    public modelDetailPeminjamanMandiri(String idDetail, String kodeBuku, int jumlah, String idPeminjaman, String statusKembali) {
         this.idDetail = idDetail;
-        this.jumlah = jumlah;
         this.kodeBuku = kodeBuku;
+        this.jumlah = jumlah;
         this.idPeminjaman = idPeminjaman;
+        this.statusKembali = statusKembali;
         
+    }
+
+    public modelDetailPeminjamanMandiri(String kodeBuku, int jumlah) {
+        this.kodeBuku = kodeBuku;
+        this.jumlah = jumlah;
+    }
+
+    
+
+    public String getStatusKembali() {
+        return statusKembali;
+    }
+
+    public void setStatusKembali(String statusKembali) {
+        this.statusKembali = statusKembali;
     }
 
     public String getIdDetail() {
@@ -39,7 +55,11 @@ public class modelDetailPeminjamanMandiri {
     public void setIdDetail() {
         this.idDetail = UUID.randomUUID().toString();
     }
-
+    
+    public void setIdDetail(String idDetail) {
+        this.idDetail = idDetail;
+    }
+    
     public String getKodeBuku() {
         return kodeBuku;
     }
@@ -66,22 +86,21 @@ public class modelDetailPeminjamanMandiri {
     
      // Method tambah()
     public boolean tambah() {
-        String sql = "INSERT INTO detail_peminjaman_mandiri VALUES (?,?,?,?)";
-        
+        String sql = "INSERT INTO detail_peminjaman_mandiri "
+                + "(id_detail_pinjam, kode_buku, jumlah, id_peminjaman, status_kembali) "
+                + "VALUES (?, ?, ?, ?, ?)";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
             ps.setString(1, idDetail);
-            ps.setInt(2, jumlah);
-            ps.setString(3, kodeBuku);
+            ps.setString(2, kodeBuku);
+            ps.setInt(3, jumlah);
             ps.setString(4, idPeminjaman);
-            
+            ps.setString(5, statusKembali);
             return ps.executeUpdate() > 0;
-            
         } catch (SQLException e) {
             e.printStackTrace();
-             javax.swing.JOptionPane.showMessageDialog(null, "Gagal tambah detail: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(null, "Gagal tambah detail: " + e.getMessage());
             return false;
         }
         
@@ -89,17 +108,18 @@ public class modelDetailPeminjamanMandiri {
     
     // Method ubah()
     public boolean ubah() {
-        String sql = "UPDATE detail_peminjaman_mandiri SET id_detail_pinjam = ?, jumlah=?, "
-                + "kode_buku=?, id_peminjaman=? WHERE id_detail_pinjam=?";
+        String sql = "UPDATE detail_peminjaman_mandiri SET id_detail_pinjam = ?,kode_buku=?, jumlah=?, "
+                + " id_peminjaman=?, status_kembali = ? WHERE id_detail_pinjam=?";
         
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             
             ps.setString(1, idDetail);
-            ps.setInt(2, jumlah);
-            ps.setString(3, kodeBuku);
+            ps.setString(2, kodeBuku);
+            ps.setInt(3, jumlah);
             ps.setString(4, idPeminjaman);
+            ps.setString(5, statusKembali);
             
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -130,11 +150,26 @@ public class modelDetailPeminjamanMandiri {
         
     }
     
+    
+    public boolean hapusByPeminjaman(String idPeminjaman) {
+        String sql = "DELETE FROM detail_peminjaman_mandiri WHERE id_peminjaman = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeminjaman);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    
     // Method tampilSemua()
     public List<modelDetailPeminjamanMandiri> tampilSemua() {
         List<modelDetailPeminjamanMandiri> daftar = new ArrayList<>();
         
-        String sql = "SELECT d.id_detail_pinjam, d.jumlah, d.kode_buku, d.id_peminjaman "
+        String sql = "SELECT d.id_detail_pinjam, d.kode_buku, d.jumlah, d.id_peminjaman, d.status_kembali "
             + "FROM detail_peminjaman_kolektif d "
             + "WHERE d.id_peminjaman = ? "
             + "ORDER BY d.kode_buku ASC";
@@ -147,10 +182,10 @@ public class modelDetailPeminjamanMandiri {
             while (rs.next()) {
                 modelDetailPeminjamanMandiri detailPinjamMandiri = new modelDetailPeminjamanMandiri(
                     rs.getString("id_detail_pinjam"),
-                    rs.getInt("jumlah"),
                     rs.getString("kode_buku"),
-                    rs.getString("id_peminjaman")
-                        
+                    rs.getInt("jumlah"),
+                    rs.getString("id_peminjaman"),
+                    rs.getString("status_kembali")   
                         
                 );
                 daftar.add(detailPinjamMandiri);

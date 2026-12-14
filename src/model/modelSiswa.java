@@ -59,7 +59,7 @@ public class modelSiswa {
     public void setStatus(String status) {
         this.status = status;
     }
-
+    // Untuk peminjaman kolektif
     // Method tampilPerKelas(): isi tabel daftar siswa di popUpDaftarSiswa
     // (daftarKelas() dihapus, pindah ke modelKelas)
     public List<modelSiswa> tampilPerKelas(String idKelas) {
@@ -177,6 +177,32 @@ public class modelSiswa {
         }
         return daftar;
     }
+    // untuk pencarian peminjaman mandiri
+    public List<String[]> cariDenganKelas(String kata) {
+    List<String[]> daftar = new ArrayList<>();
+    String sql = "SELECT s.id_siswa, s.nama_siswa, k.nama_kelas "
+            + "FROM siswa s JOIN kelas k ON s.id_kelas = k.id_kelas "
+            + "WHERE s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? "
+            + "ORDER BY s.nama_siswa ASC";
+    try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, "%" + kata + "%");
+        ps.setString(2, "%" + kata + "%");
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            String[] baris = {
+                rs.getString("id_siswa"),
+                rs.getString("nama_siswa"),
+                rs.getString("nama_kelas")
+            };
+            daftar.add(baris);
+        }
+    } catch (SQLException e) {
+        System.out.println("Gagal mencari siswa: " + e.getMessage());
+    }
+    return daftar;
+}
 
     // Method tampilSemua()
     public List<modelSiswa> tampilSemua() {

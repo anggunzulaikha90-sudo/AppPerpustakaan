@@ -15,6 +15,7 @@ import model.modelDetailPeminjamanKolektif;
  * @author ANGGUN Z
  */
 public class popUpCariBuku1 extends javax.swing.JPanel {
+    private java.util.function.Consumer<String[]> aksiPilih;
     private panelPmjKolektif induk;
     private DefaultTableModel tabel;
     private ArrayList<modelDetailPeminjamanKolektif> keranjang = new ArrayList<>();
@@ -285,6 +286,11 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
                 "Kode Buku", "Judul", "Stok"
             }
         ));
+        tBuku.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tBukuMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tBuku);
 
         panelCustom17.add(jScrollPane2, "card2");
@@ -495,6 +501,16 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
         tKodeBuku.setText(tBuku.getValueAt(baris, 0).toString());
         tJumlah.setText("1");
     }//GEN-LAST:event_tKodeBukuActionPerformed
+
+    private void tBukuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tBukuMouseClicked
+        // TODO add your handling code here:
+        int baris = tBuku.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        tKodeBuku.setText(tBuku.getValueAt(baris, 0).toString());
+        tJumlah.setText("1");
+    }//GEN-LAST:event_tBukuMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

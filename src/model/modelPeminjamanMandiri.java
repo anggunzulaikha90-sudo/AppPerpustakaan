@@ -40,6 +40,10 @@ public class modelPeminjamanMandiri {
     public void setIdPeminjaman() {
         this.idPeminjaman = UUID.randomUUID().toString();
     }
+    
+    public void setIdPeminjaman(String idPeminjaman) {
+    this.idPeminjaman = idPeminjaman;
+    }
 
     public String getTglPinjam() {
         return tglPinjam;
@@ -155,32 +159,33 @@ public class modelPeminjamanMandiri {
     }
        
     // Method tampilSemua()
-    public List<modelPeminjamanMandiri> tampilSemua() {
-        List<modelPeminjamanMandiri> daftar = new ArrayList<>();
-        
-        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_jatuh_tempo, " +
-                 "p.status, p.id_siswa, s.nama_siswa, p.id_user " +
-                 "FROM peminjaman_mandiri p " +
-                 "LEFT JOIN siswa s ON p.id_siswa = s.id_siswa " +
-                 "ORDER BY p.tgl_pinjam DESC";
-        
+    public List<String[]> tampilLengkap(String kata) {
+        List<String[]> daftar = new ArrayList<>();
+        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_jatuh_tempo, p.status, "
+                + "p.id_siswa, s.nama_siswa, k.nama_kelas "
+                + "FROM peminjaman_mandiri p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? OR p.status LIKE ? "
+                + "ORDER BY p.tgl_pinjam DESC";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, "%" + kata + "%");
+            ps.setString(2, "%" + kata + "%");
+            ps.setString(3, "%" + kata + "%");
             ResultSet rs = ps.executeQuery();
-            
             while (rs.next()) {
-                modelPeminjamanMandiri pinjamMandiri = new modelPeminjamanMandiri(
-                        rs.getString("id_peminjaman"),
-                        rs.getString("tgl_pinjam"),
-                        rs.getString("tgl_jatuh_tempo"),
-                        rs.getString("status"),
-                        rs.getString("id_siswa"),
-                        rs.getString("id_user")
-                        
-                        
-                );
-                daftar.add(pinjamMandiri);
+                String[] baris = {
+                    rs.getString("id_peminjaman"),
+                    rs.getString("tgl_pinjam"),
+                    rs.getString("tgl_jatuh_tempo"),
+                    rs.getString("status"),
+                    rs.getString("id_siswa"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("nama_kelas")
+                };
+                daftar.add(baris);
             }
         } catch (SQLException e) {
             System.out.println("Gagal menampilkan peminjaman mandiri: " + e.getMessage());

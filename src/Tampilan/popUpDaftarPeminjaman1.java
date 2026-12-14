@@ -13,6 +13,7 @@ import model.modelPeminjamanKolektif;
  * @author ANGGUN Z
  */
 public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
+   private java.util.function.Consumer<String[]> aksiPilih;
    private panelPmjKolektif induk;
     /**
      * Creates new form popUpPilihSiswa
@@ -20,6 +21,7 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     public popUpDaftarPeminjaman1() {
         initComponents();
         loadTable();
+        
     }
     
     public void setInduk(panelPmjKolektif induk) {
@@ -86,6 +88,8 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     public void bersihPilihan() {
         tPeminjaman.clearSelection();
     }
+    
+    
 
     
     
@@ -254,6 +258,11 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tPeminjaman.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tPeminjamanMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tPeminjaman);
 
         panelCustom20.add(jScrollPane2, "card2");
@@ -273,6 +282,16 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         // TODO add your handling code here:
         
     }//GEN-LAST:event_jScrollPane2MouseClicked
+
+    private void tPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPeminjamanMouseClicked
+        // TODO add your handling code here:
+        int baris = tPeminjaman.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        induk.isiForm(ambil(baris, 0), ambil(baris, 1), ambil(baris, 2),
+                ambil(baris, 3), ambil(baris, 4), ambil(baris, 5), ambil(baris, 6));
+    }//GEN-LAST:event_tPeminjamanMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
