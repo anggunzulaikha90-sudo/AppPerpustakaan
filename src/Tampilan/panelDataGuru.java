@@ -43,11 +43,11 @@ public class panelDataGuru extends javax.swing.JPanel {
     }
 
     void reset() {
-    tIdGuru.setText(null);
-    tNamaGuru.setText(null);
-    tNip.setText(null);
-    tStatus.setText(null);
-    tIdGuru.setEditable(true);
+        tIdGuru.setText(null);
+        tNamaGuru.setText(null);
+        tNip.setText(null);
+        cStatus.setSelectedIndex(0);
+        tIdGuru.setEditable(false);
 }
 
 
@@ -67,7 +67,7 @@ public class panelDataGuru extends javax.swing.JPanel {
             String nip = daftar.get(i).getNip();
             String status = daftar.get(i).getStatus();
 
-            Object[] baris = {id, nama, nip};
+            Object[] baris = {id, nama, nip, status};
             tabel.addRow(baris);
         }
         tblGuru.setModel(tabel);
@@ -113,7 +113,7 @@ public class panelDataGuru extends javax.swing.JPanel {
         tNip = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         panelCustom18 = new custom.PanelCustom();
-        tStatus = new javax.swing.JTextField();
+        cStatus = new javax.swing.JComboBox<>();
         panelCustom1 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
@@ -122,7 +122,7 @@ public class panelDataGuru extends javax.swing.JPanel {
         panelCustom8 = new custom.PanelCustom();
         tCari = new javax.swing.JTextField();
         panelCustom16 = new custom.PanelCustom();
-        jLabel6 = new javax.swing.JLabel();
+        lblCari = new javax.swing.JLabel();
         panelCustom13 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
         panelCustom14 = new custom.PanelCustom();
@@ -402,23 +402,22 @@ public class panelDataGuru extends javax.swing.JPanel {
         panelCustom18.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom18.setStrokeWidth(1);
 
-        tStatus.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        tStatus.addActionListener(this::tStatusActionPerformed);
+        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Tidak Aktif" }));
 
         javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
         panelCustom18.setLayout(panelCustom18Layout);
         panelCustom18Layout.setHorizontalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom18Layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(tStatus, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
+                .addComponent(cStatus, 0, 256, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom18Layout.setVerticalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(tStatus, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(cStatus, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -531,8 +530,13 @@ public class panelDataGuru extends javax.swing.JPanel {
         panelCustom16.setRoundTopLeft(15);
         panelCustom16.setRoundTopRight(15);
 
-        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lblCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lblCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lblCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom16Layout = new javax.swing.GroupLayout(panelCustom16);
         panelCustom16.setLayout(panelCustom16Layout);
@@ -540,14 +544,14 @@ public class panelDataGuru extends javax.swing.JPanel {
             panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(lblCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom16Layout.setVerticalGroup(
             panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom16Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(lblCari, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -646,11 +650,11 @@ public class panelDataGuru extends javax.swing.JPanel {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
-            modelGuru guru = new modelGuru(
+        modelGuru guru = new modelGuru(
             tIdGuru.getText(),
             tNamaGuru.getText(),
             tNip.getText(),
-            tStatus.getText()
+            cStatus.getSelectedItem().toString()
         );
 
         boolean ubah = guru.ubah();
@@ -660,8 +664,7 @@ public class panelDataGuru extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
         }
         reset();
-        loadTable();
-                                  
+        loadTable();           
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void tNipActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNipActionPerformed
@@ -686,11 +689,12 @@ public class panelDataGuru extends javax.swing.JPanel {
             String nip = daftar.get(i).getNip();
             String status = daftar.get(i).getStatus();
 
-            if (id.toLowerCase().contains(keyword) || 
-                nama.toLowerCase().contains(keyword) || 
-                nip.toLowerCase().contains(keyword)) {
-                
-                Object[] baris = {id, nama, nip};
+            if (id.toLowerCase().contains(keyword) ||
+                nama.toLowerCase().contains(keyword) ||
+                nip.toLowerCase().contains(keyword) ||
+                status.toLowerCase().contains(keyword)) {
+
+                Object[] baris = {id, nama, nip, status};
                 tabel.addRow(baris);
             }
         }
@@ -700,11 +704,10 @@ public class panelDataGuru extends javax.swing.JPanel {
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
         modelGuru guru = new modelGuru(
-            tIdGuru.getText(),
+            UUID.randomUUID().toString(),
             tNamaGuru.getText(),
             tNip.getText(),
-            tStatus.getText()
-            
+            cStatus.getSelectedItem().toString()
         );
 
         boolean tambah = guru.tambah();
@@ -719,11 +722,11 @@ public class panelDataGuru extends javax.swing.JPanel {
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
-         modelGuru guru = new modelGuru(
+        modelGuru guru = new modelGuru(
             tIdGuru.getText(),
             tNamaGuru.getText(),
             tNip.getText(),
-            tStatus.getText()
+            cStatus.getSelectedItem().toString()
         );
 
         boolean hapus = guru.hapus();
@@ -738,7 +741,7 @@ public class panelDataGuru extends javax.swing.JPanel {
 
     private void tblGuruMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblGuruMouseClicked
         // TODO add your handling code here:
-        int baris = tblGuru.rowAtPoint(evt.getPoint());
+                int baris = tblGuru.rowAtPoint(evt.getPoint());
 
         String id = tblGuru.getValueAt(baris, 0).toString();
         String nama = tblGuru.getValueAt(baris, 1).toString();
@@ -748,17 +751,44 @@ public class panelDataGuru extends javax.swing.JPanel {
         tIdGuru.setText(id);
         tNamaGuru.setText(nama);
         tNip.setText(nip);
-        tStatus.setText(status);
+        cStatus.setSelectedItem(status); 
         tIdGuru.setEditable(false);
     }//GEN-LAST:event_tblGuruMouseClicked
 
     private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
         // TODO add your handling code here:
+         DefaultTableModel tabel = new DefaultTableModel();
+    tabel.addColumn("Id Guru");
+    tabel.addColumn("Nama Guru");
+    tabel.addColumn("Nip");
+    tabel.addColumn("Status");
+
+    String keyword = tCari.getText().toLowerCase();
+    modelGuru guru = new modelGuru();
+    List<modelGuru> daftar = guru.tampilSemua();
+
+    for (int i = 0; i < daftar.size(); i++) {
+        String id = daftar.get(i).getId_guru();
+        String nama = daftar.get(i).getNama_guru();
+        String nip = daftar.get(i).getNip();
+        String status = daftar.get(i).getStatus();
+
+        if (id.toLowerCase().contains(keyword) ||
+            nama.toLowerCase().contains(keyword) ||
+            nip.toLowerCase().contains(keyword) ||
+            status.toLowerCase().contains(keyword)) {
+
+            Object[] baris = {id, nama, nip, status};
+            tabel.addRow(baris);
+        }
+    }
+    tblGuru.setModel(tabel);
     }//GEN-LAST:event_tCariKeyReleased
 
-    private void tStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tStatusActionPerformed
+    private void lblCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCariMouseClicked
         // TODO add your handling code here:
-    }//GEN-LAST:event_tStatusActionPerformed
+        tCariActionPerformed(null);
+    }//GEN-LAST:event_lblCariMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -767,13 +797,13 @@ public class panelDataGuru extends javax.swing.JPanel {
     private custom.ButtonCustom btnHapus;
     private custom.ButtonCustom btnTambah;
     private custom.ButtonCustom btnUbah;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
@@ -783,6 +813,7 @@ public class panelDataGuru extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblCari;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
     private custom.PanelCustom panelCustom11;
@@ -805,7 +836,6 @@ public class panelDataGuru extends javax.swing.JPanel {
     private javax.swing.JTextField tIdGuru;
     private javax.swing.JTextField tNamaGuru;
     private javax.swing.JTextField tNip;
-    private javax.swing.JTextField tStatus;
     private javax.swing.JTable tblGuru;
     // End of variables declaration//GEN-END:variables
 }
