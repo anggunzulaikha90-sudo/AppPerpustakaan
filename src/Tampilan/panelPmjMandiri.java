@@ -43,10 +43,7 @@ public class panelPmjMandiri extends javax.swing.JPanel {
     public panelPmjMandiri() {
         initComponents();
         inisiasiPanel();
-        cardLayout.show(panelUtama, "daftarPinjam");
-        
         pengaturan.muat();
-        
         siapkanForm();
         
     }
@@ -64,7 +61,7 @@ public class panelPmjMandiri extends javax.swing.JPanel {
         panelUtama.add(panelTabel, "daftarpinjam");
         panelUtama.add(panelSiswa, "pilihSiswaMandiri");
         panelUtama.add(panelBuku, "pilihBukuMandiri");
-        cardLayout.show(panelUtama, "daftarPmjMandiri");
+        cardLayout.show(panelUtama, "daftarPinjam");
     }
 
         private void siapkanForm() {
@@ -120,8 +117,10 @@ public class panelPmjMandiri extends javax.swing.JPanel {
         lNamaSiswa.setText(namaSiswa);
         lKelas.setText(namaKelas);
         lInisial.setText(inisial(namaSiswa));
-        cardLayout.show(panelUtama, "daftarPmjMandiri");
+        cardLayout.show(panelUtama, "daftarpinjam");
     }
+    
+    
 
     // dipanggil popUpDaftarPmjMandiri saat baris tabel diklik
     public void isiForm(String id, String tglPinjam, String tglTempo, String status,
@@ -143,13 +142,13 @@ public class panelPmjMandiri extends javax.swing.JPanel {
 
     // dipanggil popUpPilihSiswaMandiri (panah kembali)
     public void kembaliKeTabel() {
-        cardLayout.show(panelUtama, "daftarPmjMandiri");
+        cardLayout.show(panelUtama, "daftarpinjam");
     }
 
     // dipanggil popUpPilihBukuMandiri (panah kembali)
     public void kembaliDariBuku() {
         refreshBukuTerpilih();
-        cardLayout.show(panelUtama, "daftarPmjMandiri");
+        cardLayout.show(panelUtama, "daftarpinjam");
     }
 
     
@@ -784,14 +783,14 @@ public class panelPmjMandiri extends javax.swing.JPanel {
 
     private void lCariSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariSiswaMouseClicked
         // TODO add your handling code here:
-        cardLayout.show(panelUtama, "pilihSiswa");
+        cardLayout.show(panelUtama, "pilihSiswaMandiri");
         panelSiswa.muatUlang();
         
     }//GEN-LAST:event_lCariSiswaMouseClicked
 
     private void lKeranjangMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lKeranjangMouseClicked
         // TODO add your handling code here:
-        cardLayout.show(panelUtama, "cariBuku");
+        cardLayout.show(panelUtama, "pilihBukuMandiri");
         
     }//GEN-LAST:event_lKeranjangMouseClicked
 

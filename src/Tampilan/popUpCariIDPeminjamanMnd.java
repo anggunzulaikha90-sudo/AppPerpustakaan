@@ -3,21 +3,65 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package Tampilan;
-
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import model.modelPeminjamanMandiri;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
     private java.util.function.Consumer<String[]> aksiPilih;
+    private panelPgbMandiri induk;
+    private DefaultTableModel tabel;
     /**
      * Creates new form popUpPilihSiswa
      */
     public popUpCariIDPeminjamanMnd() {
         initComponents();
+        siapkanTabel();
+        tampilPeminjaman("");
     }
 
-    
+     public void setInduk(panelPgbMandiri induk) {
+        this.induk = induk;
+    }
+
+    private void siapkanTabel() {
+        tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        tabel.addColumn("ID Peminjaman");   // kolom 0 (disembunyikan)
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("Kelas");
+        tabel.addColumn("Tanggal Pinjam");
+        tabel.addColumn("Jatuh Tempo");
+        tPeminjaman.setModel(tabel);
+
+        tPeminjaman.getColumnModel().getColumn(0).setMinWidth(0);
+        tPeminjaman.getColumnModel().getColumn(0).setMaxWidth(0);
+        tPeminjaman.getColumnModel().getColumn(0).setWidth(0);
+    }
+
+    private void tampilPeminjaman(String kata) {
+        tabel.setRowCount(0);
+        List<String[]> daftar = new modelPeminjamanMandiri().tampilAktif(kata);
+        for (int i = 0; i < daftar.size(); i++) {
+            String[] d = daftar.get(i);   // [0] id [1] nama [2] kelas [3] tglPinjam [4] tglTempo
+            Object[] baris = {d[0], d[1], d[2], d[3], d[4]};
+            tabel.addRow(baris);
+        }
+    }
+
+    // dipanggil panel induk setiap panel ini dibuka
+    public void muatUlang() {
+        tCari.setText("");
+        tampilPeminjaman("");
+        tPeminjaman.clearSelection();
+    }
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -34,14 +78,14 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
-        jTextField1 = new javax.swing.JTextField();
+        tCari = new javax.swing.JTextField();
         panelCustom5 = new custom.PanelCustom();
-        jLabel3 = new javax.swing.JLabel();
+        lCari = new javax.swing.JLabel();
         panelCustom6 = new custom.PanelCustom();
         panelCustom7 = new custom.PanelCustom();
         panelCustom20 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tPeminjaman = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
@@ -96,8 +140,8 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
         panelCustom4.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom4.setStrokeWidth(1);
 
-        jTextField1.setText("Cari Peminjaman");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.setText("Cari Peminjaman");
+        tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
         panelCustom4.setLayout(panelCustom4Layout);
@@ -105,14 +149,14 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField1)
+                .addComponent(tCari)
                 .addContainerGap())
         );
 
@@ -122,8 +166,13 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
         panelCustom5.setRoundTopLeft(15);
         panelCustom5.setRoundTopRight(15);
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -131,14 +180,14 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom5Layout.setVerticalGroup(
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -182,7 +231,7 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -193,7 +242,12 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tPeminjaman.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tPeminjamanMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tPeminjaman);
 
         panelCustom20.add(jScrollPane2, "card2");
 
@@ -211,16 +265,32 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
         {java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
             card.show(parent, "daftarKembali");
         }
+        
     }//GEN-LAST:event_jLabel1MouseClicked
+
+    private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
+        // TODO add your handling code here:
+        tampilPeminjaman(tCari.getText().trim());
+    }//GEN-LAST:event_lCariMouseClicked
+
+    private void tPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPeminjamanMouseClicked
+        // TODO add your handling code here:
+        int baris = tPeminjaman.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        induk.pilihPeminjaman(tPeminjaman.getValueAt(baris, 0).toString(),
+                tPeminjaman.getValueAt(baris, 1).toString(),
+                tPeminjaman.getValueAt(baris, 2).toString(),
+                tPeminjaman.getValueAt(baris, 4).toString());
+    }//GEN-LAST:event_tPeminjamanMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel lCari;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom20;
@@ -229,5 +299,7 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
+    private javax.swing.JTextField tCari;
+    private javax.swing.JTable tPeminjaman;
     // End of variables declaration//GEN-END:variables
 }

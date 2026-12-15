@@ -18,6 +18,7 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
      */
     public popUpDaftarPengembalianKlf() {
         initComponents();
+        loadTable();
     }
 
     public void setInduk(panelPgbKolektif induk) {

@@ -26,8 +26,11 @@ public class panelDataKategori extends javax.swing.JPanel {
     }
      
      void reset() {
-        
-        tNamaKategori.setText(null);
+        tId.setText("");
+        tNamaKategori.setText("");
+        tCari.setText("");
+
+        tKategori.clearSelection();
         
     }
     
@@ -535,46 +538,84 @@ public class panelDataKategori extends javax.swing.JPanel {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
+        String id = tId.getText().trim();
+        String nama = tNamaKategori.getText().trim();
+
+        if (id.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih kategori yang ingin diubah!");
+            return;
+        }
+
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama kategori harus diisi!");
+            return;
+        }
+
         modelKategori kategori = new modelKategori();
-        kategori.setId_kategori(tId.getText());
-        kategori.setNama_kategori(tNamaKategori.getText());
+        kategori.setId_kategori(id);
+        kategori.setNama_kategori(nama);
 
         if (kategori.ubah()) {
             JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+            loadTable();
+            reset();
         } else {
             JOptionPane.showMessageDialog(this, "Data gagal diubah");
         }
-        loadTable();
-        reset();
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        String nama = tNamaKategori.getText().trim();
+
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama kategori harus diisi!");
+            return;
+        }
+
+        String id = java.util.UUID.randomUUID().toString();
+
         modelKategori kategori = new modelKategori();
-        kategori.setId_kategori(tId.getText());
-        kategori.setNama_kategori(tNamaKategori.getText());
+        kategori.setId_kategori(id);
+        kategori.setNama_kategori(nama);
 
         if (kategori.tambah()) {
             JOptionPane.showMessageDialog(this, "Data berhasil ditambahkan");
+            loadTable();
+            reset();
         } else {
             JOptionPane.showMessageDialog(this, "Data gagal ditambahkan");
         }
-        loadTable();
-        reset();
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
-        modelKategori kategori = new modelKategori();
-        kategori.setId_kategori(tId.getText());
+       String id = tId.getText();
 
-        if (kategori.hapus()) {
-            JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
-        } else {
-            JOptionPane.showMessageDialog(this, "Data gagal dihapus");
+        if (id == null || id.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih kategori yang ingin dihapus!");
+            return;
         }
-        loadTable();
-        reset();
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Apakah kamu yakin ingin menghapus kategori ini?",
+            "Konfirmasi Hapus",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            modelKategori kategori = new modelKategori();
+            kategori.setId_kategori(id);
+
+            if (kategori.hapus()) {
+                JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
+                loadTable();
+                reset();
+            } else {
+                JOptionPane.showMessageDialog(this, "Data gagal dihapus");
+            }
+        }
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
@@ -586,8 +627,12 @@ public class panelDataKategori extends javax.swing.JPanel {
         // TODO add your handling code here:
         int baris = tKategori.rowAtPoint(evt.getPoint());
 
-        String id = tKategori.getValueAt(baris, 0).toString();
-        String nama = tKategori.getValueAt(baris, 1).toString();
+        if (baris < 0) {
+            return;
+        }
+
+        String id = String.valueOf(tKategori.getValueAt(baris, 0));
+        String nama = String.valueOf(tKategori.getValueAt(baris, 1));
 
         tId.setText(id);
         tNamaKategori.setText(nama);
@@ -601,19 +646,22 @@ public class panelDataKategori extends javax.swing.JPanel {
     private void lblCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCariMouseClicked
         // TODO add your handling code here:
         DefaultTableModel tabel = new DefaultTableModel();
+
         tabel.addColumn("ID Kategori");
         tabel.addColumn("Nama Kategori");
 
         modelKategori kategori = new modelKategori();
-        List<modelKategori> daftar = kategori.cari(tCari.getText());
+        List<modelKategori> daftar = kategori.cari(tCari.getText().trim());
 
-        for (int i = 0; i < daftar.size(); i++) {
-            String id = daftar.get(i).getId_kategori();
-            String nama = daftar.get(i).getNama_kategori();
+        for (modelKategori data : daftar) {
+            Object[] baris = {
+                data.getId_kategori(),
+                data.getNama_kategori()
+            };
 
-            Object[] baris = {id, nama};
             tabel.addRow(baris);
         }
+
         tKategori.setModel(tabel);
     }//GEN-LAST:event_lblCariMouseClicked
 

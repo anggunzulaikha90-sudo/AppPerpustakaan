@@ -106,51 +106,9 @@ public class modelDetailPeminjamanMandiri {
         
     }
     
-    // Method ubah()
-    public boolean ubah() {
-        String sql = "UPDATE detail_peminjaman_mandiri SET id_detail_pinjam = ?,kode_buku=?, jumlah=?, "
-                + " id_peminjaman=?, status_kembali = ? WHERE id_detail_pinjam=?";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, idDetail);
-            ps.setString(2, kodeBuku);
-            ps.setInt(3, jumlah);
-            ps.setString(4, idPeminjaman);
-            ps.setString(5, statusKembali);
-            
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-             e.printStackTrace();
-             javax.swing.JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
-            return false;
-        }
-        
-    }
+    
     
     // Method hapus()
-    public boolean hapus() {
-        String sql = "DELETE FROM detail_peminjaman_mandiri WHERE id_detail_pinjam=?";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, idPeminjaman);
-            
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-             javax.swing.JOptionPane.showMessageDialog(null, "Gagal hapus detail: " + e.getMessage());
-            return false;
-        } 
-        
-        
-    }
-    
-    
     public boolean hapusByPeminjaman(String idPeminjaman) {
         String sql = "DELETE FROM detail_peminjaman_mandiri WHERE id_peminjaman = ?";
         try {
@@ -163,7 +121,40 @@ public class modelDetailPeminjamanMandiri {
             return false;
         }
     }
+
+    public boolean updateStatusByPeminjaman(String idPeminjaman, String statusBaru) {
+        String sql = "UPDATE detail_peminjaman_mandiri SET status_kembali = ? "
+                + "WHERE id_peminjaman = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, statusBaru);
+            ps.setString(2, idPeminjaman);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
     
+    public List<String> daftarBuku(String idPeminjaman) {
+        List<String> daftar = new ArrayList<>();
+        String sql = "SELECT kode_buku, jumlah FROM detail_peminjaman_mandiri "
+                + "WHERE id_peminjaman = ? ORDER BY kode_buku ASC";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeminjaman);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                daftar.add(rs.getString("kode_buku") + "  x" + rs.getInt("jumlah"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan buku: " + e.getMessage());
+        }
+        return daftar;
+    }
+
     
     // Method tampilSemua()
     public List<modelDetailPeminjamanMandiri> tampilSemua() {
@@ -194,6 +185,7 @@ public class modelDetailPeminjamanMandiri {
             System.out.println("Gagal menampilkan detail peminjaman: " + e.getMessage());
         }
         return daftar;
+    
+    
     }
-
 }

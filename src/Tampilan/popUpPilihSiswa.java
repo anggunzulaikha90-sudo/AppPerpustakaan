@@ -259,12 +259,9 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
 
     private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked
         // TODO add your handling code here:
-        java.awt.Container parent = this.getParent();
-        if (parent != null && parent.getLayout() instanceof java.awt.CardLayout)
-        {java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
-        card.show(parent, "daftarPinjam");
-            
-        }
+        if (induk != null) {
+        induk.kembaliKeTabel(); 
+    }
     }//GEN-LAST:event_jLabel1MouseClicked
 
     private void tCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tCariMouseClicked

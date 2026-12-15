@@ -76,14 +76,14 @@ public class modelBuku {
     
     
    
+  // TAMBAH BUKU
     public boolean tambah() {
-    String sql = "INSERT INTO buku"
-                     + "(kode_buku, judul, tahun_terbit, stok, id_kategori)"
-                     + "VALUES (?, ?, ?, ?, ?)";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        String sql = "INSERT INTO buku "
+                + "(kode_buku, judul, tahun_terbit, stok, id_kategori) "
+                + "VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, kode_buku);
             ps.setString(2, judul);
@@ -91,114 +91,118 @@ public class modelBuku {
             ps.setString(4, stok);
             ps.setString(5, id_kategori);
 
-            ps.executeUpdate();
-            return true;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("Gagal menambahkan data: " + e.getMessage());
             return false;
-            }
-   }
-   
-    public boolean ubah() {
-    String sql = "UPDATE buku SET "
-                 + "judul = ?, tahun_terbit = ?, stok = ?, id_kategori = ? "
-                 + "WHERE kode_buku = ?";
-    
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
-
-        ps.setString(1, judul);
-        ps.setString(2, tahun_terbit);
-        ps.setString(3, stok);
-        ps.setString(4, id_kategori);
-        ps.setString(5, kode_buku);
-
-        ps.executeUpdate();
-        return true;
-
-    } catch (SQLException e) {
-        System.out.println("Gagal mengubah data: " + e.getMessage());
-        return false;
-    }
-}
-
-    public boolean hapus() {
-    String sql = "DELETE FROM buku WHERE kode_buku = ?";
-    
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
-
-        ps.setString(1, kode_buku);
-
-        ps.executeUpdate();
-        return true;
-
-    } catch (SQLException e) {
-        System.out.println("Gagal menghapus data: " + e.getMessage());
-        return false;
-    }
-}
-
-     
-      public List<modelBuku> tampilSemua() {
-    List<modelBuku> daftar = new ArrayList<>();
-
-    String sql = "SELECT b.kode_buku, b.judul, b.tahun_terbit, b.stok, b.id_kategori, "
-           + "k.nama_kategori "
-           + "FROM Buku b "
-           + "JOIN Kategori k ON b.id_kategori = k.id_kategori";
-
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement st = conn.prepareStatement(sql);
-        ResultSet rs = st.executeQuery();
-
-        while (rs.next()) {
-            modelBuku k = new modelBuku(
-                rs.getString("kode_buku"),
-                rs.getString("judul"),
-                rs.getString("tahun_terbit"),
-                rs.getString("stok"),
-                rs.getString("id_kategori")
-            );
-
-            daftar.add(k);
         }
-    
-    } catch (SQLException e) {
-        System.out.println("Gagal menampilkan data: " + e.getMessage());
     }
 
-    return daftar;
-      }
-      
-      public List<modelBuku> cari(String kata) {
+    // UBAH BUKU
+    public boolean ubah() {
+        String sql = "UPDATE buku SET "
+                + "judul = ?, tahun_terbit = ?, stok = ?, id_kategori = ? "
+                + "WHERE kode_buku = ?";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, judul);
+            ps.setString(2, tahun_terbit);
+            ps.setString(3, stok);
+            ps.setString(4, id_kategori);
+            ps.setString(5, kode_buku);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mengubah data: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // HAPUS BUKU
+    public boolean hapus() {
+        String sql = "DELETE FROM buku WHERE kode_buku = ?";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, kode_buku);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menghapus data: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // TAMPIL SEMUA BUKU
+    public List<modelBuku> tampilSemua() {
         List<modelBuku> daftar = new ArrayList<>();
-        String sql = "SELECT * FROM buku WHERE judul LIKE ? OR kode_buku LIKE ? ORDER BY judul";
-        
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, "%" + kata + "%");
-            ps.setString(2, "%" + kata + "%");
-            ResultSet rs = ps.executeQuery();
+
+        String sql = "SELECT kode_buku, judul, tahun_terbit, stok, id_kategori "
+                + "FROM buku ORDER BY judul";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
                 modelBuku b = new modelBuku(
-                    rs.getString("kode_buku"),
-                    rs.getString("judul"),
-                    rs.getString("tahun_terbit"),
-                    rs.getString("stok"),
-                    rs.getString("id_kategori")
+                        rs.getString("kode_buku"),
+                        rs.getString("judul"),
+                        rs.getString("tahun_terbit"),
+                        rs.getString("stok"),
+                        rs.getString("id_kategori")
                 );
+
                 daftar.add(b);
             }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    // CARI BUKU
+    public List<modelBuku> cari(String kata) {
+        List<modelBuku> daftar = new ArrayList<>();
+
+        String sql = "SELECT * FROM buku "
+                + "WHERE judul LIKE ? OR kode_buku LIKE ? "
+                + "ORDER BY judul";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, "%" + kata + "%");
+            ps.setString(2, "%" + kata + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    modelBuku b = new modelBuku(
+                            rs.getString("kode_buku"),
+                            rs.getString("judul"),
+                            rs.getString("tahun_terbit"),
+                            rs.getString("stok"),
+                            rs.getString("id_kategori")
+                    );
+
+                    daftar.add(b);
+                }
+            }
+
         } catch (SQLException e) {
             System.out.println("Gagal mencari buku: " + e.getMessage());
         }
+
         return daftar;
     }
+
 }
 

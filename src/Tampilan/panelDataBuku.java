@@ -11,8 +11,7 @@ import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import model.modelBuku;
-import java.util.HashMap;
-import java.util.Map;
+
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -31,18 +30,23 @@ public class panelDataBuku extends javax.swing.JPanel {
      */
     public panelDataBuku() {
         initComponents();
-        
+        loadKategori();
+        loadTable();
+        reset();
     }
     
     void reset() {
-        tKode.setText(null);
-        tJudul.setText(null);
-        tTahun.setText(null);
-        tStok.setText(null);
+        tKode.setText("");
+        tJudul.setText("");
+        tTahun.setText("");
+        tStok.setText("");
+
         if (cKategori.getItemCount() > 0) {
             cKategori.setSelectedIndex(0);
         }
+
         tKode.setEditable(true);
+        tBuku.clearSelection();
     }
     
     void loadTable() {
@@ -72,18 +76,26 @@ public class panelDataBuku extends javax.swing.JPanel {
     void loadKategori() {
         cKategori.removeAllItems();
         mapKategori.clear();
-        String sql = "SELECT id_kategori, nama_kategori FROM Kategori";
+
+        String sql = "SELECT id_kategori, nama_kategori FROM kategori";
+
         try (Connection conn = koneksi.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
+
             while (rs.next()) {
                 String id = rs.getString("id_kategori");
                 String nama = rs.getString("nama_kategori");
-                cKategori.addItem(nama);
-                mapKategori.put(nama, id);
+
+                if (id != null && nama != null) {
+                    cKategori.addItem(nama);
+                    mapKategori.put(nama, id);
+                }
             }
+
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat kategori: " + e.getMessage());
+            JOptionPane.showMessageDialog(this,
+                "Gagal memuat kategori: " + e.getMessage());
         }
     }
 
@@ -750,22 +762,54 @@ public class panelDataBuku extends javax.swing.JPanel {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
-        modelBuku buku = new modelBuku();
-        buku.setKode_buku(tKode.getText());
-        buku.setJudul(tJudul.getText());
-        buku.setTahun_terbit(tTahun.getText());
-        buku.setStok(tStok.getText());
-        
+        String kode = tKode.getText().trim();
+        String judul = tJudul.getText().trim();
+        String tahun = tTahun.getText().trim();
+        String stok = tStok.getText().trim();
+
+        if (kode.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Pilih buku yang ingin diubah!");
+            return;
+        }
+
+        if (judul.isEmpty() || tahun.isEmpty() || stok.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Semua data buku harus diisi!");
+            return;
+        }
+
+        if (cKategori.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this,
+                "Silakan pilih kategori!");
+            return;
+        }
+
         String namaKat = cKategori.getSelectedItem().toString();
-        buku.setId_kategori(mapKategori.get(namaKat));
+        String idKat = mapKategori.get(namaKat);
+
+        if (idKat == null) {
+            JOptionPane.showMessageDialog(this,
+                "Kategori tidak ditemukan!");
+            return;
+        }
+
+        modelBuku buku = new modelBuku();
+        buku.setKode_buku(kode);
+        buku.setJudul(judul);
+        buku.setTahun_terbit(tahun);
+        buku.setStok(stok);
+        buku.setId_kategori(idKat);
 
         if (buku.ubah()) {
-            JOptionPane.showMessageDialog(this, "Data berhasil diubah");
+            JOptionPane.showMessageDialog(this,
+                "Data berhasil diubah");
+            loadTable();
+            reset();
         } else {
-            JOptionPane.showMessageDialog(this, "Data gagal diubah");
+            JOptionPane.showMessageDialog(this,
+                "Data gagal diubah");
         }
-        loadTable();
-        reset();
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
@@ -778,39 +822,84 @@ public class panelDataBuku extends javax.swing.JPanel {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
-        modelBuku buku = new modelBuku();
-        buku.setKode_buku(tKode.getText());
-        buku.setJudul(tJudul.getText());
-        buku.setTahun_terbit(tTahun.getText());
-        buku.setStok(tStok.getText());
-        
+        String kode = tKode.getText().trim();
+        String judul = tJudul.getText().trim();
+        String tahun = tTahun.getText().trim();
+        String stok = tStok.getText().trim();
+
+        if (kode.isEmpty() || judul.isEmpty()
+                || tahun.isEmpty() || stok.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Semua data buku harus diisi!");
+            return;
+        }
+
+        if (cKategori.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this,
+                "Silakan pilih kategori!");
+            return;
+        }
+
         String namaKat = cKategori.getSelectedItem().toString();
-        buku.setId_kategori(mapKategori.get(namaKat));
+        String idKat = mapKategori.get(namaKat);
+
+        if (idKat == null) {
+            JOptionPane.showMessageDialog(this,
+                "Kategori tidak ditemukan!");
+            return;
+        }
+
+        modelBuku buku = new modelBuku();
+        buku.setKode_buku(kode);
+        buku.setJudul(judul);
+        buku.setTahun_terbit(tahun);
+        buku.setStok(stok);
+        buku.setId_kategori(idKat);
 
         if (buku.tambah()) {
-            JOptionPane.showMessageDialog(this, "Data berhasil ditambahkan");
+            JOptionPane.showMessageDialog(this,
+                "Data berhasil ditambahkan");
+            loadTable();
+            reset();
         } else {
-            JOptionPane.showMessageDialog(this, "Data gagal ditambahkan");
-        }
-        loadTable();
-        reset();
+            JOptionPane.showMessageDialog(this,
+                "Data gagal ditambahkan");
+    }
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
+       String kode = tKode.getText().trim();
+
+        if (kode.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Pilih buku yang ingin dihapus!");
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Yakin ingin menghapus buku ini?",
+            "Konfirmasi Hapus",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+
         modelBuku buku = new modelBuku();
-        buku.setKode_buku(tKode.getText());
-        buku.setJudul(tJudul.getText());
-        buku.setTahun_terbit(tTahun.getText());
-        buku.setStok(tStok.getText());
+        buku.setKode_buku(kode);
 
         if (buku.hapus()) {
-            JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
+            JOptionPane.showMessageDialog(this,
+                "Data berhasil dihapus");
+            loadTable();
+            reset();
         } else {
-            JOptionPane.showMessageDialog(this, "Data gagal dihapus");
+            JOptionPane.showMessageDialog(this,
+                "Data gagal dihapus");
         }
-        loadTable();
-        reset();
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
@@ -824,14 +913,18 @@ public class panelDataBuku extends javax.swing.JPanel {
 
     private void tBukuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tBukuMouseClicked
         // TODO add your handling code here:
-        int baris = tBuku.rowAtPoint(evt.getPoint());
-        
-        String kode = tBuku.getValueAt(baris, 0).toString();
-        String judul = tBuku.getValueAt(baris, 1).toString();
-        String tahun = tBuku.getValueAt(baris, 2).toString();
-        String stok = tBuku.getValueAt(baris, 3).toString();
-        String idKat = tBuku.getValueAt(baris, 4).toString();
-         
+         int baris = tBuku.getSelectedRow();
+
+        if (baris < 0) {
+            return;
+        }
+
+        String kode = String.valueOf(tBuku.getValueAt(baris, 0));
+        String judul = String.valueOf(tBuku.getValueAt(baris, 1));
+        String tahun = String.valueOf(tBuku.getValueAt(baris, 2));
+        String stok = String.valueOf(tBuku.getValueAt(baris, 3));
+        String idKat = String.valueOf(tBuku.getValueAt(baris, 4));
+
         tKode.setText(kode);
         tJudul.setText(judul);
         tTahun.setText(tahun);
@@ -843,6 +936,7 @@ public class panelDataBuku extends javax.swing.JPanel {
                 break;
             }
         }
+
         tKode.setEditable(false);
     }//GEN-LAST:event_tBukuMouseClicked
 
@@ -856,7 +950,7 @@ public class panelDataBuku extends javax.swing.JPanel {
         tabel.addColumn("ID Kategori");
 
         modelBuku buku = new modelBuku();
-        List<modelBuku> daftar = buku.cari(tCari.getText());
+        List<modelBuku> daftar = buku.cari(tCari.getText().trim());
 
         for (int i = 0; i < daftar.size(); i++) {
             String kode = daftar.get(i).getKode_buku();

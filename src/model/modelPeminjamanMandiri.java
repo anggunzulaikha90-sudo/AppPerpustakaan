@@ -116,8 +116,9 @@ public class modelPeminjamanMandiri {
     // Method ubah()
     public boolean ubah() {
         String sql = "UPDATE peminjaman_mandiri SET "
-                + "id_peminjaman = ?, tgl_pinjam = ?, tgl_jatuh_tempo = ?, status = ?, id_siswa = ?, id_user = ? "
-                + "WHERE id_peminjaman = ?";
+            + "tgl_pinjam = ?, tgl_jatuh_tempo = ?, status = ?, "
+            + "id_siswa = ?, id_user = ? "
+            + "WHERE id_peminjaman = ?";
         
         try {
             Connection conn = koneksi.getConnection();
@@ -191,5 +192,54 @@ public class modelPeminjamanMandiri {
             System.out.println("Gagal menampilkan peminjaman mandiri: " + e.getMessage());
         }
         return daftar;
+    }
+    
+    public List<String[]> tampilAktif(String kata) {
+        List<String[]> daftar = new ArrayList<>();
+        String sql = "SELECT p.id_peminjaman, s.nama_siswa, k.nama_kelas, "
+                + "p.tgl_pinjam, p.tgl_jatuh_tempo "
+                + "FROM peminjaman_mandiri p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE p.status <> ? AND (s.nama_siswa LIKE ? OR k.nama_kelas LIKE ?) "
+                + "ORDER BY p.tgl_jatuh_tempo ASC";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, modelPengembalianMandiri.STATUS_KEMBALI);
+            ps.setString(2, "%" + kata + "%");
+            ps.setString(3, "%" + kata + "%");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id_peminjaman"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("nama_kelas"),
+                    rs.getString("tgl_pinjam"),
+                    rs.getString("tgl_jatuh_tempo")
+                };
+                daftar.add(baris);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan peminjaman aktif: " + e.getMessage());
+        }
+        return daftar;
+    }
+
+    
+    public String ambilJatuhTempo(String idPeminjaman) {
+        String sql = "SELECT tgl_jatuh_tempo FROM peminjaman_mandiri WHERE id_peminjaman = ?";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idPeminjaman);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getString("tgl_jatuh_tempo");
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil jatuh tempo: " + e.getMessage());
+        }
+        return null;
     }
 }

@@ -66,7 +66,7 @@ public class modelGuru {
     public boolean tambah() {
         String sql = "INSERT INTO guru"
                      + "(id_guru, nama_guru, nip, status)"
-                     + "VALUES (?, ?, ?)";
+                     + "VALUES (?, ?, ?, ?)";
         
         try {
             Connection conn = koneksi.getConnection();
@@ -87,38 +87,39 @@ public class modelGuru {
          }
     
    public boolean ubah() {
-       String sql = "UPDATE guru SET"
-                    +"nama_guru = ?, nip = ?, status = ?"
-                    +"WHERE id_guru = ?";
-       
-       try {
-           Connection conn = koneksi.getConnection();
-           PreparedStatement ps = conn.prepareStatement(sql);
-           
-           ps.setString(1, nama_guru);
-           ps.setString(2, nip);
-           ps.setString(3, status);
-           
-           ps.executeUpdate();
-            return true;
-        }catch (SQLException e) {
-            System.out.println("Gagal mengubah data: " + e.getMessage());
-            return false;
-        }
-   } 
-    
-   public boolean hapus() {
-       String sql = "DELETE FROM kelas WHERE id_guru = ?";
-        
+        String sql = "UPDATE guru SET "
+                   + "nama_guru = ?, nip = ?, status = ? "
+                   + "WHERE id_guru = ?";
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, id_guru);
-            
-            ps.setString(1, id_guru);
+
+            ps.setString(1, nama_guru);
+            ps.setString(2, nip);
+            ps.setString(3, status);
+            ps.setString(4, id_guru);
+
             return ps.executeUpdate() > 0;
-        }catch (SQLException e) {
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mengubah data: " + e.getMessage());
+            return false;
+        }
+    }
+    
+   public boolean hapus() {
+        String sql = "DELETE FROM guru WHERE id_guru = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, id_guru);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
             System.out.println("Gagal menghapus data: " + e.getMessage());
             return false;
         }

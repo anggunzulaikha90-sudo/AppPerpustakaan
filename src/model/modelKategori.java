@@ -45,10 +45,10 @@ public class modelKategori {
     }
     
     public boolean tambah() {
-        String sql = "INSERT INTO kategori"
-                     + "(id_kategori, nama_kategori)"
-                     + "VALUES (?, ?)";
-        
+        String sql = "INSERT INTO kategori "
+                   + "(id_kategori, nama_kategori) "
+                   + "VALUES (?, ?)";
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -56,72 +56,83 @@ public class modelKategori {
             ps.setString(1, id_kategori);
             ps.setString(2, nama_kategori);
 
-            ps.executeUpdate();
-            return true;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("Gagal menambahkan data: " + e.getMessage());
             return false;
-            }
+        }
     }
+
+    
     public boolean ubah() {
-       String sql = "UPDATE kategori SET"
-                    +"nama_kategori = ?"
-                    +"WHERE id_kategori = ?";
-       
-       try {
-           Connection conn = koneksi.getConnection();
-           PreparedStatement ps = conn.prepareStatement(sql);
-           
-           ps.setString(1, nama_kategori);
-           
-           ps.executeUpdate();
-            return true;
-        }catch (SQLException e) {
+        String sql = "UPDATE kategori SET nama_kategori = ? "
+                   + "WHERE id_kategori = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, nama_kategori);
+            ps.setString(2, id_kategori);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
             System.out.println("Gagal mengubah data: " + e.getMessage());
             return false;
         }
     }
-     public boolean hapus() {
-       String sql = "DELETE FROM kelas WHERE id_kategori = ?";
-        
+    
+    
+    public boolean hapus() {
+        String sql = "DELETE FROM kategori WHERE id_kategori = ?";
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
+
             ps.setString(1, id_kategori);
-            
-            ps.setString(1, id_kategori);
+
             return ps.executeUpdate() > 0;
-        }catch (SQLException e) {
+
+        } catch (SQLException e) {
             System.out.println("Gagal menghapus data: " + e.getMessage());
             return false;
         }
-     }public List<modelKategori> tampilSemua() {
-    List<modelKategori> daftar = new ArrayList<>();
+    }
+     
+    public List<modelKategori> tampilSemua() {
+        List<modelKategori> daftar = new ArrayList<>();
 
-    String sql = "SELECT * FROM guru";
+        String sql = "SELECT * FROM kategori";
 
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement st = conn.prepareStatement(sql);
-        ResultSet rs = st.executeQuery();
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement st = conn.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
 
-        while (rs.next()) {
-            modelKategori k = new modelKategori(
-                rs.getString("id_kategori"),
-                rs.getString("nama_kategori")
-            );
+            while (rs.next()) {
+                modelKategori k = new modelKategori(
+                    rs.getString("id_kategori"),
+                    rs.getString("nama_kategori")
+                );
 
-            daftar.add(k);
+                daftar.add(k);
+            }
+
+            rs.close();
+            st.close();
+            conn.close();
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan data: " + e.getMessage());
         }
 
-    } catch (SQLException e) {
-        System.out.println("Gagal menampilkan data: " + e.getMessage());
+        return daftar;
     }
-
-    return daftar;
-}
+     
+     
          public List<modelKategori> cari(String keyword) {
         List<modelKategori> list = new ArrayList<>();
         String sql = "SELECT * FROM Kategori WHERE id_kategori LIKE ? OR nama_kategori LIKE ? ORDER BY nama_kategori";

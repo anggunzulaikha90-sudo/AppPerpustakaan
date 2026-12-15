@@ -10,6 +10,9 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JComboBox;
 
     public class modelKelas {
     private String id_kelas, tingkat, nama_kelas, id_guru;
@@ -17,8 +20,12 @@ import java.util.UUID;
     public String getId_kelas() {
         return id_kelas;
     }
-
+    
     public void setId_kelas(String id_kelas) {
+        this.id_kelas = id_kelas;
+    }
+
+    public void setId_kelas() {
         this.id_kelas = UUID.randomUUID().toString();
     }
 
@@ -59,8 +66,8 @@ import java.util.UUID;
     // PERBAIKAN 1: private -> public (supaya bisa dipanggil dari panel)
     public boolean tambah() {
         String sql = "INSERT INTO kelas "
-                + "(id_kelas, tingkat, nama_kelas, id_guru) "
-                + "VALUES (?, ?, ?, ?)";
+            + "(id_kelas, tingkat, nama_kelas, id_guru) "
+            + "VALUES (?, ?, ?, ?)";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -71,8 +78,7 @@ import java.util.UUID;
             ps.setString(3, nama_kelas);
             ps.setString(4, id_guru);
 
-            ps.executeUpdate();
-            return true;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("Gagal menambahkan data: " + e.getMessage());
@@ -82,9 +88,9 @@ import java.util.UUID;
 
     
     public boolean ubah() {
-        String sql = "UPDATE kelas SET "
-                + "tingkat = ?, nama_kelas = ?, id_guru = ? "
-                + "WHERE id_kelas = ?";
+         String sql = "UPDATE kelas SET "
+            + "tingkat = ?, nama_kelas = ?, id_guru = ? "
+            + "WHERE id_kelas = ?";
 
         try {
             Connection conn = koneksi.getConnection();
@@ -95,8 +101,8 @@ import java.util.UUID;
             ps.setString(3, id_guru);
             ps.setString(4, id_kelas);
 
-            ps.executeUpdate();
-            return true;
+            return ps.executeUpdate() > 0;
+
         } catch (SQLException e) {
             System.out.println("Gagal mengubah data: " + e.getMessage());
             return false;
@@ -171,5 +177,74 @@ import java.util.UUID;
         }
 
         return daftar;
+    }
+        
+    public void loadComboKelas(
+        JComboBox<String> combo,
+        Map<String, String> mapKelas) {
+
+        combo.removeAllItems();
+        mapKelas.clear();
+
+        String sql = "SELECT id_kelas, tingkat, nama_kelas "
+                + "FROM kelas "
+                + "ORDER BY tingkat ASC, nama_kelas ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String id = rs.getString("id_kelas");
+                String tingkat = rs.getString("tingkat");
+                String namaKelas = rs.getString("nama_kelas");
+
+                // Urutan tampilan: TINGKAT lalu NAMA KELAS
+                String label = (tingkat == null ? "" : tingkat.trim())
+                        + " "
+                        + (namaKelas == null ? "" : namaKelas.trim());
+
+                label = label.trim();
+
+                if (label.isEmpty()) {
+                    label = "(Tanpa nama kelas)";
+                }
+
+                combo.addItem(label);
+                mapKelas.put(label, id);
+            }
+
+            rs.close();
+            ps.close();
+            conn.close();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    public int naikKelas(String kelasAsal, String kelasTujuan)
+        throws SQLException {
+
+        String sql = "UPDATE siswa SET id_kelas = ? WHERE id_kelas = ?";
+
+        try (Connection conn = koneksi.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, kelasTujuan);
+                ps.setString(2, kelasAsal);
+
+                int jumlah = ps.executeUpdate();
+
+                conn.commit();
+                return jumlah;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
     }
 }

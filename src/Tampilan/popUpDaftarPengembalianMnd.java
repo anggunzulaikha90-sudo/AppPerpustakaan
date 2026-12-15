@@ -3,21 +3,78 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package Tampilan;
-
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+import model.modelPengembalianMandiri;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
     private java.util.function.Consumer<String[]> aksiPilih;
+    private panelPgbMandiri induk;
     /**
      * Creates new form popUpPilihSiswa
      */
     public popUpDaftarPengembalianMnd() {
         initComponents();
+        loadTable("");
+    }
+
+    public void setInduk(panelPgbMandiri induk) {
+        this.induk = induk;
     }
 
     
+    public void loadTable() {
+        loadTable("");
+    }
+
+    public void loadTable(String kata) {
+        DefaultTableModel tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tabel.addColumn("ID Pengembalian");   
+        tabel.addColumn("Tanggal Kembali");   
+        tabel.addColumn("Nama Siswa");        
+        tabel.addColumn("Kelas");             
+        tabel.addColumn("Jatuh Tempo");       
+        tabel.addColumn("Status");            
+        tabel.addColumn("ID Peminjaman");     
+
+        // urutan isi sama dengan urutan kolom di atas
+        List<String[]> daftar = new modelPengembalianMandiri().tampilLengkap(kata);
+        for (int i = 0; i < daftar.size(); i++) {
+            String[] d = daftar.get(i);
+            Object[] baris = {d[0], d[1], d[2], d[3], d[4], d[5], d[6]};
+            tabel.addRow(baris);
+        }
+        tPengembalian.setModel(tabel);
+
+        sembunyikanKolom(0);
+        sembunyikanKolom(6);
+    }
+
+    private void sembunyikanKolom(int index) {
+        tPengembalian.getColumnModel().getColumn(index).setMinWidth(0);
+        tPengembalian.getColumnModel().getColumn(index).setMaxWidth(0);
+        tPengembalian.getColumnModel().getColumn(index).setWidth(0);
+    }
+
+    public void bersihPilihan() {
+        tPengembalian.clearSelection();
+    }
+
+    private String ambil(int baris, int kolom) {
+        Object nilai = tPengembalian.getValueAt(baris, kolom);
+        if (nilai == null) {
+            return null;
+        }
+        return nilai.toString();
+    }
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -33,14 +90,14 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
-        jTextField1 = new javax.swing.JTextField();
+        tCari = new javax.swing.JTextField();
         panelCustom5 = new custom.PanelCustom();
-        jLabel3 = new javax.swing.JLabel();
+        lCari = new javax.swing.JLabel();
         panelCustom6 = new custom.PanelCustom();
         panelCustom7 = new custom.PanelCustom();
         panelCustom20 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tPengembalian = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
@@ -84,8 +141,8 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         panelCustom4.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom4.setStrokeWidth(1);
 
-        jTextField1.setText("Cari Pengembalian");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.setText("Cari Pengembalian");
+        tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
         panelCustom4.setLayout(panelCustom4Layout);
@@ -93,14 +150,14 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField1)
+                .addComponent(tCari)
                 .addContainerGap())
         );
 
@@ -110,8 +167,13 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         panelCustom5.setRoundTopLeft(15);
         panelCustom5.setRoundTopRight(15);
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -119,14 +181,14 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom5Layout.setVerticalGroup(
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -170,7 +232,7 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tPengembalian.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -181,7 +243,12 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tPengembalian.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tPengembalianMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tPengembalian);
 
         panelCustom20.add(jScrollPane2, "card2");
 
@@ -192,13 +259,27 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         add(panelCustom6, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
+        // TODO add your handling code here:
+        int baris = tPengembalian.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        // id, tglKembali, status, idPeminjaman, nama, kelas, tglJatuhTempo
+        induk.isiForm(ambil(baris, 0), ambil(baris, 1), ambil(baris, 5), ambil(baris, 6),
+                ambil(baris, 2), ambil(baris, 3), ambil(baris, 4));
+    }//GEN-LAST:event_tPengembalianMouseClicked
+
+    private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
+        // TODO add your handling code here:
+        loadTable(tCari.getText().trim());
+    }//GEN-LAST:event_lCariMouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel lCari;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom20;
@@ -207,5 +288,7 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
+    private javax.swing.JTextField tCari;
+    private javax.swing.JTable tPengembalian;
     // End of variables declaration//GEN-END:variables
 }

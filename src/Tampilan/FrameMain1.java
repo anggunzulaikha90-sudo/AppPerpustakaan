@@ -20,6 +20,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameMain1.class.getName());
 
      private  CardLayout cardLayout;
+     private panelDataKelas dataKelas;
     /**
      * Creates new form FrameMain1
      */
@@ -57,7 +58,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         cardLayout = (CardLayout)panelUtama.getLayout();
         panelUtama.add(new panelDashboard1(), "dashboard");
         panelUtama.add(new panelDataGuru(), "Guru");
-        panelUtama.add(new panelDataKelas(), "kelas");
+        dataKelas = new panelDataKelas();
+        panelUtama.add(dataKelas, "kelas");
         panelUtama.add(new panelDataMasterSiswa(), "DataMasterSiswa");
         panelUtama.add(new panelDataKategori(), "kategori");
         panelUtama.add(new panelDataBuku(), "buku");
@@ -837,6 +839,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelasActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bKelas);
+        dataKelas.refreshWaliKelas();
         cardLayout.show(panelUtama, "kelas");
     }//GEN-LAST:event_bKelasActionPerformed
 

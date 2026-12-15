@@ -36,13 +36,23 @@ public class panelDataKelas extends javax.swing.JPanel {
         modelGuru guru = new modelGuru();
         List<modelGuru> daftarGuru = guru.tampilSemua();
 
-        for (int i = 0; i < daftarGuru.size(); i++) {
-            String id = daftarGuru.get(i).getId_guru();
-            String nama = daftarGuru.get(i).getNama_guru();
+        for (modelGuru data : daftarGuru) {
+            String id = data.getId_guru();
+            String nama = data.getNama_guru();
 
-            cWaliKelas.addItem(nama);
-            mapGuru.put(nama, id);
+            if (id != null && nama != null) {
+                cWaliKelas.addItem(nama);
+                mapGuru.put(nama, id);
+            }
         }
+
+        if (cWaliKelas.getItemCount() == 0) {
+            cWaliKelas.addItem("Belum ada guru");
+        }
+    }
+    
+    public void refreshWaliKelas() {
+    loadWaliKelas();
     }
     
     void loadTable() {
@@ -67,15 +77,19 @@ public class panelDataKelas extends javax.swing.JPanel {
         tblKelas.setModel(tabel);
     }
     
-        void reset() {
-        tId.setText(null);
-        tNamaKelas.setText(null);
+    void reset() {
+        tId.setText("");
+        tNamaKelas.setText("");
+
         if (cTingkatan.getItemCount() > 0) {
             cTingkatan.setSelectedIndex(0);
         }
+
         if (cWaliKelas.getItemCount() > 0) {
             cWaliKelas.setSelectedIndex(0);
         }
+
+        tblKelas.clearSelection();
     }
 
     /**
@@ -628,30 +642,39 @@ public class panelDataKelas extends javax.swing.JPanel {
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
         DefaultTableModel tabel = new DefaultTableModel();
-    tabel.addColumn("ID Kelas");
-    tabel.addColumn("Nama Kelas");
-    tabel.addColumn("Tingkatan");
-    tabel.addColumn("ID Wali Kelas");
 
-    String keyword = tCari.getText().toLowerCase();
-    modelKelas kelas = new modelKelas();
-    List<modelKelas> daftar = kelas.tampilSemua();
+        tabel.addColumn("ID Kelas");
+        tabel.addColumn("Nama Kelas");
+        tabel.addColumn("Tingkatan");
+        tabel.addColumn("ID Wali Kelas");
 
-    for (int i = 0; i < daftar.size(); i++) {
-        String id = daftar.get(i).getId_kelas();
-        String nama = daftar.get(i).getNama_kelas();
-        String tingkat = daftar.get(i).getTingkat();
-        String idGuru = daftar.get(i).getId_guru();
+        String keyword = tCari.getText().trim().toLowerCase();
 
-        if (id.toLowerCase().contains(keyword) ||
-            nama.toLowerCase().contains(keyword) ||
-            tingkat.toLowerCase().contains(keyword)) {
+        modelKelas kelas = new modelKelas();
+        List<modelKelas> daftar = kelas.tampilSemua();
 
-            Object[] baris = {id, nama, tingkat, idGuru};
-            tabel.addRow(baris);
+        for (modelKelas data : daftar) {
+            String id = data.getId_kelas();
+            String nama = data.getNama_kelas();
+            String tingkat = data.getTingkat();
+            String idGuru = data.getId_guru();
+
+            if ((id != null && id.toLowerCase().contains(keyword)) ||
+                (nama != null && nama.toLowerCase().contains(keyword)) ||
+                (tingkat != null && tingkat.toLowerCase().contains(keyword))) {
+
+                Object[] baris = {
+                    id == null ? "" : id,
+                    nama == null ? "" : nama,
+                    tingkat == null ? "" : tingkat,
+                    idGuru == null ? "" : idGuru
+                };
+
+                tabel.addRow(baris);
+            }
         }
-    }
-    tblKelas.setModel(tabel);
+
+        tblKelas.setModel(tabel);
     }//GEN-LAST:event_tCariActionPerformed
 
     private void tNamaKelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tNamaKelasActionPerformed
@@ -660,61 +683,122 @@ public class panelDataKelas extends javax.swing.JPanel {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
+         String id = tId.getText().trim();
+        String nama = tNamaKelas.getText().trim();
+
+        if (id.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Pilih data kelas yang ingin diubah!");
+            return;
+        }
+
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Nama kelas harus diisi!");
+            return;
+        }
+
+        if (cWaliKelas.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(null, "Pilih wali kelas terlebih dahulu!");
+            return;
+        }
+
         String namaGuru = cWaliKelas.getSelectedItem().toString();
         String idGuru = mapGuru.get(namaGuru);
 
+        if (idGuru == null) {
+            JOptionPane.showMessageDialog(null, "ID wali kelas tidak ditemukan!");
+            return;
+        }
+
         modelKelas kelas = new modelKelas(
-            tId.getText(),
-            tNamaKelas.getText(),
+            id,
+            nama,
             cTingkatan.getSelectedItem().toString(),
             idGuru
         );
 
         boolean ubah = kelas.ubah();
-        if (ubah == true) {
+
+        if (ubah) {
             JOptionPane.showMessageDialog(null, "Data Berhasil Diubah");
+            reset();
+            loadTable();
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
         }
-        reset();
-        loadTable();
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+         String nama = tNamaKelas.getText().trim();
+
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Nama kelas harus diisi!");
+            return;
+        }
+
+        if (cWaliKelas.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(null, "Pilih wali kelas terlebih dahulu!");
+            return;
+        }
+
         String namaGuru = cWaliKelas.getSelectedItem().toString();
         String idGuru = mapGuru.get(namaGuru);
 
+        if (idGuru == null) {
+            JOptionPane.showMessageDialog(null, "ID wali kelas tidak ditemukan!");
+            return;
+        }
+
+        String id = java.util.UUID.randomUUID().toString();
+
         modelKelas kelas = new modelKelas(
-            tId.getText(),
-            tNamaKelas.getText(),
+            id,
+            nama,
             cTingkatan.getSelectedItem().toString(),
             idGuru
         );
 
         boolean tambah = kelas.tambah();
-        if (tambah == true) {
+
+        if (tambah) {
             JOptionPane.showMessageDialog(null, "Data Berhasil Ditambahkan");
+            reset();
+            loadTable();
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Ditambahkan");
         }
-        reset();
-        loadTable();
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
-        modelKelas kelas = new modelKelas();
-        kelas.setId_kelas(tId.getText());
+        String id = tId.getText();
 
-        boolean hapus = kelas.hapus();
-        if (hapus == true) {
-            JOptionPane.showMessageDialog(null, "Data Berhasil Dihapus");
-        } else {
-            JOptionPane.showMessageDialog(null, "Data Gagal Dihapus");
+        if (id == null || id.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Pilih data kelas yang ingin dihapus!");
+            return;
         }
-        reset();
-        loadTable();
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            null,
+            "Apakah kamu yakin ingin menghapus data kelas ini?",
+            "Konfirmasi Hapus",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            modelKelas kelas = new modelKelas();
+            kelas.setId_kelas(id);
+
+            boolean hapus = kelas.hapus();
+
+            if (hapus) {
+                JOptionPane.showMessageDialog(null, "Data Berhasil Dihapus");
+                reset();
+                loadTable();
+            } else {
+                JOptionPane.showMessageDialog(null, "Data Gagal Dihapus");
+            }
+        }
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
@@ -735,10 +819,14 @@ public class panelDataKelas extends javax.swing.JPanel {
         // TODO add your handling code here:
         int baris = tblKelas.rowAtPoint(evt.getPoint());
 
-        String id = tblKelas.getValueAt(baris, 0).toString();
-        String nama = tblKelas.getValueAt(baris, 1).toString();
-        String tingkat = tblKelas.getValueAt(baris, 2).toString();
-        String idGuru = tblKelas.getValueAt(baris, 3).toString();
+        if (baris < 0) {
+            return;
+        }
+
+        String id = String.valueOf(tblKelas.getValueAt(baris, 0));
+        String nama = String.valueOf(tblKelas.getValueAt(baris, 1));
+        String tingkat = String.valueOf(tblKelas.getValueAt(baris, 2));
+        String idGuru = String.valueOf(tblKelas.getValueAt(baris, 3));
 
         tId.setText(id);
         tNamaKelas.setText(nama);
