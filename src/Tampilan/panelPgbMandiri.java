@@ -12,6 +12,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import model.modelDetailPeminjamanMandiri;
 import model.modelPengembalianMandiri;
+import model.modelDetailPengembalianMandiri;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -22,16 +23,19 @@ import model.modelPengembalianMandiri;
  *
  * @author ANGGUN Z
  */
-public class panelPgbMandiri extends javax.swing.JPanel {
+public class panelPgbMandiri extends javax.swing.JPanel 
+        implements panelRefreshable {
 
     private  CardLayout cardLayout;
     private popUpDaftarPengembalianMnd panelTabel = new popUpDaftarPengembalianMnd();
     private popUpCariIDPeminjamanMnd  panelPilih = new popUpCariIDPeminjamanMnd();
 
     private DefaultListModel<String> modelBuku = new DefaultListModel<>();
+    private javax.swing.JTable tabelDetailKembali;
     private String idPeminjamanTerpilih = null;   // peminjaman yang akan / sudah dikembalikan
     private String tglJatuhTempo = null;          // yyyy-MM-dd, dasar hitung status otomatis
     private String idUser = "";
+    private javax.swing.table.DefaultTableModel modelDetailKembali;
     /**
      * Creates new form dashboard
      */
@@ -40,10 +44,20 @@ public class panelPgbMandiri extends javax.swing.JPanel {
         inisiasiPanel();
         cardLayout.show(panelUtama, "daftarKembali");
         siapkanForm();
-        tTanggalKembali.setBorder(null);
-        ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
-        
-        
+    }
+    
+    @Override
+    public void refreshData() {
+        panelTabel.loadTable();
+    }
+
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
     }
     private void siapkanForm() {
         tTanggalKembali.setBorder(null);
@@ -55,8 +69,19 @@ public class panelPgbMandiri extends javax.swing.JPanel {
         lNamaSiswa.setEditable(false);
         lKelas.setEditable(false);
         lJatuhTempo.setEditable(false);
-        listBuku.setModel(modelBuku);
+        modelDetailKembali = new javax.swing.table.DefaultTableModel(
+            new Object[]{"Kode Buku", "Jumlah Dipinjam", "Jumlah Kembali"},
+            0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return column == 2;
+            }
+        };
 
+        tabelDetailKembali.setModel(modelDetailKembali);
+        jScrollPane1.setViewportView(tabelDetailKembali);
+        
         // status dihitung otomatis dari tanggal kembali dan jatuh tempo
         cStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Tepat Waktu", "Terlambat"}));
         cStatus.setEnabled(false);
@@ -69,11 +94,7 @@ public class panelPgbMandiri extends javax.swing.JPanel {
             }
         });
 
-        // empat tombol (JANGAN buat event Design untuk keempatnya)
-        bTambah.addActionListener(this::bTambahActionPerformed);
-        bUbah.addActionListener(this::bUbahActionPerformed);
-        bHapus.addActionListener(this::bHapusActionPerformed);
-        bBatal.addActionListener(this::bBatalActionPerformed);
+        
 
         lCari.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
 
@@ -90,7 +111,7 @@ public class panelPgbMandiri extends javax.swing.JPanel {
         lNamaSiswa.setText("Nama Siswa");
         lKelas.setText("Kelas");
         lJatuhTempo.setText("Jatuh tempo -");
-        modelBuku.clear();
+        modelDetailKembali.setRowCount(0);
     }
     
     public void pilihPeminjaman(String idPeminjaman, String namaSiswa, String namaKelas,
@@ -130,10 +151,17 @@ public class panelPgbMandiri extends javax.swing.JPanel {
 
     // buku milik peminjaman itu, satu baris per buku
     private void isiBuku(String idPeminjaman) {
-        modelBuku.clear();
-        List<String> buku = new modelDetailPeminjamanMandiri().daftarBuku(idPeminjaman);
-        for (int i = 0; i < buku.size(); i++) {
-            modelBuku.addElement(buku.get(i));
+        modelDetailKembali.setRowCount(0);
+
+        List<String[]> daftar = new modelDetailPeminjamanMandiri()
+                .daftarBukuLengkap(idPeminjaman);
+
+        for (String[] buku : daftar) {
+            modelDetailKembali.addRow(new Object[]{
+                buku[0], // Kode Buku
+                buku[1], // Jumlah Dipinjam
+                buku[1]  // Jumlah Kembali (nilai awal)
+            });
         }
     }
     private void perbaruiStatus() {
@@ -718,10 +746,11 @@ public class panelPgbMandiri extends javax.swing.JPanel {
         if (kembali.ubah()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
             bersihForm();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
         }
-        panelTabel.loadTable();
+        
     }//GEN-LAST:event_bUbahActionPerformed
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
@@ -740,34 +769,63 @@ public class panelPgbMandiri extends javax.swing.JPanel {
 
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
+      
         if (!tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Data ini sudah dikembalikan. Klik Batal untuk pengembalian baru.");
+            JOptionPane.showMessageDialog(this, "Form sedang dalam mode ubah.");
             return;
         }
+
         if (idPeminjamanTerpilih == null) {
-            JOptionPane.showMessageDialog(this,
-                    "Pilih peminjaman dulu (ikon cari di samping Siswa)!");
+            JOptionPane.showMessageDialog(this, "Pilih peminjaman terlebih dahulu.");
             return;
         }
-        if (!validasiTanggal()) {
-            return;
+
+        if (!validasiTanggal()) return;
+
+        // Validasi jumlah kembali
+        for (int i = 0; i < modelDetailKembali.getRowCount(); i++) {
+            int dipinjam = Integer.parseInt(
+                modelDetailKembali.getValueAt(i, 1).toString()
+            );
+
+            int kembali = Integer.parseInt(
+                modelDetailKembali.getValueAt(i, 2).toString()
+            );
+
+            if (kembali < 0 || kembali > dipinjam) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Jumlah kembali tidak boleh kurang dari 0 atau melebihi jumlah pinjaman."
+                );
+                return;
+            }
         }
 
         modelPengembalianMandiri kembali = new modelPengembalianMandiri();
         kembali.setIdPeminjaman(idPeminjamanTerpilih);
         kembali.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
         kembali.setIdUser(idUser);
-        // status TIDAK diisi di sini: dihitung otomatis di model
 
+        // Simpan header dan detail pengembalian
         if (kembali.kembalikan()) {
-            JOptionPane.showMessageDialog(this, "Pengembalian berhasil disimpan");
-            bersihForm();
-            panelPilih.muatUlang();
+            boolean detailTersimpan =
+                new modelDetailPengembalianMandiri().simpanDariTabel(
+                    modelDetailKembali,
+                    idPeminjamanTerpilih
+                );
+
+            if (detailTersimpan) {
+                JOptionPane.showMessageDialog(this, "Pengembalian berhasil disimpan.");
+                bersihForm();
+                panelPilih.muatUlang();
+                refreshMain();
+            } else {
+                JOptionPane.showMessageDialog(this, "Detail pengembalian gagal disimpan.");
+            }
         } else {
-            JOptionPane.showMessageDialog(this, "Pengembalian gagal disimpan");
+            JOptionPane.showMessageDialog(this, "Pengembalian gagal disimpan.");
         }
-        panelTabel.loadTable();
+    
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
@@ -791,10 +849,11 @@ public class panelPgbMandiri extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
             bersihForm();
             panelPilih.muatUlang();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
         }
-        panelTabel.loadTable();
+        
     }//GEN-LAST:event_bHapusActionPerformed
 
     private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed

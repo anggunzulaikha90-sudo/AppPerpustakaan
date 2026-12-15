@@ -30,8 +30,9 @@ import java.util.UUID;
  *
  * @author ANGGUN Z
  */
-public class panelDataGuru extends javax.swing.JPanel {
-
+public class panelDataGuru extends javax.swing.JPanel 
+       implements panelRefreshable {
+    
    
     /**
      * Creates new form dashboard
@@ -40,8 +41,24 @@ public class panelDataGuru extends javax.swing.JPanel {
         initComponents();
         loadTable();
         reset();
+        
     }
 
+        @Override
+    public void refreshData() {
+        loadTable();
+    }
+    
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
+    }
+    
+    
     void reset() {
         tId.setText("");
         tNamaGuru.setText("");
@@ -675,7 +692,8 @@ public class panelDataGuru extends javax.swing.JPanel {
 
             reset();
             loadTable();
-
+            refreshMain();
+            
         } else {
             JOptionPane.showMessageDialog(null,
                 "Data Gagal Diubah");
@@ -740,6 +758,7 @@ public class panelDataGuru extends javax.swing.JPanel {
                 "Data Berhasil Ditambahkan");
             reset();
             loadTable();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(null,
                 "Data Gagal Ditambahkan");
@@ -777,6 +796,7 @@ public class panelDataGuru extends javax.swing.JPanel {
                     "Data Berhasil Dihapus");
                 reset();
                 loadTable();
+                refreshMain();
             } else {
                 JOptionPane.showMessageDialog(null,
                     "Data Gagal Dihapus");

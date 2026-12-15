@@ -13,7 +13,8 @@ import javax.swing.JTextField;
  *
  * @author ANGGUN Z
  */
-public class panelLaporanDataMaster extends javax.swing.JPanel {
+public class panelLaporanDataMaster extends javax.swing.JPanel 
+        {
 
     /**
      * Creates new form dashboard

@@ -22,6 +22,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
      */
     public popUpDaftarSiswa1Pgb() {
         initComponents();
+        siapkanTabel();
     }
     
      public void setInduk(panelPgbKolektif induk) {
@@ -264,10 +265,8 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
     private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked
         // TODO add your handling code here:
-        java.awt.Container parent = this.getParent();
-        if (parent != null && parent.getLayout() instanceof java.awt.CardLayout) {
-            java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
-            card.show(parent, "daftarKembaliKlf");
+        if (induk != null) {
+            induk.kembaliKeTabel();
         }
     }//GEN-LAST:event_jLabel5MouseClicked
 

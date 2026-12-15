@@ -18,6 +18,7 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
      */
     public popUpDaftarPengembalianMnd() {
         initComponents();
+        tCari.setText("");
         loadTable("");
     }
 
@@ -25,6 +26,11 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         this.induk = induk;
     }
 
+    public void muatUlang() {
+        tCari.setText("");
+        loadTable("");
+        tPengembalian.clearSelection();
+    }
     
     public void loadTable() {
         loadTable("");
@@ -143,6 +149,7 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
 
         tCari.setText("Cari Pengembalian");
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addActionListener(this::tCariActionPerformed);
 
         javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
         panelCustom4.setLayout(panelCustom4Layout);
@@ -262,18 +269,31 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
     private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
         // TODO add your handling code here:
         int baris = tPengembalian.getSelectedRow();
-        if (baris < 0) {
+
+        if (baris < 0 || induk == null) {
             return;
         }
-        // id, tglKembali, status, idPeminjaman, nama, kelas, tglJatuhTempo
-        induk.isiForm(ambil(baris, 0), ambil(baris, 1), ambil(baris, 5), ambil(baris, 6),
-                ambil(baris, 2), ambil(baris, 3), ambil(baris, 4));
+
+        induk.isiForm(
+            ambil(baris, 0),
+            ambil(baris, 1),
+            ambil(baris, 5),
+            ambil(baris, 6),
+            ambil(baris, 2),
+            ambil(baris, 3),
+            ambil(baris, 4)
+        );
     }//GEN-LAST:event_tPengembalianMouseClicked
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
         // TODO add your handling code here:
         loadTable(tCari.getText().trim());
     }//GEN-LAST:event_lCariMouseClicked
+
+    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
+        // TODO add your handling code here:
+        loadTable(tCari.getText().trim());
+    }//GEN-LAST:event_tCariActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

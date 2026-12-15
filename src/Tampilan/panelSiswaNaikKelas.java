@@ -22,7 +22,8 @@ import model.modelKelas;
  *
  * @author ANGGUN Z
  */
-public class panelSiswaNaikKelas extends javax.swing.JPanel {
+public class panelSiswaNaikKelas extends javax.swing.JPanel 
+        implements panelRefreshable {
     
     private modelKelas modelKelas = new modelKelas();
     
@@ -38,6 +39,20 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
         cKelasTujuan.addItem(cKelasAsal.getItemAt(i));
         }
         loadTable();
+    }
+    
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
     }
     
     void reset() {
@@ -529,14 +544,18 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel {
             int jumlah = modelKelas.naikKelas(kelasAsal, kelasTujuan);
 
             if (jumlah > 0) {
-                JOptionPane.showMessageDialog(this,
-                        jumlah + " siswa berhasil dinaikkan kelas!");
+            JOptionPane.showMessageDialog(this,
+                    jumlah + " siswa berhasil dinaikkan kelas!");
+
+            reset();
+            refreshMain();
+
             } else {
                 JOptionPane.showMessageDialog(this,
                         "Tidak ada siswa yang berhasil dinaikkan kelas.");
-            }
 
-            reset();
+                reset();
+            }
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,

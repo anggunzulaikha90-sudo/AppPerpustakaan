@@ -19,7 +19,8 @@ import config.koneksi;
  *
  * @author ANGGUN Z
  */
-public class panelDashboard1 extends javax.swing.JPanel {
+public class panelDashboard1 extends javax.swing.JPanel 
+    implements panelRefreshable{
 
     /**
      * Creates new form dashboard
@@ -30,7 +31,19 @@ public class panelDashboard1 extends javax.swing.JPanel {
         tampilDashboard();
         
     }
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
     
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
+    }
     private void loadTable() {
 
     // Tabel buku belum dikembalikan

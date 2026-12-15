@@ -16,7 +16,8 @@ import model.modelKelas;
  *
  * @author ANGGUN Z
  */
-public class panelDataKelas extends javax.swing.JPanel {
+public class panelDataKelas extends javax.swing.JPanel 
+        implements panelRefreshable {
     private Map<String, String> mapGuru = new HashMap<>();
    
     /**
@@ -29,6 +30,20 @@ public class panelDataKelas extends javax.swing.JPanel {
         reset();
     }
      
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
+    }
+    
     void loadWaliKelas() {
         cWaliKelas.removeAllItems();
         mapGuru.clear();
@@ -722,6 +737,7 @@ public class panelDataKelas extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(null, "Data Berhasil Diubah");
             reset();
             loadTable();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Diubah");
         }
@@ -764,6 +780,7 @@ public class panelDataKelas extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(null, "Data Berhasil Ditambahkan");
             reset();
             loadTable();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(null, "Data Gagal Ditambahkan");
         }
@@ -795,6 +812,7 @@ public class panelDataKelas extends javax.swing.JPanel {
                 JOptionPane.showMessageDialog(null, "Data Berhasil Dihapus");
                 reset();
                 loadTable();
+                refreshMain();
             } else {
                 JOptionPane.showMessageDialog(null, "Data Gagal Dihapus");
             }

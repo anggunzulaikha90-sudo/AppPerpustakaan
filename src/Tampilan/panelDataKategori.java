@@ -13,7 +13,8 @@ import model.modelKategori;
  *
  * @author ANGGUN Z
  */
-public class panelDataKategori extends javax.swing.JPanel {
+public class panelDataKategori extends javax.swing.JPanel 
+        implements panelRefreshable {
 
     
     /**
@@ -34,6 +35,20 @@ public class panelDataKategori extends javax.swing.JPanel {
         
     }
     
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+    
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
+    }
+
     void loadTable() {
         DefaultTableModel tabel = new DefaultTableModel();
         tabel.addColumn("ID Kategori");
@@ -559,6 +574,7 @@ public class panelDataKategori extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Data berhasil diubah");
             loadTable();
             reset();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data gagal diubah");
         }
@@ -583,6 +599,7 @@ public class panelDataKategori extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Data berhasil ditambahkan");
             loadTable();
             reset();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data gagal ditambahkan");
         }
@@ -612,6 +629,7 @@ public class panelDataKategori extends javax.swing.JPanel {
                 JOptionPane.showMessageDialog(this, "Data berhasil dihapus");
                 loadTable();
                 reset();
+                refreshMain();
             } else {
                 JOptionPane.showMessageDialog(this, "Data gagal dihapus");
             }

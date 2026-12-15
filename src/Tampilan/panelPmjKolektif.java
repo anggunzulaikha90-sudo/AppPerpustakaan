@@ -24,7 +24,8 @@ import model.modelPengaturan;
  *
  * @author ANGGUN Z
  */
-public class panelPmjKolektif extends javax.swing.JPanel {
+public class panelPmjKolektif extends javax.swing.JPanel 
+        implements panelRefreshable {
 
     private  CardLayout cardLayout;
     
@@ -52,14 +53,28 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         
     }
     
+    @Override
+    public void refreshData() {
+        panelTabel.loadTable();
+        loadKelas();
+    }
+
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
+    }
      
-   
-   private void setTanggalOtomatis() {
-    tTanggalPinjam.setDate(java.sql.Date.valueOf(java.time.LocalDate.now()));
-    tTanggalTempo.setDate(java.sql.Date.valueOf(java.time.LocalDate.now().plusDays
-        (pengaturan.getMaksHariKolektif())));
     
-}
+    private void setTanggalOtomatis() {
+        tTanggalPinjam.setDate(java.sql.Date.valueOf(java.time.LocalDate.now()));
+        tTanggalTempo.setDate(java.sql.Date.valueOf(java.time.LocalDate.now().plusDays
+            (pengaturan.getMaksHariKolektif())));
+
+     }
    
    private void siapkanForm() {
         tTanggalTempo.setBorder(null);
@@ -119,6 +134,10 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         cSemester.setSelectedItem(semester);
         cStatus.setSelectedItem(status);
         idSiswaTerpilih = idSiswa;
+        modelDetailPeminjamanKolektif detail = new modelDetailPeminjamanKolektif();
+
+        panelBuku.muatKeranjang(detail.tampilByPeminjaman(id));
+        jTextField1.setText(panelBuku.getRingkasanBuku());
     }
 
     
@@ -723,13 +742,15 @@ public class panelPmjKolektif extends javax.swing.JPanel {
 
     private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
         // TODO add your handling code here:
-        if (tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
-            return;
-        }
         if (!validasi()) {
             return;
         }
+
+        if (tID.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data peminjaman terlebih dahulu!");
+            return;
+        }
+
 
         modelPeminjamanKolektif pinjam = new modelPeminjamanKolektif(
                 tID.getText(),
@@ -745,6 +766,7 @@ public class panelPmjKolektif extends javax.swing.JPanel {
         if (pinjam.ubah()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
             bersihForm();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
         }
@@ -810,15 +832,33 @@ public class panelPmjKolektif extends javax.swing.JPanel {
                     daftarSiswa.get(i),
                     idUser
             );
+            
+            if (!pinjam.tambah()) {
+                continue;
+            }
 
-            if (pinjam.tambah()) {
-                for (int j = 0; j < keranjang.size(); j++) {
-                    keranjang.get(j).setIdDetail();                  
-                    keranjang.get(j).setIdPeminjaman(idPinjam);
-                    keranjang.get(j).setStatusKembali(statusKembaliAwal);
-                    keranjang.get(j).tambah();
+            boolean semuaDetailBerhasil = true;
+
+            for (int j = 0; j < keranjang.size(); j++) {
+                modelDetailPeminjamanKolektif detail = keranjang.get(j);
+
+                detail.setIdDetail();
+                detail.setIdPeminjaman(idPinjam);
+                detail.setStatusKembali(statusKembaliAwal);
+
+                if (!detail.tambah()) {
+                    semuaDetailBerhasil = false;
+                    break;
                 }
+            }
+
+            if (semuaDetailBerhasil) {
                 berhasil++;
+            } else {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Detail buku gagal disimpan untuk salah satu siswa."
+                );
             }
         }
 
@@ -827,38 +867,66 @@ public class panelPmjKolektif extends javax.swing.JPanel {
 
         if (berhasil > 0) {
             panelBuku.kosongkan();
+            panelBuku.muatUlang();
             panelSiswa.kosongkan();
             jTextField1.setText("");
             bersihForm();
+            refreshMain();
         }
-        panelTabel.loadTable();
+        
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
-         if (tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+         if (tID.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data peminjaman yang akan dihapus!");
             return;
-        }
-        int pilihan = JOptionPane.showConfirmDialog(this, "Hapus data ini?",
-                "Konfirmasi", JOptionPane.YES_NO_OPTION);
-        if (pilihan != JOptionPane.YES_OPTION) {
-            return;
-        }
-        
-        new modelDetailPeminjamanKolektif().hapusByPeminjaman(tID.getText());
+            }
 
-        modelPeminjamanKolektif pinjam = new modelPeminjamanKolektif();
-        pinjam.setIdPeminjaman(tID.getText());
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                    this,
+                    "Yakin ingin menghapus peminjaman beserta semua detail bukunya?",
+                    "Konfirmasi Hapus",
+                    JOptionPane.YES_NO_OPTION
+            );
 
-        if (pinjam.hapus()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
-            bersihForm();
-        } else {
-            JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
-        }
-        panelTabel.loadTable();
+            if (konfirmasi != JOptionPane.YES_OPTION) {
+                return;
+            }
 
+            String id = tID.getText().trim();
+
+            // Hapus semua detail buku terlebih dahulu
+            modelDetailPeminjamanKolektif detail =
+                    new modelDetailPeminjamanKolektif();
+
+            if (!detail.hapusByPeminjaman(id)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Detail peminjaman gagal dihapus!"
+                );
+                return;
+            }
+
+            // Hapus data peminjaman utama
+            modelPeminjamanKolektif pinjam =
+                    new modelPeminjamanKolektif();
+
+            pinjam.setIdPeminjaman(id);
+
+            if (pinjam.hapus()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Peminjaman dan detail bukunya berhasil dihapus!"
+                );
+                bersihForm();
+                refreshMain();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Data peminjaman gagal dihapus!"
+                );
+            }
     }//GEN-LAST:event_bHapusActionPerformed
 
     private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed

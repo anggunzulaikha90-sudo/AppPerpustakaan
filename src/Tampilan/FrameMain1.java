@@ -10,6 +10,11 @@ import javax.swing.JButton;
 import java.awt.Color;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import javax.swing.JPanel;
 
 /**
  *
@@ -21,6 +26,8 @@ public class FrameMain1 extends javax.swing.JFrame {
 
      private  CardLayout cardLayout;
      private panelDataKelas dataKelas;
+    
+     private List<JPanel> daftarPanel = new ArrayList<>();
     /**
      * Creates new form FrameMain1
      */
@@ -34,6 +41,20 @@ public class FrameMain1 extends javax.swing.JFrame {
         subLaporan.setVisible(false);
     }
     
+    
+    private void tambahPanel(JPanel panel, String nama) {
+    daftarPanel.add(panel);
+    panelUtama.add(panel, nama);
+    }
+
+    public void refreshSemuaPanel() {
+         for (JPanel panel : daftarPanel) {
+            if (panel instanceof panelRefreshable) {
+                ((panelRefreshable) panel).refreshData();
+            }
+        }
+    }
+
     void setActiveMenu(JButton active) {
     JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
         bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
@@ -55,24 +76,27 @@ public class FrameMain1 extends javax.swing.JFrame {
 }
     
     void inisiasiPanel(){
-        cardLayout = (CardLayout)panelUtama.getLayout();
-        panelUtama.add(new panelDashboard1(), "dashboard");
-        panelUtama.add(new panelDataGuru(), "Guru");
+        cardLayout = (CardLayout) panelUtama.getLayout();
+
+        tambahPanel(new panelDashboard1(), "dashboard");
+        tambahPanel(new panelDataGuru(), "Guru");
+
         dataKelas = new panelDataKelas();
-        panelUtama.add(dataKelas, "kelas");
-        panelUtama.add(new panelDataMasterSiswa(), "DataMasterSiswa");
-        panelUtama.add(new panelDataKategori(), "kategori");
-        panelUtama.add(new panelDataBuku(), "buku");
-        panelUtama.add(new panelPmjKolektif(), "pmjKolektif");
-        panelUtama.add(new panelPmjMandiri(), "pmjMandiri");
-        panelUtama.add(new panelPgbMandiri(), "pgbMandiri");
-        panelUtama.add(new panelPgbKolektif(), "pgbKolektif");
-        panelUtama.add(new panelLaporanDataMaster(), "laporanDataMaster");
-        panelUtama.add(new panelLaporanPeminjaman(), "laporanPeminjaman");
-        panelUtama.add(new panelLaporanPengembalian(), "laporanPengembalian");
-        panelUtama.add(new panelAkunPengguna(), "akunPengguna");
-        panelUtama.add(new PanelRiwayat(), "riwayat");
-        panelUtama.add(new panelKelolaPinjam(), "KelolaWaktu");
+        tambahPanel(dataKelas, "kelas");
+
+        tambahPanel(new panelDataMasterSiswa(), "DataMasterSiswa");
+        tambahPanel(new panelDataKategori(), "kategori");
+        tambahPanel(new panelDataBuku(), "buku");
+        tambahPanel(new panelPmjKolektif(), "pmjKolektif");
+        tambahPanel(new panelPmjMandiri(), "pmjMandiri");
+        tambahPanel(new panelPgbMandiri(), "pgbMandiri");
+        tambahPanel(new panelPgbKolektif(), "pgbKolektif");
+        tambahPanel(new panelLaporanDataMaster(), "laporanDataMaster");
+        tambahPanel(new panelLaporanPeminjaman(), "laporanPeminjaman");
+        tambahPanel(new panelLaporanPengembalian(), "laporanPengembalian");
+        tambahPanel(new panelAkunPengguna(), "akunPengguna");
+        tambahPanel(new PanelRiwayat(), "riwayat");
+        tambahPanel(new panelKelolaPinjam(), "KelolaWaktu");
     }
 
     

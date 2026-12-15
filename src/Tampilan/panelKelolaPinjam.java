@@ -15,7 +15,8 @@ import model.modelPengaturan;
  *
  * @author ANGGUN Z
  */
-public class panelKelolaPinjam extends javax.swing.JPanel {
+public class panelKelolaPinjam extends javax.swing.JPanel 
+        {
 
      private modelPengaturan pengaturan = new modelPengaturan();
      
@@ -38,7 +39,9 @@ public class panelKelolaPinjam extends javax.swing.JPanel {
         tHariKolektif.setText(String.valueOf(pengaturan.getMaksHariKolektif()));
         tBukuKolektif.setText(String.valueOf(pengaturan.getMaksBukuKolektif()));
     }
-
+    
+    
+  
     // ambil angka dari kotak. Mengembalikan -1 kalau bukan angka atau kurang dari 1.
     private int ambilAngka(JTextField kotak, String namaIsian) {
         int angka;

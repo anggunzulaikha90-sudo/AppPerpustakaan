@@ -66,6 +66,28 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
     public ArrayList<modelDetailPeminjamanKolektif> getKeranjang() {
         return keranjang;
     }
+    
+    
+    public void muatKeranjang(List<modelDetailPeminjamanKolektif> daftar) {
+        keranjang.clear();
+
+        for (modelDetailPeminjamanKolektif detail : daftar) {
+            modelDetailPeminjamanKolektif baru =
+                new modelDetailPeminjamanKolektif(
+                    detail.getIdDetail(),
+                    detail.getJumlah(),
+                    detail.getKodeBuku(),
+                    detail.getIdPeminjaman(),
+                    detail.getStatusKembali()
+                );
+
+            keranjang.add(baru);
+        }
+
+        tKodeBuku.setText("");
+        tJumlah.setText("");
+    }
+
 
     // teks ringkas untuk kolom "Buku Terpilih", contoh: "B001 x2, B005 x1"
     public String getRingkasanBuku() {
@@ -84,7 +106,13 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
         tKodeBuku.setText("");
         tJumlah.setText("");
     }
-
+    
+    public void muatUlang() {
+        tampilBuku("");
+        
+        tKodeBuku.setText("");
+        tJumlah.setText("");
+    }
     
     /**
      * This method is called from within the constructor to initialize the form.

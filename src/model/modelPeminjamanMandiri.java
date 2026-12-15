@@ -162,20 +162,34 @@ public class modelPeminjamanMandiri {
     // Method tampilSemua()
     public List<String[]> tampilLengkap(String kata) {
         List<String[]> daftar = new ArrayList<>();
-        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_jatuh_tempo, p.status, "
-                + "p.id_siswa, s.nama_siswa, k.nama_kelas "
+
+        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
+                + "p.tgl_jatuh_tempo, p.status, "
+                + "p.id_siswa, s.nama_siswa, k.nama_kelas, "
+                + "COALESCE(SUM(d.jumlah), 0) AS jumlah_buku "
                 + "FROM peminjaman_mandiri p "
                 + "JOIN siswa s ON p.id_siswa = s.id_siswa "
                 + "JOIN kelas k ON s.id_kelas = k.id_kelas "
-                + "WHERE s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? OR p.status LIKE ? "
+                + "LEFT JOIN detail_peminjaman_mandiri d "
+                + "ON p.id_peminjaman = d.id_peminjaman "
+                + "WHERE s.nama_siswa LIKE ? "
+                + "OR k.nama_kelas LIKE ? "
+                + "OR p.status LIKE ? "
+                + "GROUP BY p.id_peminjaman, p.tgl_pinjam, "
+                + "p.tgl_jatuh_tempo, p.status, p.id_siswa, "
+                + "s.nama_siswa, k.nama_kelas "
                 + "ORDER BY p.tgl_pinjam DESC";
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
+
             ps.setString(1, "%" + kata + "%");
             ps.setString(2, "%" + kata + "%");
             ps.setString(3, "%" + kata + "%");
+
             ResultSet rs = ps.executeQuery();
+
             while (rs.next()) {
                 String[] baris = {
                     rs.getString("id_peminjaman"),
@@ -184,13 +198,18 @@ public class modelPeminjamanMandiri {
                     rs.getString("status"),
                     rs.getString("id_siswa"),
                     rs.getString("nama_siswa"),
-                    rs.getString("nama_kelas")
+                    rs.getString("nama_kelas"),
+                    rs.getString("jumlah_buku")
                 };
+
                 daftar.add(baris);
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan peminjaman mandiri: " + e.getMessage());
+            System.out.println("Gagal menampilkan peminjaman mandiri: "
+                    + e.getMessage());
         }
+
         return daftar;
     }
     

@@ -22,7 +22,8 @@ import model.modelBuku;
  *
  * @author ANGGUN Z
  */
-public class panelDataBuku extends javax.swing.JPanel {
+public class panelDataBuku extends javax.swing.JPanel 
+       implements panelRefreshable {
     private Map<String, String> mapKategori = new HashMap<>();
     
     /**
@@ -33,6 +34,20 @@ public class panelDataBuku extends javax.swing.JPanel {
         loadKategori();
         loadTable();
         reset();
+    }
+    
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+    
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
     }
     
     void reset() {
@@ -806,6 +821,7 @@ public class panelDataBuku extends javax.swing.JPanel {
                 "Data berhasil diubah");
             loadTable();
             reset();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this,
                 "Data gagal diubah");
@@ -861,6 +877,7 @@ public class panelDataBuku extends javax.swing.JPanel {
                 "Data berhasil ditambahkan");
             loadTable();
             reset();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this,
                 "Data gagal ditambahkan");
@@ -896,6 +913,7 @@ public class panelDataBuku extends javax.swing.JPanel {
                 "Data berhasil dihapus");
             loadTable();
             reset();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this,
                 "Data gagal dihapus");

@@ -19,8 +19,14 @@ public class popUpDaftarPeminjaman extends javax.swing.JPanel {
      */
     public popUpDaftarPeminjaman() {
         initComponents();
+        loadTable();
     }
-
+    
+    public void muatUlang() {
+        tCari.setText("");
+        loadTable("");
+        tPeminjaman.clearSelection();
+    }
     public void setInduk(panelPmjMandiri induk) {
         this.induk = induk;
     }
@@ -37,27 +43,42 @@ public class popUpDaftarPeminjaman extends javax.swing.JPanel {
                 return false;
             }
         };
-        tabel.addColumn("ID Peminjaman");   
-        tabel.addColumn("Nama Siswa");      
-        tabel.addColumn("Kelas");           
-        tabel.addColumn("Tanggal Pinjam");  
-        tabel.addColumn("Jatuh Tempo");     
-        tabel.addColumn("Status");          
-        tabel.addColumn("ID Siswa");        
+
+        tabel.addColumn("ID Peminjaman");
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("Kelas");
+        tabel.addColumn("Tanggal Pinjam");
+        tabel.addColumn("Jatuh Tempo");
+        tabel.addColumn("Jumlah Buku");
+        tabel.addColumn("Status");
+        tabel.addColumn("ID Siswa");
 
         List<String[]> daftar = new modelPeminjamanMandiri().tampilLengkap(kata);
+
         for (int i = 0; i < daftar.size(); i++) {
             String[] d = daftar.get(i);
-            // d: [0] id [1] tglPinjam [2] tglTempo [3] status [4] idSiswa [5] nama [6] kelas
-            Object[] baris = {d[0], d[5], d[6], d[1], d[2], d[3], d[4]};
+
+            // d[7] adalah jumlah buku dari hasil query
+            Object[] baris = {
+                d[0], // ID Peminjaman
+                d[5], // Nama Siswa
+                d[6], // Kelas
+                d[1], // Tanggal Pinjam
+                d[2], // Jatuh Tempo
+                d[7], // Jumlah Buku
+                d[3], // Status
+                d[4]  // ID Siswa
+            };
+
             tabel.addRow(baris);
         }
+
         tPeminjaman.setModel(tabel);
 
         sembunyikanKolom(0);
-        sembunyikanKolom(6);
+        sembunyikanKolom(7);
     }
-
+    
     private void sembunyikanKolom(int index) {
         tPeminjaman.getColumnModel().getColumn(index).setMinWidth(0);
         tPeminjaman.getColumnModel().getColumn(index).setMaxWidth(0);
@@ -264,12 +285,20 @@ public class popUpDaftarPeminjaman extends javax.swing.JPanel {
     private void tPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPeminjamanMouseClicked
         // TODO add your handling code here:
         int baris = tPeminjaman.getSelectedRow();
-        if (baris < 0) {
+
+        if (baris < 0 || induk == null) {
             return;
         }
-        induk.isiForm(ambil(baris, 0), ambil(baris, 3), ambil(baris, 4), ambil(baris, 5),
-                ambil(baris, 6), ambil(baris, 1), ambil(baris, 2));
-    
+
+        induk.isiForm(
+            ambil(baris, 0), // ID Peminjaman
+            ambil(baris, 3), // Tanggal Pinjam
+            ambil(baris, 4), // Jatuh Tempo
+            ambil(baris, 6), // Status
+            ambil(baris, 7), // ID Siswa
+            ambil(baris, 1), // Nama Siswa
+            ambil(baris, 2)  // Kelas
+        );
     
     }//GEN-LAST:event_tPeminjamanMouseClicked
 

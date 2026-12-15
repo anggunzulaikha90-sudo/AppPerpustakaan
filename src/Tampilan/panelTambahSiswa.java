@@ -18,7 +18,8 @@ import model.modelKelas;
  *
  * @author ANGGUN Z
  */
-public class panelTambahSiswa extends javax.swing.JPanel {
+public class panelTambahSiswa extends javax.swing.JPanel 
+        implements panelRefreshable {
     private Map<String, String> mapKelas = new HashMap<>();
     private modelKelas modelKelas = new modelKelas();
     /**
@@ -31,7 +32,19 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         reset();
     }
 
-    
+    @Override
+    public void refreshData() {
+        loadTable();
+    }
+
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
+    }
     
     
     private void loadTable() {
@@ -563,9 +576,8 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         if (siswa.ubah()) {
             JOptionPane.showMessageDialog(this, "Data siswa berhasil diubah!");
 
-            loadTable();
-            tID.setText("");
-            tNama.setText("");
+            reset();
+            refreshMain();
 
             if (cKelas.getItemCount() > 0) {
                 cKelas.setSelectedIndex(0);
@@ -612,10 +624,8 @@ public class panelTambahSiswa extends javax.swing.JPanel {
         if (siswa.tambah()) {
             JOptionPane.showMessageDialog(this, "Data siswa berhasil ditambahkan!");
 
-            tID.setText("");
-            tNama.setText("");
-            cKelas.setSelectedIndex(0);
-             loadTable();
+            reset();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data siswa gagal ditambahkan!");
         }
@@ -623,15 +633,7 @@ public class panelTambahSiswa extends javax.swing.JPanel {
 
     private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed
         // TODO add your handling code here:
-        tID.setText("");
-        tNama.setText("");
-
-        if (cKelas.getItemCount() > 0) {
-            cKelas.setSelectedIndex(0);
-        }
-
-        tSiswa.clearSelection();
-        loadTable();
+        reset();
     }//GEN-LAST:event_bBatalActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
@@ -657,14 +659,8 @@ public class panelTambahSiswa extends javax.swing.JPanel {
             if (siswa.hapus()) {
                 JOptionPane.showMessageDialog(this, "Data siswa berhasil dihapus!");
 
-                loadTable();
-                tID.setText("");
-                tNama.setText("");
-
-                if (cKelas.getItemCount() > 0) {
-                    cKelas.setSelectedIndex(0);
-                }
-                loadTable();
+                reset();
+                refreshMain();
             } else {
                 JOptionPane.showMessageDialog(this, "Data siswa gagal dihapus!");
             }

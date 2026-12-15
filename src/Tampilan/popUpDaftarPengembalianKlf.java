@@ -18,14 +18,24 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
      */
     public popUpDaftarPengembalianKlf() {
         initComponents();
+        tCari.setText("");
         loadTable();
     }
-
+    
+    public void muatUlang() {
+        loadTable();
+        tPengembalian.clearSelection();
+    }
+    
     public void setInduk(panelPgbKolektif induk) {
         this.induk = induk;
     }
-
+    
     public void loadTable() {
+    loadTable("");
+    }
+    
+    public void loadTable(String kata) {
         DefaultTableModel tabel = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -42,17 +52,30 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
 
         // urutan isi sama dengan urutan kolom di atas
         List<String[]> daftar = new modelPengembalianKolektif().tampilLengkap();
-        for (int i = 0; i < daftar.size(); i++) {
-            String[] d = daftar.get(i);
-            Object[] baris = {d[0], d[1], d[2], d[3], d[4], d[5], d[6]};
-            tabel.addRow(baris);
-        }
-        tPengembalian.setModel(tabel);
+        for (String[] d : daftar) {
+        Object[] baris = {
+            d[0], d[1], d[2], d[3], d[4], d[5], d[6]
+        };
 
-        // sembunyikan kolom 0 dan kolom 6 
+        boolean cocok = kata.isEmpty();
+
+        for (Object nilai : baris) {
+            if (nilai != null &&
+                nilai.toString().toLowerCase()
+                    .contains(kata.toLowerCase())) {
+                cocok = true;
+                break;
+            }
+        }
+            if (cocok) {
+                tabel.addRow(baris);
+            }
+        }
+
+        tPengembalian.setModel(tabel);
         sembunyikanKolom(0);
         sembunyikanKolom(6);
-    }
+        }
 
     private void sembunyikanKolom(int index) {
         tPengembalian.getColumnModel().getColumn(index).setMinWidth(0);
@@ -89,9 +112,9 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
-        jTextField1 = new javax.swing.JTextField();
+        tCari = new javax.swing.JTextField();
         panelCustom5 = new custom.PanelCustom();
-        jLabel3 = new javax.swing.JLabel();
+        lCari = new javax.swing.JLabel();
         panelCustom6 = new custom.PanelCustom();
         panelCustom7 = new custom.PanelCustom();
         panelCustom20 = new custom.PanelCustom();
@@ -140,8 +163,9 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
         panelCustom4.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom4.setStrokeWidth(1);
 
-        jTextField1.setText("Cari Pengembalian");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.setText("Cari Pengembalian");
+        tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addActionListener(this::tCariActionPerformed);
 
         javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
         panelCustom4.setLayout(panelCustom4Layout);
@@ -149,14 +173,14 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField1)
+                .addComponent(tCari)
                 .addContainerGap())
         );
 
@@ -166,8 +190,13 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
         panelCustom5.setRoundTopLeft(15);
         panelCustom5.setRoundTopRight(15);
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -175,14 +204,14 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom5Layout.setVerticalGroup(
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -256,19 +285,34 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
     private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
         // TODO add your handling code here:
         int baris = tPengembalian.getSelectedRow();
-        if (baris < 0) {
+
+        if (baris < 0 || induk == null) {
             return;
         }
-        // id, tanggal kembali, status, id peminjaman
-        induk.isiForm(ambil(baris, 0), ambil(baris, 1), ambil(baris, 5), ambil(baris, 6));
+
+        induk.isiForm(
+            ambil(baris, 0),
+            ambil(baris, 1),
+            ambil(baris, 5),
+            ambil(baris, 6)
+        );
     }//GEN-LAST:event_tPengembalianMouseClicked
+
+    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
+        // TODO add your handling code here:
+        loadTable(tCari.getText().trim());
+    }//GEN-LAST:event_tCariActionPerformed
+
+    private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
+        // TODO add your handling code here:
+        loadTable(tCari.getText().trim());
+    }//GEN-LAST:event_lCariMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel lCari;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom20;
@@ -277,6 +321,7 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom5;
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
+    private javax.swing.JTextField tCari;
     private javax.swing.JTable tPengembalian;
     // End of variables declaration//GEN-END:variables
 }

@@ -26,7 +26,8 @@ import model.modelSiswa;
  *
  * @author ANGGUN Z
  */
-public class panelPgbKolektif extends javax.swing.JPanel {
+public class panelPgbKolektif extends javax.swing.JPanel 
+       implements panelRefreshable {
 
     private  CardLayout cardLayout;
     
@@ -47,6 +48,19 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
         siapkanForm();
         
+    }
+    @Override
+    public void refreshData() {
+        panelTabel.loadTable();
+    }
+    
+    private void refreshMain() {
+        java.awt.Window window =
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof FrameMain1) {
+            ((FrameMain1) window).refreshSemuaPanel();
+        }
     }
     
      private void siapkanForm() {
@@ -783,6 +797,7 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         if (kembali.ubah()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
             bersihForm();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
         }
@@ -796,6 +811,18 @@ public class panelPgbKolektif extends javax.swing.JPanel {
 
     private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
         // TODO add your handling code here:
+         if (kelasTerpilih == null) {
+        JOptionPane.showMessageDialog(this, "Pilih kelas dulu!");
+        return;
+        }
+
+        // Memuat daftar siswa berdasarkan kelas yang dipilih
+        panelSiswa.muatSiswa(
+            kelasTerpilih.getId_kelas(),
+            kelasTerpilih.getNama_kelas()
+        );
+
+        // Menampilkan halaman daftar siswa
         cardLayout.show(panelUtama, "daftarSiswaPgb");
 
     }//GEN-LAST:event_jLabel16MouseClicked
@@ -833,11 +860,20 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         }
 
         int berhasil = 0;
+
         for (int i = 0; i < daftarSiswa.size(); i++) {
             modelPengembalianKolektif kembali = new modelPengembalianKolektif();
+
             kembali.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
-            
-        }       
+
+            // Proses menyimpan data pengembalian 
+        }
+
+        // Setelah proses simpan selesai dan berhasil:
+        if (berhasil > 0) {
+            bersihForm();
+            refreshMain();  
+        }
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
@@ -860,6 +896,7 @@ public class panelPgbKolektif extends javax.swing.JPanel {
         if (kembali.hapus()) {
             JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
             bersihForm();
+            refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
         }

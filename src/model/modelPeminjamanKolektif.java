@@ -139,30 +139,32 @@ public class modelPeminjamanKolektif {
     // Method ubah()
     public boolean ubah() {
         String sql = "UPDATE peminjaman_kolektif SET "
-                + "id_peminjaman = ?, tgl_pinjam = ?, tgl_jatuh_tempo = ?, "
-                + "periode = ?, semester = ?, status = ?, id_siswa = ?, id_user = ? "
+                + "tgl_pinjam = ?, tgl_jatuh_tempo = ?, "
+                + "periode = ?, semester = ?, status = ?, "
+                + "id_siswa = ?, id_user = ? "
                 + "WHERE id_peminjaman = ?";
-        
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, idPeminjaman);
-            ps.setString(2, tglPinjam);
-            ps.setString(3, tglJatuhTempo);
-            ps.setString(4, periode);
-            ps.setString(5, semester);
-            ps.setString(6, status);
-            ps.setString(7, idSiswa);
-            ps.setString(8, idUser);
-            
+
+            ps.setString(1, tglPinjam);
+            ps.setString(2, tglJatuhTempo);
+            ps.setString(3, periode);
+            ps.setString(4, semester);
+            ps.setString(5, status);
+            ps.setString(6, idSiswa);
+            ps.setString(7, idUser);
+            ps.setString(8, idPeminjaman);
+
             return ps.executeUpdate() > 0;
+
         } catch (SQLException e) {
-             e.printStackTrace();
-             javax.swing.JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            e.printStackTrace();
+            javax.swing.JOptionPane.showMessageDialog(null,
+                    "Error: " + e.getMessage());
             return false;
         }
-        
     }
     
     // Method hapus()
@@ -286,5 +288,65 @@ public class modelPeminjamanKolektif {
             System.out.println("Gagal menampilkan ringkasan buku: " + e.getMessage());
         }
         return daftar;
+        }
+    
+    public List<String[]> tampilLengkap(String kata) {
+        List<String[]> daftar = new ArrayList<>();
+
+            String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
+                    + "p.tgl_jatuh_tempo, p.periode, p.semester, "
+                    + "p.status, p.id_siswa, p.id_user, "
+                    + "s.nama_siswa, k.nama_kelas, "
+                    + "COALESCE(SUM(d.jumlah), 0) AS jumlah_buku "
+                    + "FROM peminjaman_kolektif p "
+                    + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                    + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                    + "LEFT JOIN detail_peminjaman_kolektif d "
+                    + "ON p.id_peminjaman = d.id_peminjaman "
+                    + "WHERE s.nama_siswa LIKE ? "
+                    + "OR k.nama_kelas LIKE ? "
+                    + "OR p.periode LIKE ? "
+                    + "OR p.semester LIKE ? "
+                    + "OR p.status LIKE ? "
+                    + "GROUP BY p.id_peminjaman, p.tgl_pinjam, "
+                    + "p.tgl_jatuh_tempo, p.periode, p.semester, "
+                    + "p.status, p.id_siswa, p.id_user, "
+                    + "s.nama_siswa, k.nama_kelas "
+                    + "ORDER BY p.tgl_pinjam DESC";
+
+            try {
+                Connection conn = koneksi.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+
+                for (int i = 1; i <= 5; i++) {
+                    ps.setString(i, "%" + kata + "%");
+                }
+
+                ResultSet rs = ps.executeQuery();
+
+                while (rs.next()) {
+                    String[] baris = {
+                        rs.getString("id_peminjaman"), 
+                        rs.getString("tgl_pinjam"),    
+                        rs.getString("tgl_jatuh_tempo"), 
+                        rs.getString("periode"),       
+                        rs.getString("semester"),      
+                        rs.getString("status"),        
+                        rs.getString("id_siswa"),      
+                        rs.getString("id_user"),       
+                        rs.getString("nama_siswa"),    
+                        rs.getString("nama_kelas"),    
+                        rs.getString("jumlah_buku")    
+                    };
+
+                    daftar.add(baris);
+                }
+
+            } catch (SQLException e) {
+                System.out.println("Gagal menampilkan peminjaman kolektif: "
+                        + e.getMessage());
+            }
+
+            return daftar;
         }
 }
