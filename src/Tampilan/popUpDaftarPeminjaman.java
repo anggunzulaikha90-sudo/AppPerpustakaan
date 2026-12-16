@@ -36,13 +36,13 @@ public class popUpDaftarPeminjaman extends javax.swing.JPanel {
         loadTable("");
     }
 
-    public void loadTable(String kata) {
-        DefaultTableModel tabel = new DefaultTableModel() {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+   public void loadTable(String kata) {
+    DefaultTableModel tabel = new DefaultTableModel() {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
 
         tabel.addColumn("ID Peminjaman");
         tabel.addColumn("Nama Siswa");
@@ -53,12 +53,10 @@ public class popUpDaftarPeminjaman extends javax.swing.JPanel {
         tabel.addColumn("Status");
         tabel.addColumn("ID Siswa");
 
-        List<String[]> daftar = new modelPeminjamanMandiri().tampilLengkap(kata);
+        List<String[]> daftar =
+                new modelPeminjamanMandiri().tampilLengkap(kata);
 
-        for (int i = 0; i < daftar.size(); i++) {
-            String[] d = daftar.get(i);
-
-            // d[7] adalah jumlah buku dari hasil query
+        for (String[] d : daftar) {
             Object[] baris = {
                 d[0], // ID Peminjaman
                 d[5], // Nama Siswa

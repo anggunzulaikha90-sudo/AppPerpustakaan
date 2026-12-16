@@ -27,6 +27,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
      */
     public panelTambahSiswa() {
         initComponents();
+        
+        cStatus.removeAllItems();
+        cStatus.addItem("Aktif");
+        cStatus.addItem("Tidak Aktif");
+        
         modelKelas.loadComboKelas(cKelas, mapKelas); 
         loadTable();
         reset();
@@ -55,44 +60,41 @@ public class panelTambahSiswa extends javax.swing.JPanel
     }
     
     private void loadTable() {
-        DefaultTableModel model = new DefaultTableModel();
+    DefaultTableModel model = new DefaultTableModel() {
+        @Override
+        public boolean isCellEditable(int baris, int kolom) {
+            return false;
+        }
+    };
 
         model.addColumn("ID Siswa");
         model.addColumn("Nama Siswa");
         model.addColumn("Kelas");
+        model.addColumn("Status");
 
-        String sql =
-            "SELECT s.id_siswa, s.nama_siswa, " +
-            "CONCAT_WS(' ', NULLIF(TRIM(k.tingkat), ''), " +
-            "NULLIF(TRIM(k.nama_kelas), '')) AS label_kelas " +
-            "FROM siswa s LEFT JOIN kelas k " +
-            "ON s.id_kelas = k.id_kelas " +
-            "ORDER BY s.nama_siswa";
+        List<String[]> daftar = new modelSiswa().tampilSemuaSiswa();
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        for (String[] d : daftar) {
+            String kelas = d[2];
+            String status = d[3];
 
-            while (rs.next()) {
-                String kelas = rs.getString("label_kelas");
-
-                if (kelas == null || kelas.trim().isEmpty()) {
-                    kelas = "-";
-                }
-
-                model.addRow(new Object[]{
-                    rs.getString("id_siswa"),
-                    rs.getString("nama_siswa"),
-                    kelas
-                });
+            if (kelas == null || kelas.trim().isEmpty()) {
+                kelas = "-";
             }
 
-            tSiswa.setModel(model);
+            if (status == null || status.trim().isEmpty()) {
+                status = "-";
+            }
 
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this,
-                "Gagal menampilkan siswa: " + e.getMessage());
+            model.addRow(new Object[]{
+                d[0],
+                d[1],
+                kelas,
+                status
+            });
         }
+
+        tSiswa.setModel(model);
     }
 
     
@@ -102,6 +104,10 @@ public class panelTambahSiswa extends javax.swing.JPanel
 
         if (cKelas.getItemCount() > 0) {
             cKelas.setSelectedIndex(0);
+        }
+
+        if (cStatus.getItemCount() > 0) {
+        cStatus.setSelectedIndex(0);
         }
 
         tSiswa.clearSelection();
@@ -131,6 +137,9 @@ public class panelTambahSiswa extends javax.swing.JPanel
         jLabel5 = new javax.swing.JLabel();
         panelCustom12 = new custom.PanelCustom();
         tNama = new javax.swing.JTextField();
+        panelCustom19 = new custom.PanelCustom();
+        cStatus = new javax.swing.JComboBox<>();
+        jLabel6 = new javax.swing.JLabel();
         panelCustom1 = new custom.PanelCustom();
         panelCustom3 = new custom.PanelCustom();
         jLabel3 = new javax.swing.JLabel();
@@ -197,7 +206,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
         panelCustom6.add(panelCustom2, java.awt.BorderLayout.PAGE_START);
 
         panelCustom5.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom5.setPreferredSize(new java.awt.Dimension(300, 150));
+        panelCustom5.setPreferredSize(new java.awt.Dimension(300, 120));
         panelCustom5.setRoundBottomLeft(30);
         panelCustom5.setRoundBottomRight(30);
 
@@ -248,6 +257,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
         panelCustom5Layout.setVerticalGroup(
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom5Layout.createSequentialGroup()
+                .addGap(14, 14, 14)
                 .addGroup(panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(bTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -255,7 +265,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
                 .addGroup(panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(bBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(bUbah, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 60, Short.MAX_VALUE))
+                .addContainerGap(16, Short.MAX_VALUE))
         );
 
         panelCustom6.add(panelCustom5, java.awt.BorderLayout.PAGE_END);
@@ -273,7 +283,6 @@ public class panelTambahSiswa extends javax.swing.JPanel
         panelCustom10.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom10.setStrokeWidth(1);
 
-        cKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom10Layout = new javax.swing.GroupLayout(panelCustom10);
@@ -322,6 +331,35 @@ public class panelTambahSiswa extends javax.swing.JPanel
                 .addContainerGap())
         );
 
+        panelCustom19.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom19.setRoundBottomLeft(20);
+        panelCustom19.setRoundBottomRight(20);
+        panelCustom19.setRoundTopLeft(20);
+        panelCustom19.setRoundTopRight(20);
+        panelCustom19.setStrokeColor(new java.awt.Color(204, 204, 204));
+        panelCustom19.setStrokeWidth(1);
+
+        cStatus.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+
+        javax.swing.GroupLayout panelCustom19Layout = new javax.swing.GroupLayout(panelCustom19);
+        panelCustom19.setLayout(panelCustom19Layout);
+        panelCustom19Layout.setHorizontalGroup(
+            panelCustom19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom19Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(cStatus, 0, 254, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        panelCustom19Layout.setVerticalGroup(
+            panelCustom19Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom19Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(cStatus, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
+        jLabel6.setText("Status");
+
         javax.swing.GroupLayout panelCustom7Layout = new javax.swing.GroupLayout(panelCustom7);
         panelCustom7.setLayout(panelCustom7Layout);
         panelCustom7Layout.setHorizontalGroup(
@@ -332,7 +370,9 @@ public class panelTambahSiswa extends javax.swing.JPanel
                     .addComponent(jLabel4)
                     .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel5)
-                    .addComponent(panelCustom12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(panelCustom12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(panelCustom19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel6))
                 .addContainerGap(20, Short.MAX_VALUE))
         );
         panelCustom7Layout.setVerticalGroup(
@@ -345,7 +385,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
                 .addComponent(jLabel4)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 58, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel6)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(panelCustom19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         panelCustom6.add(panelCustom7, java.awt.BorderLayout.CENTER);
@@ -524,6 +568,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tSiswaMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tSiswa);
 
         panelCustom17.add(jScrollPane2, "card2");
@@ -566,6 +615,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
             return;
         }
 
+        if (cStatus.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Pilih status siswa terlebih dahulu!");
+            return;
+        }
+
         String label = cKelas.getSelectedItem().toString();
         String idKelas = mapKelas.get(label);
 
@@ -574,22 +628,20 @@ public class panelTambahSiswa extends javax.swing.JPanel
             return;
         }
 
+        String status = cStatus.getSelectedItem().toString();
+
         modelSiswa siswa = new modelSiswa();
         siswa.setIdSiswa(id);
         siswa.setNamaSiswa(nama);
         siswa.setIdKelas(idKelas);
-        siswa.setStatus("Aktif");
+        siswa.setStatus(status);
 
         if (siswa.ubah()) {
             JOptionPane.showMessageDialog(this, "Data siswa berhasil diubah!");
 
             reset();
+            loadTable();
             refreshMain();
-
-            if (cKelas.getItemCount() > 0) {
-                cKelas.setSelectedIndex(0);
-            }
-             loadTable();
         } else {
             JOptionPane.showMessageDialog(this, "Data siswa gagal diubah!");
         }
@@ -601,7 +653,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
 
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
-        String nama = tNama.getText().trim();
+         String nama = tNama.getText().trim();
 
         if (nama.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Nama siswa harus diisi!");
@@ -614,6 +666,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
             return;
         }
 
+        if (cStatus.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Pilih status siswa terlebih dahulu!");
+            return;
+        }
+
         String label = cKelas.getSelectedItem().toString();
         String idKelas = mapKelas.get(label);
 
@@ -622,16 +679,19 @@ public class panelTambahSiswa extends javax.swing.JPanel
             return;
         }
 
+        String status = cStatus.getSelectedItem().toString();
+
         modelSiswa siswa = new modelSiswa();
         siswa.setIdSiswa();
         siswa.setNamaSiswa(nama);
         siswa.setIdKelas(idKelas);
-        siswa.setStatus("Aktif");
+        siswa.setStatus(status);
 
         if (siswa.tambah()) {
             JOptionPane.showMessageDialog(this, "Data siswa berhasil ditambahkan!");
 
             reset();
+            loadTable();
             refreshMain();
         } else {
             JOptionPane.showMessageDialog(this, "Data siswa gagal ditambahkan!");
@@ -646,6 +706,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
          String id = tID.getText().trim();
+         System.out.println("ID siswa yang akan dihapus: " + id);
 
         if (id.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Pilih data siswa terlebih dahulu!");
@@ -667,12 +728,34 @@ public class panelTambahSiswa extends javax.swing.JPanel
                 JOptionPane.showMessageDialog(this, "Data siswa berhasil dihapus!");
 
                 reset();
+                loadTable();
                 refreshMain();
             } else {
                 JOptionPane.showMessageDialog(this, "Data siswa gagal dihapus!");
             }
         }
     }//GEN-LAST:event_bHapusActionPerformed
+
+    private void tSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tSiswaMouseClicked
+        // TODO add your handling code here:
+        int baris = tSiswa.getSelectedRow();
+
+        if (baris == -1) {
+            return;
+        }
+
+        int barisModel = tSiswa.convertRowIndexToModel(baris);
+
+        String id = tSiswa.getModel().getValueAt(barisModel, 0).toString();
+        String nama = tSiswa.getModel().getValueAt(barisModel, 1).toString();
+        String kelas = tSiswa.getModel().getValueAt(barisModel, 2).toString();
+        String status = tSiswa.getModel().getValueAt(barisModel, 3).toString();
+
+        tID.setText(id);
+        tNama.setText(nama);
+        cKelas.setSelectedItem(kelas);
+        cStatus.setSelectedItem(status);
+    }//GEN-LAST:event_tSiswaMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -682,10 +765,12 @@ public class panelTambahSiswa extends javax.swing.JPanel
     private custom.ButtonCustom bUbah;
     private javax.swing.JComboBox<String> cFilterKelas;
     private javax.swing.JComboBox<String> cKelas;
+    private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane2;
@@ -700,6 +785,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
     private custom.PanelCustom panelCustom16;
     private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom18;
+    private custom.PanelCustom panelCustom19;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;

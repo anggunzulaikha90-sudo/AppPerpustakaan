@@ -34,6 +34,7 @@ public class panelDashboard1 extends javax.swing.JPanel
     @Override
     public void refreshData() {
         loadTable();
+        tampilDashboard();
     }
     
     private void refreshMain() {

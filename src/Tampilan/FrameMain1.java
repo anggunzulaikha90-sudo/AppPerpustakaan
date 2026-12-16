@@ -834,6 +834,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSiswaActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bSiswa);
+        refreshSemuaPanel();
         cardLayout.show(panelUtama, "dataSiswa");
         
     }//GEN-LAST:event_bSiswaActionPerformed

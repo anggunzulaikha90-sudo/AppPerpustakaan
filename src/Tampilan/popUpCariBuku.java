@@ -26,6 +26,12 @@ public class popUpCariBuku extends javax.swing.JPanel {
         initComponents();
         siapkanTabel();
         tampilBuku("");
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+        @Override
+        public void keyReleased(java.awt.event.KeyEvent evt) {
+            tampilBuku(tCari.getText().trim());
+        }
+        });
     }
     
     public void muatUlang() {
@@ -57,11 +63,11 @@ public class popUpCariBuku extends javax.swing.JPanel {
         tBuku.setModel(tabel);
     }
 
-    private void tampilBuku(String kata) {
-        tabel.setRowCount(0);
+   private void tampilBuku(String kata) {
+    tabel.setRowCount(0);
 
         modelBuku buku = new modelBuku();
-        List<modelBuku> daftar = buku.cari(kata);
+        List<modelBuku> daftar = buku.cari(kata == null ? "" : kata.trim());
 
         for (int i = 0; i < daftar.size(); i++) {
             Object[] baris = {
@@ -69,6 +75,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
                 daftar.get(i).getJudul(),
                 daftar.get(i).getStok()
             };
+
             tabel.addRow(baris);
         }
     }

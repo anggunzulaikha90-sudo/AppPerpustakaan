@@ -25,6 +25,12 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         initComponents();
         siapkanTabel();
         tampilSiswa("");
+         tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+        @Override
+        public void keyReleased(java.awt.event.KeyEvent evt) {
+            tampilSiswa(tCari.getText().trim());
+        }
+        });
     }
 
         public void setInduk(panelPmjMandiri induk) {
@@ -49,23 +55,23 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
     }
 
     private void tampilSiswa(String kata) {
-        tabel.setRowCount(0);
+         tabel.setRowCount(0);
 
-        List<String[]> daftar = new modelSiswa().cariDenganKelas(kata);
+            List<String[]> daftar = new modelSiswa().cariDenganKelas(kata);
 
-        for (int i = 0; i < daftar.size(); i++) {
-            String[] d = daftar.get(i);
+            for (int i = 0; i < daftar.size(); i++) {
+                String[] d = daftar.get(i);
 
-            String kelasLengkap = d[3].concat(" ").concat(d[2]);
+                String kelasLengkap = d[2] + " " + d[3];
 
-            Object[] baris = {d[0], d[1], kelasLengkap};
-            tabel.addRow(baris);
-        }
+                Object[] baris = {d[0], d[1], kelasLengkap};
+                tabel.addRow(baris);
+            }
     }
 
     // dipanggil panel induk setiap panel ini dibuka
     public void muatUlang() {
-        lCari.setText("");
+        tCari.setText("");
         tampilSiswa("");
         tSiswa.clearSelection();
     }

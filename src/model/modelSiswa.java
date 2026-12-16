@@ -179,33 +179,33 @@ public class modelSiswa {
     }
     // untuk pencarian peminjaman mandiri
     public List<String[]> cariDenganKelas(String kata) {
-    List<String[]> daftar = new ArrayList<>();
-    String sql = "SELECT s.id_siswa, s.nama_siswa, k.tingkat, k.nama_kelas "
-                + "FROM siswa s JOIN kelas k ON s.id_kelas = k.id_kelas "
-                + "WHERE s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? "
-                + "OR k.tingkat LIKE ? "
-                + "ORDER BY s.nama_siswa ASC";
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
-        ps.setString(1, "%" + kata + "%");
-        ps.setString(2, "%" + kata + "%");
-        ps.setString(3, "%" + kata + "%");
-        ResultSet rs = ps.executeQuery();
-        while (rs.next()) {
-            String[] baris = {
-                rs.getString("id_siswa"),
-                rs.getString("nama_siswa"),
-                rs.getString("tingkat"),
-                rs.getString("nama_kelas")
-            };
-            daftar.add(baris);
+        List<String[]> daftar = new ArrayList<>();
+        String sql = "SELECT s.id_siswa, s.nama_siswa, k.tingkat, k.nama_kelas "
+                    + "FROM siswa s JOIN kelas k ON s.id_kelas = k.id_kelas "
+                    + "WHERE s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? "
+                    + "OR k.tingkat LIKE ? "
+                    + "ORDER BY s.nama_siswa ASC";
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, "%" + kata + "%");
+            ps.setString(2, "%" + kata + "%");
+            ps.setString(3, "%" + kata + "%");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id_siswa"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("tingkat"),
+                    rs.getString("nama_kelas")
+                };
+                daftar.add(baris);
+            }
+        } catch (SQLException e) {
+            System.out.println("Gagal mencari siswa: " + e.getMessage());
         }
-    } catch (SQLException e) {
-        System.out.println("Gagal mencari siswa: " + e.getMessage());
+        return daftar;
     }
-    return daftar;
-}
 
     // Method tampilSemua()
     public List<modelSiswa> tampilSemua() {
@@ -230,6 +230,43 @@ public class modelSiswa {
         } catch (SQLException e) {
             System.out.println("Gagal menampilkan siswa: " + e.getMessage());
         }
+        return daftar;
+    }
+    
+    public List<String[]> tampilSemuaSiswa() {
+    List<String[]> daftar = new ArrayList<>();
+
+        String sql =
+            "SELECT s.id_siswa, s.nama_siswa, s.status, " +
+            "CONCAT_WS(' ', NULLIF(TRIM(k.tingkat), ''), " +
+            "NULLIF(TRIM(k.nama_kelas), '')) AS label_kelas " +
+            "FROM siswa s LEFT JOIN kelas k " +
+            "ON s.id_kelas = k.id_kelas " +
+            "ORDER BY s.nama_siswa";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id_siswa"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("label_kelas"),
+                    rs.getString("status")
+                };
+
+                daftar.add(baris);
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan siswa: " + e.getMessage());
+        }
+
         return daftar;
     }
 }

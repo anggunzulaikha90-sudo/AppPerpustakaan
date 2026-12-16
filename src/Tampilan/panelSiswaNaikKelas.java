@@ -228,7 +228,6 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel
         panelCustom9.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom9.setStrokeWidth(1);
 
-        cKelasAsal.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelasAsal.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
@@ -258,7 +257,6 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel
         panelCustom10.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom10.setStrokeWidth(1);
 
-        cKelasTujuan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cKelasTujuan.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom10Layout = new javax.swing.GroupLayout(panelCustom10);
@@ -482,6 +480,11 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tKelas.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tKelasMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tKelas);
 
         panelCustom17.add(jScrollPane2, "card2");
@@ -548,6 +551,7 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel
                     jumlah + " siswa berhasil dinaikkan kelas!");
 
             reset();
+            loadTable();
             refreshMain();
 
             } else {
@@ -567,6 +571,10 @@ public class panelSiswaNaikKelas extends javax.swing.JPanel
         // TODO add your handling code here:
         reset();
     }//GEN-LAST:event_buttonCustom1ActionPerformed
+
+    private void tKelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tKelasMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tKelasMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
