@@ -78,7 +78,7 @@ public class panelPgbMandiri extends javax.swing.JPanel
                 return column == 2;
             }
         };
-
+        tabelDetailKembali = new javax.swing.JTable();
         tabelDetailKembali.setModel(modelDetailKembali);
         jScrollPane1.setViewportView(tabelDetailKembali);
         

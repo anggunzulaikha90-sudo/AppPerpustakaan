@@ -795,6 +795,13 @@ public class panelPmjMandiri extends javax.swing.JPanel
             return;
         }
 
+        // Pengembalian harus dilakukan melalui panel pengembalian.
+        if ("Dikembalikan".equals(cStatus.getSelectedItem().toString())) {
+            JOptionPane.showMessageDialog(this,
+                    "Status Dikembalikan harus diproses melalui panel pengembalian!");
+            return;
+        }
+
         if (!validasi()) {
             return;
         }
@@ -809,7 +816,14 @@ public class panelPmjMandiri extends javax.swing.JPanel
         }
 
         int totalBuku = 0;
+
         for (modelDetailPeminjamanMandiri detail : keranjang) {
+            if (detail.getJumlah() <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Jumlah buku harus lebih dari 0!");
+                return;
+            }
+
             totalBuku += detail.getJumlah();
         }
 
@@ -843,28 +857,35 @@ public class panelPmjMandiri extends javax.swing.JPanel
         modelDetailPeminjamanMandiri modelDetail =
                 new modelDetailPeminjamanMandiri();
 
-        // Ambil detail lama dari database
         ArrayList<modelDetailPeminjamanMandiri> detailLama =
                 new ArrayList<>(modelDetail.tampilSemua(idPinjam));
 
-        // Simpan detail yang masih ada dan perbarui jumlahnya
+        // Ubah jumlah detail lama atau tambahkan detail baru.
         for (modelDetailPeminjamanMandiri detail : keranjang) {
 
             if (detail.getIdDetail() != null
                     && !detail.getIdDetail().isEmpty()) {
 
-                if (!modelDetail.ubahJumlah(
-                        detail.getIdDetail(),
-                        detail.getJumlah())) {
+                for (modelDetailPeminjamanMandiri lama : detailLama) {
+                    if (lama.getIdDetail().equals(detail.getIdDetail())) {
 
-                    JOptionPane.showMessageDialog(this,
-                            "Gagal mengubah jumlah buku: "
-                            + detail.getKodeBuku());
-                    return;
+                        if (lama.getJumlah() != detail.getJumlah()) {
+                            if (!modelDetail.ubahJumlah(
+                                    detail.getIdDetail(),
+                                    detail.getJumlah())) {
+
+                                JOptionPane.showMessageDialog(this,
+                                        "Gagal mengubah jumlah buku: "
+                                        + detail.getKodeBuku());
+                                return;
+                            }
+                        }
+
+                        break;
+                    }
                 }
 
             } else {
-                // Buku baru yang ditambahkan ke keranjang
                 detail.setIdDetail();
                 detail.setIdPeminjaman(idPinjam);
                 detail.setStatusKembali(statusKembaliAwal);
@@ -878,7 +899,7 @@ public class panelPmjMandiri extends javax.swing.JPanel
             }
         }
 
-        // Hapus detail lama yang sudah dikeluarkan dari keranjang
+        // Hapus detail lama yang sudah tidak ada di keranjang.
         for (modelDetailPeminjamanMandiri lama : detailLama) {
             boolean masihAda = false;
 
@@ -892,8 +913,7 @@ public class panelPmjMandiri extends javax.swing.JPanel
             if (!masihAda) {
                 if (!modelDetail.hapusByIdDetail(lama.getIdDetail())) {
                     JOptionPane.showMessageDialog(this,
-                            "Gagal menghapus buku: "
-                            + lama.getKodeBuku());
+                            "Gagal menghapus buku: " + lama.getKodeBuku());
                     return;
                 }
             }
@@ -903,7 +923,6 @@ public class panelPmjMandiri extends javax.swing.JPanel
                 "Data peminjaman berhasil diubah!");
 
         bersihForm();
-        panelBuku.kosongkan();
         refreshMain();
         panelTabel.loadTable();
     
