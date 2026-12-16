@@ -44,6 +44,29 @@ public class panelDataKelas extends javax.swing.JPanel
         }
     }
     
+    void loadTable() {
+        DefaultTableModel tabel = new DefaultTableModel();
+
+        tabel.addColumn("ID Kelas");
+        tabel.addColumn("Tingkatan");
+        tabel.addColumn("Nama Kelas");
+        tabel.addColumn("ID Wali Kelas");
+
+        modelKelas kelas = new modelKelas();
+        List<modelKelas> daftar = kelas.tampilSemua();
+
+        for (modelKelas data : daftar) {
+            tabel.addRow(new Object[]{
+                data.getId_kelas(),
+                data.getTingkat(),
+                data.getNama_kelas(),
+                data.getId_guru()
+            });
+        }
+
+        tblKelas.setModel(tabel);
+    }
+    
     void loadWaliKelas() {
         cWaliKelas.removeAllItems();
         mapGuru.clear();
@@ -70,27 +93,6 @@ public class panelDataKelas extends javax.swing.JPanel
     loadWaliKelas();
     }
     
-    void loadTable() {
-        DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("ID Kelas");
-        tabel.addColumn("Nama Kelas");
-        tabel.addColumn("Tingkatan");
-        tabel.addColumn("ID Wali Kelas");
-
-        modelKelas kelas = new modelKelas();
-        List<modelKelas> daftar = kelas.tampilSemua();
-
-        for (int i = 0; i < daftar.size(); i++) {
-            String id = daftar.get(i).getId_kelas();
-            String nama = daftar.get(i).getNama_kelas();
-            String tingkat = daftar.get(i).getTingkat();
-            String idGuru = daftar.get(i).getId_guru();
-
-            Object[] baris = {id, nama, tingkat, idGuru};
-            tabel.addRow(baris);
-        }
-        tblKelas.setModel(tabel);
-    }
     
     void reset() {
         tId.setText("");
@@ -656,11 +658,11 @@ public class panelDataKelas extends javax.swing.JPanel
 
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
-        DefaultTableModel tabel = new DefaultTableModel();
+       DefaultTableModel tabel = new DefaultTableModel();
 
         tabel.addColumn("ID Kelas");
-        tabel.addColumn("Nama Kelas");
         tabel.addColumn("Tingkatan");
+        tabel.addColumn("Nama Kelas");
         tabel.addColumn("ID Wali Kelas");
 
         String keyword = tCari.getText().trim().toLowerCase();
@@ -670,22 +672,20 @@ public class panelDataKelas extends javax.swing.JPanel
 
         for (modelKelas data : daftar) {
             String id = data.getId_kelas();
-            String nama = data.getNama_kelas();
             String tingkat = data.getTingkat();
+            String nama = data.getNama_kelas();
             String idGuru = data.getId_guru();
 
-            if ((id != null && id.toLowerCase().contains(keyword)) ||
-                (nama != null && nama.toLowerCase().contains(keyword)) ||
-                (tingkat != null && tingkat.toLowerCase().contains(keyword))) {
+            if ((id != null && id.toLowerCase().contains(keyword))
+                    || (tingkat != null && tingkat.toLowerCase().contains(keyword))
+                    || (nama != null && nama.toLowerCase().contains(keyword))) {
 
-                Object[] baris = {
-                    id == null ? "" : id,
-                    nama == null ? "" : nama,
-                    tingkat == null ? "" : tingkat,
-                    idGuru == null ? "" : idGuru
-                };
-
-                tabel.addRow(baris);
+                tabel.addRow(new Object[]{
+                    id,
+                    tingkat,
+                    nama,
+                    idGuru
+                });
             }
         }
 
@@ -726,8 +726,8 @@ public class panelDataKelas extends javax.swing.JPanel
 
         modelKelas kelas = new modelKelas(
             id,
-            nama,
             cTingkatan.getSelectedItem().toString(),
+            nama,
             idGuru
         );
 
@@ -769,8 +769,8 @@ public class panelDataKelas extends javax.swing.JPanel
 
         modelKelas kelas = new modelKelas(
             id,
-            nama,
             cTingkatan.getSelectedItem().toString(),
+            nama,
             idGuru
         );
 
@@ -841,14 +841,14 @@ public class panelDataKelas extends javax.swing.JPanel
             return;
         }
 
-        String id = String.valueOf(tblKelas.getValueAt(baris, 0));
-        String nama = String.valueOf(tblKelas.getValueAt(baris, 1));
-        String tingkat = String.valueOf(tblKelas.getValueAt(baris, 2));
-        String idGuru = String.valueOf(tblKelas.getValueAt(baris, 3));
+        String id = tblKelas.getValueAt(baris, 0).toString();
+        String tingkat = tblKelas.getValueAt(baris, 1).toString();
+        String nama = tblKelas.getValueAt(baris, 2).toString();
+        String idGuru = tblKelas.getValueAt(baris, 3).toString();
 
         tId.setText(id);
-        tNamaKelas.setText(nama);
         cTingkatan.setSelectedItem(tingkat);
+        tNamaKelas.setText(nama);
 
         for (Map.Entry<String, String> entry : mapGuru.entrySet()) {
             if (entry.getValue().equals(idGuru)) {

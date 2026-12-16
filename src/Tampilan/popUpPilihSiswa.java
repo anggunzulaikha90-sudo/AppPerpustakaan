@@ -50,10 +50,15 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
 
     private void tampilSiswa(String kata) {
         tabel.setRowCount(0);
+
         List<String[]> daftar = new modelSiswa().cariDenganKelas(kata);
+
         for (int i = 0; i < daftar.size(); i++) {
-            String[] d = daftar.get(i);   // [0] id [1] nama [2] kelas
-            Object[] baris = {d[0], d[1], d[2]};
+            String[] d = daftar.get(i);
+
+            String kelasLengkap = d[3].concat(" ").concat(d[2]);
+
+            Object[] baris = {d[0], d[1], kelasLengkap};
             tabel.addRow(baris);
         }
     }

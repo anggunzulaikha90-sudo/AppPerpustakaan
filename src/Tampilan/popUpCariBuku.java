@@ -446,7 +446,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
     private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked
         // TODO add your handling code here:
         if (induk != null) {
-        induk.kembaliKeTabel(); 
+            induk.kembaliDariBuku();
         }
     }//GEN-LAST:event_jLabel1MouseClicked
 
@@ -475,6 +475,22 @@ public class popUpCariBuku extends javax.swing.JPanel {
             return;
         }
         
+        int totalBuku = 0;
+
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (!keranjang.get(i).getKodeBuku().equals(kode)) {
+                totalBuku += keranjang.get(i).getJumlah();
+            }
+        }
+
+        int maksimal = induk.getMaksBukuMandiri();
+
+        if (totalBuku + jumlah > maksimal) {
+            JOptionPane.showMessageDialog(this,
+                    "Maksimal " + maksimal + " buku! Total buku di keranjang: "
+                    + (totalBuku + jumlah));
+            return;
+        }
         boolean sudahAda = false;
         for (int i = 0; i < keranjang.size(); i++) {
             if (keranjang.get(i).getKodeBuku().equals(kode)) {
@@ -485,8 +501,10 @@ public class popUpCariBuku extends javax.swing.JPanel {
         if (!sudahAda) {
             keranjang.add(new modelDetailPeminjamanMandiri(kode, jumlah));
         }
-        JOptionPane.showMessageDialog(this, "Ditambahkan ke keranjang");
         
+        if (induk != null) {
+        induk.refreshBukuTerpilih();
+        }
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
@@ -510,16 +528,11 @@ public class popUpCariBuku extends javax.swing.JPanel {
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
-        String kode = tKodeBuku.getText().trim();
-        for (int i = 0; i < keranjang.size(); i++) {
-            if (keranjang.get(i).getKodeBuku().equals(kode)) {
-                keranjang.remove(i);
-                break;
-            }
+        if (induk != null) {
+        induk.hapusBukuTerpilih();
         }
-        tKodeBuku.setText("");
-        tJumlah.setText("");
     
+
     }//GEN-LAST:event_bHapusActionPerformed
 
 

@@ -18,7 +18,7 @@ import java.util.UUID;
  * @author ANGGUN Z
  */
 public class modelDetailPeminjamanMandiri {
-    private String idDetail, kodeBuku, idPeminjaman, statusKembali;
+    private String idDetail, kodeBuku, idPeminjaman, statusKembali; 
     private int jumlah;
 
     public modelDetailPeminjamanMandiri() {
@@ -151,17 +151,44 @@ public class modelDetailPeminjamanMandiri {
         }
     }
     
+    public String cariNamaBuku(String kodeBuku) {
+        String namaBuku = "";
+
+        String sql = "SELECT judul FROM buku WHERE kode_buku = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, kodeBuku);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                namaBuku = rs.getString("judul");
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return namaBuku;
+    }
+    
     public List<String> daftarBuku(String idPeminjaman) {
         List<String> daftar = new ArrayList<>();
-        String sql = "SELECT kode_buku, jumlah FROM detail_peminjaman_mandiri "
-                + "WHERE id_peminjaman = ? ORDER BY kode_buku ASC";
+        String sql = "SELECT b.nama_buku, d.jumlah "
+        + "FROM detail_peminjaman_mandiri d "
+        + "JOIN buku b ON d.kode_buku = b.kode_buku "
+        + "WHERE d.id_peminjaman = ? "
+        + "ORDER BY b.nama_buku ASC";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idPeminjaman);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
-                daftar.add(rs.getString("kode_buku") + "  x" + rs.getInt("jumlah"));
+                daftar.add(rs.getString("nama_buku") + "  x" + rs.getInt("jumlah")
+    );
             }
         } catch (SQLException e) {
             System.out.println("Gagal menampilkan buku: " + e.getMessage());

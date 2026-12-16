@@ -23,9 +23,25 @@ import javax.swing.JPanel;
 public class FrameMain1 extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameMain1.class.getName());
-
-     private  CardLayout cardLayout;
-     private panelDataKelas dataKelas;
+    
+    private  CardLayout cardLayout;
+    private panelDashboard1 dashboard;
+    private panelDataGuru dataGuru;
+    private panelDataKelas dataKelas;
+    private panelDataMasterSiswa dataSiswa;
+    private panelTambahSiswa tambahSiswa;
+    private panelDataKategori dataKategori;
+    private panelDataBuku dataBuku;
+    private panelPmjKolektif pmjKolektif;
+    private panelPmjMandiri pmjMandiri;
+    private panelPgbMandiri pgbMandiri;
+    private panelPgbKolektif pgbKolektif;
+    private panelLaporanDataMaster laporanDataMaster;
+    private panelLaporanPeminjaman laporanPeminjaman;
+    private panelLaporanPengembalian laporanPengembalian;
+    private panelAkunPengguna akunPengguna;
+    private PanelRiwayat riwayat;
+    private panelKelolaPinjam kelolaPinjam;
     
      private List<JPanel> daftarPanel = new ArrayList<>();
     /**
@@ -33,6 +49,9 @@ public class FrameMain1 extends javax.swing.JFrame {
      */
     public FrameMain1() {
         initComponents();
+        
+        cardLayout = (CardLayout) panelUtama.getLayout();
+        
         inisiasiPanel();
         setActiveMenu(bDashboard1);
         cardLayout.show(panelUtama, "dashboard");
@@ -43,9 +62,10 @@ public class FrameMain1 extends javax.swing.JFrame {
     
     
     private void tambahPanel(JPanel panel, String nama) {
-    daftarPanel.add(panel);
-    panelUtama.add(panel, nama);
+        daftarPanel.add(panel);
+        panelUtama.add(panel, nama);
     }
+    
 
     public void refreshSemuaPanel() {
          for (JPanel panel : daftarPanel) {
@@ -56,47 +76,76 @@ public class FrameMain1 extends javax.swing.JFrame {
     }
 
     void setActiveMenu(JButton active) {
-    JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
-        bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
-        bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat, bKelolaPinjam};
-    
+        JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
+            bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
+            bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat, bKelolaPinjam};
 
-    java.awt.Color kuning = new java.awt.Color(255, 233, 168);
-    java.awt.Color krem   = new java.awt.Color(255, 246, 214);
 
-    
-    for (JButton b : menu) {
-        boolean aktif = (b == active);
-        
-        b.setBackground(aktif ? krem : kuning);
-        b.repaint();
+        java.awt.Color kuning = new java.awt.Color(255, 233, 168);
+        java.awt.Color krem   = new java.awt.Color(255, 246, 214);
+
+
+        for (JButton b : menu) {
+            boolean aktif = (b == active);
+
+            b.setBackground(aktif ? krem : kuning);
+            b.repaint();
+        }
+
+
     }
     
+    private void inisiasiPanel() {
+        dashboard = new panelDashboard1();
+        tambahPanel(dashboard, "dashboard");
 
-}
-    
-    void inisiasiPanel(){
-        cardLayout = (CardLayout) panelUtama.getLayout();
-
-        tambahPanel(new panelDashboard1(), "dashboard");
-        tambahPanel(new panelDataGuru(), "Guru");
+        dataGuru = new panelDataGuru();
+        tambahPanel(dataGuru, "dataGuru");
 
         dataKelas = new panelDataKelas();
-        tambahPanel(dataKelas, "kelas");
+        tambahPanel(dataKelas, "dataKelas");
 
-        tambahPanel(new panelDataMasterSiswa(), "DataMasterSiswa");
-        tambahPanel(new panelDataKategori(), "kategori");
-        tambahPanel(new panelDataBuku(), "buku");
-        tambahPanel(new panelPmjKolektif(), "pmjKolektif");
-        tambahPanel(new panelPmjMandiri(), "pmjMandiri");
-        tambahPanel(new panelPgbMandiri(), "pgbMandiri");
-        tambahPanel(new panelPgbKolektif(), "pgbKolektif");
-        tambahPanel(new panelLaporanDataMaster(), "laporanDataMaster");
-        tambahPanel(new panelLaporanPeminjaman(), "laporanPeminjaman");
-        tambahPanel(new panelLaporanPengembalian(), "laporanPengembalian");
-        tambahPanel(new panelAkunPengguna(), "akunPengguna");
-        tambahPanel(new PanelRiwayat(), "riwayat");
-        tambahPanel(new panelKelolaPinjam(), "KelolaWaktu");
+        dataSiswa = new panelDataMasterSiswa();
+        tambahPanel(dataSiswa, "dataSiswa");
+        
+        tambahSiswa = new panelTambahSiswa();
+        tambahPanel(tambahSiswa, "tambahSiswa");
+
+        dataKategori = new panelDataKategori();
+        tambahPanel(dataKategori, "dataKategori");
+
+        dataBuku = new panelDataBuku();
+        tambahPanel(dataBuku, "dataBuku");
+
+        pmjKolektif = new panelPmjKolektif();
+        tambahPanel(pmjKolektif, "pmjKolektif");
+
+        pmjMandiri = new panelPmjMandiri();
+        tambahPanel(pmjMandiri, "pmjMandiri");
+
+        pgbMandiri = new panelPgbMandiri();
+        tambahPanel(pgbMandiri, "pgbMandiri");
+
+        pgbKolektif = new panelPgbKolektif();
+        tambahPanel(pgbKolektif, "pgbKolektif");
+
+        laporanDataMaster = new panelLaporanDataMaster();
+        tambahPanel(laporanDataMaster, "laporanDataMaster");
+
+        laporanPeminjaman = new panelLaporanPeminjaman();
+        tambahPanel(laporanPeminjaman, "laporanPeminjaman");
+
+        laporanPengembalian = new panelLaporanPengembalian();
+        tambahPanel(laporanPengembalian, "laporanPengembalian");
+
+        akunPengguna = new panelAkunPengguna();
+        tambahPanel(akunPengguna, "akunPengguna");
+
+        riwayat = new PanelRiwayat();
+        tambahPanel(riwayat, "riwayat");
+
+        kelolaPinjam = new panelKelolaPinjam();
+        tambahPanel(kelolaPinjam, "kelolaPinjam");
     }
 
     
@@ -785,20 +834,20 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSiswaActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bSiswa);
-        cardLayout.show(panelUtama, "DataMasterSiswa");
+        cardLayout.show(panelUtama, "dataSiswa");
         
     }//GEN-LAST:event_bSiswaActionPerformed
 
     private void bKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKategoriActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bKategori);
-        cardLayout.show(panelUtama, "kategori");
+        cardLayout.show(panelUtama, "dataKategori");
     }//GEN-LAST:event_bKategoriActionPerformed
 
     private void bBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBukuActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bBuku);
-        cardLayout.show(panelUtama, "buku");
+         cardLayout.show(panelUtama, "dataBuku");
     }//GEN-LAST:event_bBukuActionPerformed
 
     private void bDataMaster2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bDataMaster2ActionPerformed
@@ -818,7 +867,8 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuruActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bGuru);
-        cardLayout.show(panelUtama, "Guru");
+        cardLayout.show(panelUtama, "dataGuru");
+
         
     }//GEN-LAST:event_bGuruActionPerformed
 
@@ -864,7 +914,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
         setActiveMenu(bKelas);
         dataKelas.refreshWaliKelas();
-        cardLayout.show(panelUtama, "kelas");
+        cardLayout.show(panelUtama, "dataKelas");
     }//GEN-LAST:event_bKelasActionPerformed
 
     private void bPmjMandiriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPmjMandiriActionPerformed
@@ -892,7 +942,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bKelolaPinjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelolaPinjamActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bKelolaPinjam);
-        cardLayout.show(panelUtama, "KelolaWaktu");
+        cardLayout.show(panelUtama, "kelolaPinjam");
     }//GEN-LAST:event_bKelolaPinjamActionPerformed
 
     private void bRiwayatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bRiwayatActionPerformed

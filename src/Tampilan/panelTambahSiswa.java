@@ -35,6 +35,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
     @Override
     public void refreshData() {
         loadTable();
+        refreshNamaKelas();
     }
 
     private void refreshMain() {
@@ -46,6 +47,12 @@ public class panelTambahSiswa extends javax.swing.JPanel
         }
     }
     
+    public void refreshNamaKelas() {
+        cKelas.removeAllItems();
+        mapKelas.clear();
+
+        modelKelas.loadComboKelas(cKelas, mapKelas);
+    }
     
     private void loadTable() {
         DefaultTableModel model = new DefaultTableModel();

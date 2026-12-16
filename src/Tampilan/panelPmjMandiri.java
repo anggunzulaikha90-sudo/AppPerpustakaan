@@ -61,9 +61,12 @@ public class panelPmjMandiri extends javax.swing.JPanel
     @Override
     public void refreshData() {
         panelTabel.muatUlang();
+        panelBuku.muatUlang();
+        panelSiswa.muatUlang();
+        refreshBukuTerpilih();
     }
 
-    private void refreshMain() {
+    public void refreshMain() {
         java.awt.Window window =
                 javax.swing.SwingUtilities.getWindowAncestor(this);
 
@@ -116,7 +119,9 @@ public class panelPmjMandiri extends javax.swing.JPanel
         kosongkanKartu();
     }
 
-    
+    public int getMaksBukuMandiri() {
+    return pengaturan.getMaksBukuMandiri();
+    }
 
     // tanggal pinjam = hari ini, jatuh tempo = hari ini + maksimal hari (pengaturan mandiri)
     private void setTanggalOtomatis() {
@@ -184,15 +189,42 @@ public class panelPmjMandiri extends javax.swing.JPanel
     
 
     // tampilkan isi keranjang di daftar "Buku terpilih": satu baris per buku, contoh "B001  x2"
-    private void refreshBukuTerpilih() {
-        modelBuku.clear();
-        ArrayList<modelDetailPeminjamanMandiri> keranjang = panelBuku.getKeranjang();
+    public void refreshBukuTerpilih() {
+            modelBuku.clear();
+
+        ArrayList<modelDetailPeminjamanMandiri> keranjang =
+                panelBuku.getKeranjang();
+
+        modelDetailPeminjamanMandiri model =
+                new modelDetailPeminjamanMandiri();
+
         for (int i = 0; i < keranjang.size(); i++) {
-            modelBuku.addElement(keranjang.get(i).getKodeBuku()
-                    + "  x" + keranjang.get(i).getJumlah());
+            String namaBuku = model.cariNamaBuku(
+                    keranjang.get(i).getKodeBuku()
+            );
+
+            modelBuku.addElement(
+                    namaBuku + "  x" + keranjang.get(i).getJumlah()
+            );
         }
     }
+ 
+    public void hapusBukuTerpilih() {
+    int index = listBuku.getAnchorSelectionIndex();
 
+    if (index == -1) {
+        JOptionPane.showMessageDialog(this, "Pilih buku yang ingin dihapus!");
+        return;
+    }
+
+    ArrayList<modelDetailPeminjamanMandiri> keranjang =
+            panelBuku.getKeranjang();
+
+    if (index < keranjang.size()) {
+        keranjang.remove(index);
+        refreshBukuTerpilih();
+    }
+}
     // dua huruf pertama nama untuk avatar
     private String inisial(String nama) {
         String bersih = nama.trim();
@@ -201,6 +233,8 @@ public class panelPmjMandiri extends javax.swing.JPanel
         }
         return bersih.substring(0, Math.min(2, bersih.length())).toUpperCase();
     }
+    
+    
 
     private boolean validasi() {
         pengaturan.muat();   // ambil batas terbaru dari database
@@ -962,16 +996,7 @@ public class panelPmjMandiri extends javax.swing.JPanel
             return;
         }
 
-        // total buku tidak boleh melebihi batas jumlah pinjaman mandiri
-        int totalBuku = 0;
-        for (int j = 0; j < keranjang.size(); j++) {
-            totalBuku = totalBuku + keranjang.get(j).getJumlah();
-        }
-        if (totalBuku > pengaturan.getMaksBukuMandiri()) {
-            JOptionPane.showMessageDialog(this, "Maksimal " + pengaturan.getMaksBukuMandiri()
-                    + " buku! Buku di keranjang: " + totalBuku);
-            return;
-        }
+        
 
         String idPinjam = UUID.randomUUID().toString();
         modelPeminjamanMandiri pinjam = new modelPeminjamanMandiri(
