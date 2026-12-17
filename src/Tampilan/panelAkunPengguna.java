@@ -1,11 +1,11 @@
 package Tampilan;
 
 
+import java.util.List;
 
-import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.UUID;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 import model.modelAkunPengguna;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -18,276 +18,19 @@ import model.modelAkunPengguna;
  */
 public class panelAkunPengguna extends javax.swing.JPanel {
     
-
-
-    private final modelAkunPengguna userModel = new modelAkunPengguna();
-    private final Map<String, String> mapGuru = new HashMap<>();
-    private String selectedIdUser = null;
+   
 
     public panelAkunPengguna() {
         initComponents();
-        loadRole();
-        loadGuru();
-        loadTableUser("");
-        resetForm();
-        initEvents();
+       
+
+        
     }
 
-    private void initEvents() {
-        btnTambah.addActionListener(e -> aksiTambah());
-        btnHapus.addActionListener(e -> aksiHapus());
-        btnBatal.addActionListener(e -> aksiBatal());
-
-        btnCari.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                aksiCari();
-            }
-        });
-
-        jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                aksiKlikTabel();
-            }
-        });
+    void loadTable(){
+        DefaultTableModel tabel = new DefaultTableModel();
+        tabel.addColumn("");
     }
-
-    private void loadRole() {
-        cmbPeran.removeAllItems();
-        cmbPeran.addItem("-- Pilih Peran --");
-        cmbPeran.addItem("Kepala Sekolah");
-        cmbPeran.addItem("Petugas Perpustakaan");
-    }
-
-    private void loadGuru() {
-        cmbGuruTerkait.removeAllItems();
-        cmbGuruTerkait.addItem("pilih guru");
-        mapGuru.clear();
-
-        try {
-            Map<String, String> dataGuru = userModel.ambilMapGuru();
-            mapGuru.putAll(dataGuru);
-            for (String namaGuru : dataGuru.keySet()) {
-                cmbGuruTerkait.addItem(namaGuru);
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal memuat data guru: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void loadTableUser(String keyword) {
-        try {
-            jTable2.setModel(userModel.getTableModel(keyword));
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal memuat data user: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void resetForm() {
-        selectedIdUser = null;
-        txtUsername.setText("");
-        txtPassword.setText("");
-        if (cmbPeran.getItemCount() > 0) {
-            cmbPeran.setSelectedIndex(0);
-        }
-        if (cmbGuruTerkait.getItemCount() > 0) {
-            cmbGuruTerkait.setSelectedIndex(0);
-        }
-        jTable2.clearSelection();
-        btnTambah.setEnabled(true);
-        btnUbah.setEnabled(false);
-        btnHapus.setEnabled(false);
-        txtUsername.requestFocus();
-    }
-
-    private String getKeywordCari() {
-        String teks = jTextField1.getText().trim();
-        return "Cari akun".equalsIgnoreCase(teks) ? "" : teks;
-    }
-
-    private String getSelectedIdGuru() {
-        Object selected = cmbGuruTerkait.getSelectedItem();
-        if (selected == null || "pilih guru".equalsIgnoreCase(selected.toString())) {
-            return null;
-        }
-        return mapGuru.get(selected.toString());
-    }
-
-    private boolean validasiInput(boolean wajibPassword) {
-        String username = txtUsername.getText().trim();
-        String password = txtPassword.getText();
-        String idGuru = getSelectedIdGuru();
-
-        if (username.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Username wajib diisi.");
-            txtUsername.requestFocus();
-            return false;
-        }
-        if (wajibPassword && password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Password wajib diisi.");
-            txtPassword.requestFocus();
-            return false;
-        }
-        if (cmbPeran.getSelectedIndex() <= 0) {
-            JOptionPane.showMessageDialog(this, "Silakan pilih peran terlebih dahulu.");
-            cmbPeran.requestFocus();
-            return false;
-        }
-        if (idGuru == null || idGuru.isBlank()) {
-            JOptionPane.showMessageDialog(this, "Silakan pilih guru terkait terlebih dahulu.");
-            cmbGuruTerkait.requestFocus();
-            return false;
-        }
-        return true;
-    }
-
-    private void aksiTambah() {
-        if (!validasiInput(true)) {
-            return;
-        }
-
-        modelAkunPengguna data = new modelAkunPengguna(
-                userModel.generateIdUser(),
-                txtUsername.getText().trim(),
-                txtPassword.getText(),
-                cmbPeran.getSelectedItem().toString(),
-                getSelectedIdGuru()
-        );
-
-        try {
-            if (userModel.simpanUser(data)) {
-                JOptionPane.showMessageDialog(this, "Akun user berhasil ditambahkan.");
-                loadTableUser(getKeywordCari());
-                resetForm();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal menambah user: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void aksiUbah() {
-        if (selectedIdUser == null) {
-            JOptionPane.showMessageDialog(this, "Pilih data user pada tabel terlebih dahulu.");
-            return;
-        }
-
-        boolean adaPasswordBaru = !txtPassword.getText().isEmpty();
-        if (!validasiInput(false)) {
-            return;
-        }
-
-        modelAkunPengguna data = new modelAkunPengguna(
-                selectedIdUser,
-                txtUsername.getText().trim(),
-                txtPassword.getText(),
-                cmbPeran.getSelectedItem().toString(),
-                getSelectedIdGuru()
-        );
-
-        try {
-            if (userModel.ubahUser(data, adaPasswordBaru)) {
-                JOptionPane.showMessageDialog(this, "Akun user berhasil diperbarui.");
-                loadTableUser(getKeywordCari());
-                resetForm();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal mengubah user: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void aksiHapus() {
-        if (selectedIdUser == null) {
-            JOptionPane.showMessageDialog(this, "Pilih data user pada tabel terlebih dahulu.");
-            return;
-        }
-
-        int konfirmasi = JOptionPane.showConfirmDialog(
-                this,
-                "Yakin ingin menghapus akun user ini?",
-                "Konfirmasi Hapus",
-                JOptionPane.YES_NO_OPTION
-        );
-        if (konfirmasi != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        try {
-            if (userModel.hapusUser(selectedIdUser)) {
-                JOptionPane.showMessageDialog(this, "Akun user berhasil dihapus.");
-                loadTableUser(getKeywordCari());
-                resetForm();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal menghapus user: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void aksiBatal() {
-        resetForm();
-    }
-
-    private void aksiCari() {
-        try {
-            jTable2.setModel(userModel.cariUser(getKeywordCari()));
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Gagal mencari data user: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void aksiKlikTabel() {
-        int row = jTable2.getSelectedRow();
-        if (row < 0) {
-            return;
-        }
-
-        selectedIdUser = String.valueOf(jTable2.getValueAt(row, 0));
-        txtUsername.setText(String.valueOf(jTable2.getValueAt(row, 1)));
-        txtPassword.setText("");
-        cmbPeran.setSelectedItem(String.valueOf(jTable2.getValueAt(row, 2)));
-
-        String guruTerkait = String.valueOf(jTable2.getValueAt(row, 3));
-        if ("-".equals(guruTerkait) || guruTerkait.isBlank()) {
-            cmbGuruTerkait.setSelectedIndex(0);
-        } else {
-            cmbGuruTerkait.setSelectedItem(guruTerkait);
-        }
-
-        btnTambah.setEnabled(false);
-        btnUbah.setEnabled(true);
-        btnHapus.setEnabled(true);
-    }
-
     
     /**
      * 
@@ -851,16 +594,17 @@ public class panelAkunPengguna extends javax.swing.JPanel {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
-        aksiUbah();
+        
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
         // TODO add your handling code here:
-        aksiCari();
+        
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
+        
     }//GEN-LAST:event_btnTambahActionPerformed
 
 

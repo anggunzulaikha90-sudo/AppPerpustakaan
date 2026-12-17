@@ -11,13 +11,12 @@ import javax.swing.UnsupportedLookAndFeelException;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author ANGGUN Z
  */
 public class FrameLogin extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameLogin.class.getName());
 
     /**
@@ -25,7 +24,25 @@ public class FrameLogin extends javax.swing.JFrame {
      */
     public FrameLogin() {
         initComponents();
-        
+
+        tUser.addFocusListener(new java.awt.event.FocusAdapter() {
+
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                if (tUser.getText().equals("Masukkan nama pengguna")) {
+                    tUser.setText("");
+                }
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                if (tUser.getText().isEmpty()) {
+                    tUser.setText("Masukkan nama pengguna");
+                }
+            }
+
+        });
+        tPassword.putClientProperty("JTextField.placeholderText", "Masukkan Kata Sandi");
     }
 
     /**
@@ -75,7 +92,6 @@ public class FrameLogin extends javax.swing.JFrame {
         panelCustom3.setRoundTopLeft(35);
         panelCustom3.setRoundTopRight(35);
 
-        tUser.setEditable(false);
         tUser.setBackground(new java.awt.Color(255, 233, 168));
         tUser.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
         tUser.setText("Masukkan nama pengguna");
@@ -90,10 +106,10 @@ public class FrameLogin extends javax.swing.JFrame {
         panelCustom3.setLayout(panelCustom3Layout);
         panelCustom3Layout.setHorizontalGroup(
             panelCustom3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom3Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom3Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(tUser, javax.swing.GroupLayout.PREFERRED_SIZE, 315, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(18, 18, 18))
         );
         panelCustom3Layout.setVerticalGroup(
             panelCustom3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -114,7 +130,6 @@ public class FrameLogin extends javax.swing.JFrame {
         panelCustom6.setRoundTopRight(35);
 
         tPassword.setBackground(new java.awt.Color(255, 233, 168));
-        tPassword.setText("Masukkan Kata Sandi");
         tPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
         tPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -217,7 +232,7 @@ public class FrameLogin extends javax.swing.JFrame {
         if (tMata.isSelected()) {
             tPassword.setEchoChar((char) 0); // Menampilkan teks password
         } else {
-            tPassword.setEchoChar('•'); // Menyembunyikan teks menjadi titik-titik
+            tPassword.setEchoChar('\u2022'); // Menyembunyikan teks menjadi titik-titik
         }
     }//GEN-LAST:event_tMataActionPerformed
 
@@ -231,28 +246,17 @@ public class FrameLogin extends javax.swing.JFrame {
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
-        String user = tUser.getText();
-        String pass = new String(tPassword.getPassword());
+        modelAkunPengguna pengguna = new modelAkunPengguna();
+        pengguna.setUsername(tUser.getText());
+        pengguna.setPassword(new String(tPassword.getPassword()));
 
-        // Validasi agar input tidak kosong atau masih berupa teks placeholder
-        if (user.isEmpty() || pass.isEmpty() || user.equals("Masukkan nama pengguna")) {
-            JOptionPane.showMessageDialog(this, "Username dan Password tidak boleh kosong!", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        // Proses pengecekan login melalui modelAkunPengguna
-        modelAkunPengguna akun = new modelAkunPengguna();
-        akun.setUsername(user);
-        akun.setPassword(pass);
-
-        if (akun.login()) {
-            JOptionPane.showMessageDialog(this, "Login Berhasil! Selamat datang, " + Session.username);
-            
-            // Membuka halaman utama (FrameMain1) dan menutup FrameLogin
+        boolean login = pengguna.login();
+        if (login == true) {
             new FrameMain1().setVisible(true);
-            this.dispose();
+            dispose();
         } else {
-            JOptionPane.showMessageDialog(this, "Username atau Password salah!", "Login Gagal", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(null, "Username atau Password salah!",
+                    "Login Gagal", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnLoginActionPerformed
 
