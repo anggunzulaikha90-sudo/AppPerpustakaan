@@ -90,7 +90,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
         
 
-        jLabel16.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        lCari.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
 
         setTanggalOtomatis();
         kosongkanKartu();
@@ -267,7 +267,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
         bUbah = new custom.ButtonCustom();
         bHapus = new custom.ButtonCustom();
         panelCustom20 = new custom.PanelCustom();
-        jLabel16 = new javax.swing.JLabel();
+        lCari = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         panelCustom12 = new custom.PanelCustom();
         panelCustom22 = new custom.PanelCustom();
@@ -542,12 +542,12 @@ public class panelPgbKolektif extends javax.swing.JPanel
         panelCustom20.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom20.setStrokeWidth(1);
 
-        jLabel16.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel16.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search (1).png"))); // NOI18N
-        jLabel16.addMouseListener(new java.awt.event.MouseAdapter() {
+        lCari.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search (1).png"))); // NOI18N
+        lCari.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel16MouseClicked(evt);
+                lCariMouseClicked(evt);
             }
         });
 
@@ -557,12 +557,12 @@ public class panelPgbKolektif extends javax.swing.JPanel
             panelCustom20Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom20Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel16, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 35, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom20Layout.setVerticalGroup(
             panelCustom20Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel16, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE)
+            .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE)
         );
 
         jLabel3.setText("Periode");
@@ -809,8 +809,9 @@ public class panelPgbKolektif extends javax.swing.JPanel
         // TODO add your handling code here:
     }//GEN-LAST:event_lJumlahSiswaActionPerformed
 
-    private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
+    private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
         // TODO add your handling code here:
+        
          if (kelasTerpilih == null) {
         JOptionPane.showMessageDialog(this, "Pilih kelas dulu!");
         return;
@@ -825,7 +826,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
         // Menampilkan halaman daftar siswa
         cardLayout.show(panelUtama, "daftarSiswaPgb");
 
-    }//GEN-LAST:event_jLabel16MouseClicked
+    }//GEN-LAST:event_lCariMouseClicked
 
     private void lJatuhTempoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lJatuhTempoActionPerformed
         // TODO add your handling code here:
@@ -918,7 +919,6 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private javax.swing.JComboBox<String> cStatus;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
@@ -931,6 +931,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JTextField jTextField3;
+    private javax.swing.JLabel lCari;
     private javax.swing.JTextField lJatuhTempo;
     private javax.swing.JTextField lJumlahSiswa;
     private javax.swing.JTextField lNamaKelas;

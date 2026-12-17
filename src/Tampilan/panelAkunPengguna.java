@@ -2,10 +2,10 @@ package Tampilan;
 
 
 import java.util.List;
-
 import java.util.UUID;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.JTable;
 import model.modelAkunPengguna;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -22,6 +22,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
 
     public panelAkunPengguna() {
         initComponents();
+        loadTable();
        
 
         
@@ -29,8 +30,26 @@ public class panelAkunPengguna extends javax.swing.JPanel {
 
     void loadTable(){
         DefaultTableModel tabel = new DefaultTableModel();
-        tabel.addColumn("");
-    }
+        tabel.addColumn("ID");
+        tabel.addColumn("Username");
+        tabel.addColumn("Peran");
+        tabel.addColumn("Guru Terkait");
+        
+        modelAkunPengguna pengguna = new modelAkunPengguna();
+        List<modelAkunPengguna> daftar = pengguna.tampilSemua("");
+        
+        for (int i = 0; i < daftar.size(); i++){
+            String id = daftar.get(i).getIdUser();
+            String username = daftar.get(i).getUsername();
+            String peran = daftar.get(i).getRole();
+            String guru = daftar.get(i).getIdGuru();
+            
+            Object[] baris = {id, username, peran, guru};
+            tabel.addRow(baris);
+            }
+        jTable2.setModel(tabel);
+        }
+    
     
     /**
      * 
@@ -62,10 +81,10 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom7 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
         panelCustom9 = new custom.PanelCustom();
-        txtUsername = new javax.swing.JTextField();
+        tUsername = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         panelCustom10 = new custom.PanelCustom();
-        txtPassword = new javax.swing.JTextField();
+        tPassword = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         panelCustom15 = new custom.PanelCustom();
         cmbPeran = new javax.swing.JComboBox<>();
@@ -271,7 +290,7 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom9.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom9.setStrokeWidth(1);
 
-        txtUsername.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tUsername.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
         panelCustom9.setLayout(panelCustom9Layout);
@@ -279,14 +298,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom9Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(txtUsername)
+                .addComponent(tUsername)
                 .addContainerGap())
         );
         panelCustom9Layout.setVerticalGroup(
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom9Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(txtUsername, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(tUsername, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -301,8 +320,8 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         panelCustom10.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom10.setStrokeWidth(1);
 
-        txtPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        txtPassword.addActionListener(this::txtPasswordActionPerformed);
+        tPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tPassword.addActionListener(this::tPasswordActionPerformed);
 
         javax.swing.GroupLayout panelCustom10Layout = new javax.swing.GroupLayout(panelCustom10);
         panelCustom10.setLayout(panelCustom10Layout);
@@ -310,14 +329,14 @@ public class panelAkunPengguna extends javax.swing.JPanel {
             panelCustom10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom10Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(txtPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
+                .addComponent(tPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 256, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom10Layout.setVerticalGroup(
             panelCustom10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom10Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(txtPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
+                .addComponent(tPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -567,6 +586,11 @@ public class panelAkunPengguna extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTable2MouseClicked(evt);
+            }
+        });
         tblAkun.setViewportView(jTable2);
 
         panelCustom17.add(tblAkun, "card2");
@@ -588,9 +612,9 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         add(JPanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
+    private void tPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tPasswordActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtPasswordActionPerformed
+    }//GEN-LAST:event_tPasswordActionPerformed
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
@@ -606,6 +630,21 @@ public class panelAkunPengguna extends javax.swing.JPanel {
         // TODO add your handling code here:
         
     }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void jTable2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable2MouseClicked
+        // TODO add your handling code here:
+        int baris = jTable2.getSelectedRow();
+        
+        String id = jTable2.getValueAt(baris, 0).toString();
+        String username = jTable2.getValueAt(baris, 1).toString();
+        String peran = jTable2.getValueAt(baris, 2).toString();
+        String guru = jTable2.getValueAt(baris, 0).toString();
+        
+        tUsername.setText(username);
+        cmbPeran.setSelectedItem(peran);
+        cmbGuruTerkait.setSelectedItem(guru);
+        tPassword.setText("");
+    }//GEN-LAST:event_jTable2MouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -650,9 +689,9 @@ public class panelAkunPengguna extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom6;
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom9;
+    private javax.swing.JTextField tPassword;
+    private javax.swing.JTextField tUsername;
     private javax.swing.JScrollPane tblAkun;
     private custom.PanelCustom txtCariAkun;
-    private javax.swing.JTextField txtPassword;
-    private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }
