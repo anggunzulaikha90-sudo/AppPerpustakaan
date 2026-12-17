@@ -269,4 +269,36 @@ public class modelSiswa {
 
         return daftar;
     }
+    
+    public modelSiswa ambilById(String idSiswa) {
+        String sql = "SELECT * FROM siswa WHERE id_siswa = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, idSiswa);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                modelSiswa siswa = new modelSiswa();
+
+                siswa.setIdSiswa(rs.getString("id_siswa"));
+                siswa.setNamaSiswa(rs.getString("nama_siswa"));
+
+                rs.close();
+                ps.close();
+
+                return siswa;
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil data siswa: " + e.getMessage());
+        }
+
+        return null;
+    }
 }

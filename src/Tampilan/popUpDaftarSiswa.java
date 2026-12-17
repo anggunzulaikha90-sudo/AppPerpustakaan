@@ -12,6 +12,7 @@ import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.table.DefaultTableModel;
 import model.modelSiswa;
+import model.modelSiswaPeminjamanKolektif;
 /**
  *
  * @author ANGGUN Z
@@ -84,8 +85,53 @@ public class popUpDaftarSiswa extends javax.swing.JPanel {
                 daftar.get(i).getIdSiswa(),
                 daftar.get(i).getNamaSiswa()
             };
+
             tabel.addRow(baris);
         }
+
+        hitungTerpilih();
+    }
+    
+    public void muatSiswaByPeminjaman(
+        String idPeminjaman,
+        String idKelas,
+        String namaKelas) {
+
+        lKelas.setText(namaKelas);
+        cPilihSemua.setSelected(false);
+        tabel.setRowCount(0);
+
+        // Ambil semua siswa dari kelas yang dipilih
+        modelSiswa model = new modelSiswa();
+        List<modelSiswa> daftar = model.tampilPerKelas(idKelas);
+        
+        // Ambil siswa yang sudah terdaftar pada peminjaman
+        modelSiswaPeminjamanKolektif relasi =
+                new modelSiswaPeminjamanKolektif();
+
+        List<modelSiswaPeminjamanKolektif> siswaLama =
+                relasi.tampilByPeminjaman(idPeminjaman);
+
+        for (modelSiswa siswa : daftar) {
+
+            boolean terpilih = false;
+
+            for (modelSiswaPeminjamanKolektif lama : siswaLama) {
+                if (siswa.getIdSiswa().equals(lama.getIdSiswa())) {
+                    terpilih = true;
+                    break;
+                }
+            }
+
+            Object[] baris = {
+                terpilih,
+                siswa.getIdSiswa(),
+                siswa.getNamaSiswa()
+            };
+
+            tabel.addRow(baris);
+        }
+
         hitungTerpilih();
     }
 

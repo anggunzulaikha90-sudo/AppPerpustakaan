@@ -28,6 +28,9 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
         tampilBuku("");
         
     }
+    public void setAksiPilih(java.util.function.Consumer<String[]> aksiPilih) {
+    this.aksiPilih = aksiPilih;
+    }
     
     public void setInduk(panelPmjKolektif induk) {
         this.induk = induk;
@@ -91,14 +94,33 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
 
     // teks ringkas untuk kolom "Buku Terpilih", contoh: "B001 x2, B005 x1"
     public String getRingkasanBuku() {
-        String teks = "";
+        StringBuilder teks = new StringBuilder();
+
         for (int i = 0; i < keranjang.size(); i++) {
             if (i > 0) {
-                teks = teks + ", ";
+                teks.append(", ");
             }
-            teks = teks + keranjang.get(i).getKodeBuku() + " x" + keranjang.get(i).getJumlah();
+
+            String kode = keranjang.get(i).getKodeBuku();
+            String judul = "";
+
+            for (int j = 0; j < tBuku.getRowCount(); j++) {
+                if (tBuku.getValueAt(j, 0).toString().equals(kode)) {
+                    judul = tBuku.getValueAt(j, 1).toString();
+                    break;
+                }
+            }
+
+            if (judul.isEmpty()) {
+                judul = kode;
+            }
+
+            teks.append(judul)
+                .append(" x")
+                .append(keranjang.get(i).getJumlah());
         }
-        return teks;
+
+        return teks.toString();
     }
 
     public void kosongkan() {
@@ -209,6 +231,11 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
 
         tCari.setText("Cari Buku");
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tCariKeyReleased(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
         panelCustom4.setLayout(panelCustom4Layout);
@@ -475,36 +502,76 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
 
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
+        // Cek apakah sudah ada buku di keranjang
+        if (!keranjang.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Peminjaman kolektif hanya boleh memilih satu judul buku!",
+                "Peringatan",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         String kode = tKodeBuku.getText().trim();
+
         if (kode.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Pilih buku dulu!");
             return;
         }
 
-        int jumlah;
-        try {
-            jumlah = Integer.parseInt(tJumlah.getText().trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Jumlah harus angka!");
-            return;
-        }
-        if (jumlah <= 0) {
-            JOptionPane.showMessageDialog(this, "Jumlah harus lebih dari 0!");
+        // Ambil jumlah siswa yang dicentang
+        int jumlahSiswa = induk.getJumlahSiswaTerpilih();
+
+        if (jumlahSiswa <= 0) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Pilih siswa terlebih dahulu!"
+            );
             return;
         }
 
-        // kalau buku sudah ada di keranjang, ubah jumlahnya saja
-        boolean sudahAda = false;
-        for (int i = 0; i < keranjang.size(); i++) {
-            if (keranjang.get(i).getKodeBuku().equals(kode)) {
-                keranjang.get(i).setJumlah(jumlah);
-                sudahAda = true;
+        // Cari judul buku
+        String judul = "";
+
+        for (int i = 0; i < tBuku.getRowCount(); i++) {
+            if (tBuku.getValueAt(i, 0).toString().equals(kode)) {
+                judul = tBuku.getValueAt(i, 1).toString();
+                break;
             }
         }
-        if (!sudahAda) {
-            keranjang.add(new modelDetailPeminjamanKolektif(kode, jumlah));
+
+        if (judul.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Data buku tidak ditemukan!"
+            );
+            return;
         }
-        JOptionPane.showMessageDialog(this, "Ditambahkan ke keranjang");
+
+        // Tambahkan satu judul buku dengan jumlah sesuai siswa
+        keranjang.add(
+            new modelDetailPeminjamanKolektif(kode, jumlahSiswa)
+        );
+
+        tJumlah.setText(String.valueOf(jumlahSiswa));
+
+        if (aksiPilih != null) {
+            aksiPilih.accept(new String[]{
+                kode,
+                judul,
+                String.valueOf(jumlahSiswa)
+            });
+        }
+
+        tKodeBuku.setText("");
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Buku berhasil ditambahkan!\n"
+            + "Judul: " + judul
+            + "\nJumlah: " + jumlahSiswa
+        );
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
@@ -533,12 +600,19 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
     private void tBukuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tBukuMouseClicked
         // TODO add your handling code here:
         int baris = tBuku.getSelectedRow();
-        if (baris < 0) {
-            return;
+
+        if (baris != -1) {
+            tKodeBuku.setText(
+                tBuku.getValueAt(baris, 0).toString()
+            );
         }
-        tKodeBuku.setText(tBuku.getValueAt(baris, 0).toString());
-        tJumlah.setText("1");
     }//GEN-LAST:event_tBukuMouseClicked
+
+    private void tCariKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tCariKeyReleased
+        // TODO add your handling code here:
+        String kata = tCari.getText().trim();
+        tampilBuku(kata);
+    }//GEN-LAST:event_tCariKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

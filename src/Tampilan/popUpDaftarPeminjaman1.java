@@ -332,13 +332,13 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         }
 
         induk.isiForm(
-            ambil(baris, 0),  // ID Peminjaman
-            ambil(baris, 3),  // Tanggal Pinjam
-            ambil(baris, 4),  // Jatuh Tempo
-            ambil(baris, 5),  // Periode
-            ambil(baris, 6),  // Semester
-            ambil(baris, 8),  // Status
-            ambil(baris, 9)   // ID Siswa
+                ambil(baris, 0),  // ID Peminjaman
+                ambil(baris, 3),  // Tanggal Pinjam
+                ambil(baris, 4),  // Jatuh Tempo
+                ambil(baris, 5),  // Periode
+                ambil(baris, 6),  // Semester
+                ambil(baris, 8),  // Status
+                null              // ID siswa
         );
     }//GEN-LAST:event_tPeminjamanMouseClicked
 

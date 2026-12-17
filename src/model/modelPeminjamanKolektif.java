@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+
 /**
  *
  * @author ANGGUN Z
@@ -291,62 +292,97 @@ public class modelPeminjamanKolektif {
         }
     
     public List<String[]> tampilLengkap(String kata) {
-        List<String[]> daftar = new ArrayList<>();
+    List<String[]> daftar = new ArrayList<>();
 
-            String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
-                    + "p.tgl_jatuh_tempo, p.periode, p.semester, "
-                    + "p.status, p.id_siswa, p.id_user, "
-                    + "s.nama_siswa, k.nama_kelas, "
-                    + "COALESCE(SUM(d.jumlah), 0) AS jumlah_buku "
-                    + "FROM peminjaman_kolektif p "
-                    + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                    + "JOIN kelas k ON s.id_kelas = k.id_kelas "
-                    + "LEFT JOIN detail_peminjaman_kolektif d "
-                    + "ON p.id_peminjaman = d.id_peminjaman "
-                    + "WHERE s.nama_siswa LIKE ? "
-                    + "OR k.nama_kelas LIKE ? "
-                    + "OR p.periode LIKE ? "
-                    + "OR p.semester LIKE ? "
-                    + "OR p.status LIKE ? "
-                    + "GROUP BY p.id_peminjaman, p.tgl_pinjam, "
-                    + "p.tgl_jatuh_tempo, p.periode, p.semester, "
-                    + "p.status, p.id_siswa, p.id_user, "
-                    + "s.nama_siswa, k.nama_kelas "
-                    + "ORDER BY p.tgl_pinjam DESC";
+        String sql = "SELECT "
+                + "p.id_peminjaman, "
+                + "p.tgl_pinjam, "
+                + "p.tgl_jatuh_tempo, "
+                + "p.periode, "
+                + "p.semester, "
+                + "p.status, "
+                + "p.id_siswa, "
+                + "p.id_user, "
 
-            try {
-                Connection conn = koneksi.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
+                + "(SELECT GROUP_CONCAT(DISTINCT s.nama_siswa "
+                + "ORDER BY s.nama_siswa SEPARATOR ', ') "
+                + "FROM siswa_peminjaman_kolektif sp "
+                + "JOIN siswa s ON sp.id_siswa = s.id_siswa "
+                + "WHERE sp.id_peminjaman = p.id_peminjaman) "
+                + "AS nama_siswa, "
 
-                for (int i = 1; i <= 5; i++) {
-                    ps.setString(i, "%" + kata + "%");
-                }
+                + "(SELECT GROUP_CONCAT(DISTINCT "
+                + "CONCAT_WS(' ', "
+                + "NULLIF(TRIM(k.tingkat), ''), "
+                + "NULLIF(TRIM(k.nama_kelas), '')) "
+                + "ORDER BY k.nama_kelas SEPARATOR ', ') "
+                + "FROM siswa_peminjaman_kolektif sp "
+                + "JOIN siswa s ON sp.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE sp.id_peminjaman = p.id_peminjaman) "
+                + "AS nama_kelas, "
 
-                ResultSet rs = ps.executeQuery();
+                + "(SELECT COALESCE(SUM(d.jumlah), 0) "
+                + "FROM detail_peminjaman_kolektif d "
+                + "WHERE d.id_peminjaman = p.id_peminjaman) "
+                + "AS jumlah_buku "
 
-                while (rs.next()) {
-                    String[] baris = {
-                        rs.getString("id_peminjaman"), 
-                        rs.getString("tgl_pinjam"),    
-                        rs.getString("tgl_jatuh_tempo"), 
-                        rs.getString("periode"),       
-                        rs.getString("semester"),      
-                        rs.getString("status"),        
-                        rs.getString("id_siswa"),      
-                        rs.getString("id_user"),       
-                        rs.getString("nama_siswa"),    
-                        rs.getString("nama_kelas"),    
-                        rs.getString("jumlah_buku")    
-                    };
+                + "FROM peminjaman_kolektif p "
 
-                    daftar.add(baris);
-                }
+                + "WHERE "
+                + "EXISTS ("
+                + "SELECT 1 "
+                + "FROM siswa_peminjaman_kolektif sp "
+                + "JOIN siswa s ON sp.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE sp.id_peminjaman = p.id_peminjaman "
+                + "AND (s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? "
+                + "OR k.tingkat LIKE ?)"
+                + ") "
+                + "OR p.periode LIKE ? "
+                + "OR p.semester LIKE ? "
+                + "OR p.status LIKE ? "
 
-            } catch (SQLException e) {
-                System.out.println("Gagal menampilkan peminjaman kolektif: "
-                        + e.getMessage());
+                + "ORDER BY p.tgl_pinjam DESC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            for (int i = 1; i <= 6; i++) {
+                ps.setString(i, "%" + kata + "%");
             }
 
-            return daftar;
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id_peminjaman"),
+                    rs.getString("tgl_pinjam"),
+                    rs.getString("tgl_jatuh_tempo"),
+                    rs.getString("periode"),
+                    rs.getString("semester"),
+                    rs.getString("status"),
+                    rs.getString("id_siswa"),
+                    rs.getString("id_user"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("nama_kelas"),
+                    rs.getString("jumlah_buku")
+                };
+
+                daftar.add(baris);
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            System.out.println(
+                    "Gagal menampilkan peminjaman kolektif: "
+                    + e.getMessage()
+            );
         }
+
+        return daftar;
+    }
 }

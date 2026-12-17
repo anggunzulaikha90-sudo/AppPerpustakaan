@@ -95,6 +95,30 @@ public class modelSiswaPeminjamanKolektif {
             return false;
         }
     }
+    
+    public boolean hapus() {
+    String sql = "DELETE FROM siswa_peminjaman_kolektif "
+               + "WHERE id_detail_siswa = ?";
+
+    try {
+        Connection conn = koneksi.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql);
+
+        ps.setString(1, idDetailSiswa);
+
+        boolean berhasil = ps.executeUpdate() > 0;
+        ps.close();
+
+        return berhasil;
+
+    } catch (SQLException e) {
+        System.out.println("Gagal menghapus relasi siswa: "
+                + e.getMessage());
+        return false;
+    }
+    }
+    
+    
 
     public boolean updateStatusKembali() {
         String sql = "UPDATE siswa_peminjaman_kolektif "
