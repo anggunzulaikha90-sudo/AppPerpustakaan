@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import javax.swing.table.DefaultTableModel;
 
 public class modelAkunPengguna {
@@ -38,7 +39,7 @@ public class modelAkunPengguna {
     }
 
     public void setIdUser(String idUser) {
-        this.idUser = idUser;
+        this.idUser = UUID.randomUUID().toString();
     }
 
     public String getUsername() {
@@ -204,7 +205,7 @@ public class modelAkunPengguna {
         // Method login
     public boolean login() {
         // Sesuaikan nama tabel (misal: akun_pengguna atau user) dan nama kolom sesuai database Anda
-        String sql = "SELECT * FROM akun_pengguna WHERE username = ? AND password = MD5(?)";
+        String sql = "SELECT * FROM user WHERE username = ? AND password = MD5(?)";
 
         try {
             Connection conn = koneksi.getConnection();
