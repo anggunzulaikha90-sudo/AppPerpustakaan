@@ -4,19 +4,104 @@
  */
 package Tampilan;
 
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import model.modelBuku;
+import model.modelDetailPeminjamanMandiri;
 /**
  *
  * @author ANGGUN Z
  */
 public class popUpCariBuku extends javax.swing.JPanel {
     private java.util.function.Consumer<String[]> aksiPilih;
+    private panelPmjMandiri induk;
+    private DefaultTableModel tabel;
+    private ArrayList<modelDetailPeminjamanMandiri> keranjang = new ArrayList<>();
     /**
      * Creates new form popUpPilihSiswa
      */
     public popUpCariBuku() {
         initComponents();
+        siapkanTabel();
+        tampilBuku("");
+        tCari.addKeyListener(new java.awt.event.KeyAdapter() {
+        @Override
+        public void keyReleased(java.awt.event.KeyEvent evt) {
+            tampilBuku(tCari.getText().trim());
+        }
+        });
+    }
+    
+    public void muatUlang() {
+        tampilBuku("");
+        tKodeBuku.setText("");
+        tCari.setText("");
+        tJumlah.setText("");
     }
 
+    public void muatKeranjang(
+        List<modelDetailPeminjamanMandiri> daftar) {
+        keranjang.clear();
+        keranjang.addAll(daftar);
+    }
+    public void setInduk(panelPmjMandiri induk) {
+        this.induk = induk;
+    }
+
+    private void siapkanTabel() {
+        tabel = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        tabel.addColumn("Kode Buku");
+        tabel.addColumn("Judul");
+        tabel.addColumn("Stok");
+        tBuku.setModel(tabel);
+    }
+
+   private void tampilBuku(String kata) {
+    tabel.setRowCount(0);
+
+        modelBuku buku = new modelBuku();
+        List<modelBuku> daftar = buku.cari(kata == null ? "" : kata.trim());
+
+        for (int i = 0; i < daftar.size(); i++) {
+            Object[] baris = {
+                daftar.get(i).getKode_buku(),
+                daftar.get(i).getJudul(),
+                daftar.get(i).getStok()
+            };
+
+            tabel.addRow(baris);
+        }
+    }
+
+    // dipakai panel induk
+    public ArrayList<modelDetailPeminjamanMandiri> getKeranjang() {
+        return keranjang;
+    }
+
+    // teks ringkas untuk kolom "Buku Terpilih", contoh: "B001 x2, B005 x1"
+    public String getRingkasanBuku() {
+        String teks = "";
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (i > 0) {
+                teks = teks + ", ";
+            }
+            teks = teks + keranjang.get(i).getKodeBuku() + " x" + keranjang.get(i).getJumlah();
+        }
+        return teks;
+    }
+
+    public void kosongkan() {
+        keranjang.clear();
+        tKodeBuku.setText("");
+        tJumlah.setText("");
+    }
     
     
     /**
@@ -33,28 +118,27 @@ public class popUpCariBuku extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
+        panelCustom12 = new custom.PanelCustom();
         panelCustom4 = new custom.PanelCustom();
-        panelCustom18 = new custom.PanelCustom();
-        panelCustom15 = new custom.PanelCustom();
-        panelCustom16 = new custom.PanelCustom();
+        tCari = new javax.swing.JTextField();
         panelCustom5 = new custom.PanelCustom();
-        jLabel3 = new javax.swing.JLabel();
+        lCari = new javax.swing.JLabel();
         panelCustom6 = new custom.PanelCustom();
         panelCustom9 = new custom.PanelCustom();
         panelCustom10 = new custom.PanelCustom();
         panelCustom13 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tBuku = new javax.swing.JTable();
         panelCustom11 = new custom.PanelCustom();
         jLabel5 = new javax.swing.JLabel();
         panelCustom7 = new custom.PanelCustom();
-        jTextField2 = new javax.swing.JTextField();
+        tKodeBuku = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
         panelCustom8 = new custom.PanelCustom();
-        jTextField3 = new javax.swing.JTextField();
-        buttonCustom2 = new custom.ButtonCustom();
-        buttonCustom3 = new custom.ButtonCustom();
+        tJumlah = new javax.swing.JTextField();
+        bTambah = new custom.ButtonCustom();
+        bHapus = new custom.ButtonCustom();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new java.awt.BorderLayout());
@@ -66,7 +150,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom2.setPreferredSize(new java.awt.Dimension(590, 70));
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel2.setText("Pilih Buku");
+        jLabel2.setText("Pilih Buku Mandiri");
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Arrow Pointing Left (1).png"))); // NOI18N
         jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -84,16 +168,16 @@ public class popUpCariBuku extends javax.swing.JPanel {
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2)
-                .addContainerGap(440, Short.MAX_VALUE))
+                .addContainerGap(369, Short.MAX_VALUE))
         );
         panelCustom2Layout.setVerticalGroup(
             panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom2Layout.createSequentialGroup()
-                .addGap(17, 17, 17)
-                .addGroup(panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGap(18, 18, 18)
+                .addGroup(panelCustom2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2)
-                    .addComponent(jLabel1))
-                .addContainerGap(23, Short.MAX_VALUE))
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(27, Short.MAX_VALUE))
         );
 
         panelCustom1.add(panelCustom2, java.awt.BorderLayout.PAGE_START);
@@ -102,38 +186,37 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom3.setPreferredSize(new java.awt.Dimension(590, 30));
         panelCustom3.setLayout(new java.awt.BorderLayout(20, 0));
 
+        panelCustom12.setBackground(new java.awt.Color(255, 255, 255));
+        panelCustom12.setPreferredSize(new java.awt.Dimension(590, 55));
+
         panelCustom4.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom4.setPreferredSize(new java.awt.Dimension(400, 49));
-        panelCustom4.setLayout(new java.awt.BorderLayout());
+        panelCustom4.setRoundBottomLeft(30);
+        panelCustom4.setRoundBottomRight(30);
+        panelCustom4.setRoundTopLeft(30);
+        panelCustom4.setRoundTopRight(30);
+        panelCustom4.setStrokeColor(new java.awt.Color(153, 153, 153));
+        panelCustom4.setStrokeWidth(1);
 
-        panelCustom18.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom18.setPreferredSize(new java.awt.Dimension(380, 49));
-        panelCustom18.setRoundBottomLeft(30);
-        panelCustom18.setRoundBottomRight(30);
-        panelCustom18.setRoundTopLeft(30);
-        panelCustom18.setRoundTopRight(30);
-        panelCustom18.setStrokeColor(new java.awt.Color(153, 153, 153));
-        panelCustom18.setStrokeWidth(1);
+        tCari.setText("Cari Buku");
+        tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addActionListener(this::tCariActionPerformed);
 
-        javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
-        panelCustom18.setLayout(panelCustom18Layout);
-        panelCustom18Layout.setHorizontalGroup(
-            panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 380, Short.MAX_VALUE)
+        javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
+        panelCustom4.setLayout(panelCustom4Layout);
+        panelCustom4Layout.setHorizontalGroup(
+            panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom4Layout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addComponent(tCari, javax.swing.GroupLayout.PREFERRED_SIZE, 461, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(16, Short.MAX_VALUE))
         );
-        panelCustom18Layout.setVerticalGroup(
-            panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 49, Short.MAX_VALUE)
+        panelCustom4Layout.setVerticalGroup(
+            panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(tCari)
+                .addContainerGap())
         );
-
-        panelCustom4.add(panelCustom18, java.awt.BorderLayout.LINE_END);
-
-        panelCustom3.add(panelCustom4, java.awt.BorderLayout.LINE_START);
-
-        panelCustom15.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom15.setLayout(new java.awt.BorderLayout());
-
-        panelCustom16.setBackground(new java.awt.Color(255, 255, 255));
 
         panelCustom5.setBackground(new java.awt.Color(255, 143, 34));
         panelCustom5.setRoundBottomLeft(15);
@@ -141,8 +224,13 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom5.setRoundTopLeft(15);
         panelCustom5.setRoundTopRight(15);
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lCariMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -150,37 +238,35 @@ public class popUpCariBuku extends javax.swing.JPanel {
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom5Layout.setVerticalGroup(
             panelCustom5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom5Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
-        javax.swing.GroupLayout panelCustom16Layout = new javax.swing.GroupLayout(panelCustom16);
-        panelCustom16.setLayout(panelCustom16Layout);
-        panelCustom16Layout.setHorizontalGroup(
-            panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom16Layout.createSequentialGroup()
-                .addContainerGap()
+        javax.swing.GroupLayout panelCustom12Layout = new javax.swing.GroupLayout(panelCustom12);
+        panelCustom12.setLayout(panelCustom12Layout);
+        panelCustom12Layout.setHorizontalGroup(
+            panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelCustom12Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addComponent(panelCustom4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(panelCustom5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(48, Short.MAX_VALUE))
+                .addGap(22, 22, 22))
         );
-        panelCustom16Layout.setVerticalGroup(
-            panelCustom16Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom16Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(panelCustom5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
+        panelCustom12Layout.setVerticalGroup(
+            panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(panelCustom4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(panelCustom5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
-        panelCustom15.add(panelCustom16, java.awt.BorderLayout.LINE_START);
-
-        panelCustom3.add(panelCustom15, java.awt.BorderLayout.CENTER);
+        panelCustom3.add(panelCustom12, java.awt.BorderLayout.CENTER);
 
         panelCustom1.add(panelCustom3, java.awt.BorderLayout.CENTER);
 
@@ -208,7 +294,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
 
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tBuku.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null},
                 {null, null, null},
@@ -219,7 +305,12 @@ public class popUpCariBuku extends javax.swing.JPanel {
                 "Kode Buku", "Judul", "Stok"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tBuku.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tBukuMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tBuku);
 
         panelCustom17.add(jScrollPane2, "card2");
 
@@ -248,7 +339,7 @@ public class popUpCariBuku extends javax.swing.JPanel {
 
         jLabel5.setText("Kode Buku");
 
-        panelCustom7.setBackground(new java.awt.Color(153, 255, 153));
+        panelCustom7.setBackground(new java.awt.Color(255, 255, 255));
         panelCustom7.setRoundBottomLeft(20);
         panelCustom7.setRoundBottomRight(20);
         panelCustom7.setRoundTopLeft(20);
@@ -256,8 +347,8 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom7.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom7.setStrokeWidth(1);
 
-        jTextField2.setBackground(new java.awt.Color(153, 255, 153));
-        jTextField2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tKodeBuku.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tKodeBuku.addActionListener(this::tKodeBukuActionPerformed);
 
         javax.swing.GroupLayout panelCustom7Layout = new javax.swing.GroupLayout(panelCustom7);
         panelCustom7.setLayout(panelCustom7Layout);
@@ -265,14 +356,14 @@ public class popUpCariBuku extends javax.swing.JPanel {
             panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom7Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 163, Short.MAX_VALUE)
+                .addComponent(tKodeBuku, javax.swing.GroupLayout.DEFAULT_SIZE, 163, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom7Layout.setVerticalGroup(
             panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom7Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(tKodeBuku, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -286,8 +377,8 @@ public class popUpCariBuku extends javax.swing.JPanel {
         panelCustom8.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom8.setStrokeWidth(1);
 
-        jTextField3.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        jTextField3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tJumlah.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        tJumlah.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom8Layout = new javax.swing.GroupLayout(panelCustom8);
         panelCustom8.setLayout(panelCustom8Layout);
@@ -295,21 +386,23 @@ public class popUpCariBuku extends javax.swing.JPanel {
             panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tJumlah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         panelCustom8Layout.setVerticalGroup(
             panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField3, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
+                .addComponent(tJumlah, javax.swing.GroupLayout.DEFAULT_SIZE, 37, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
-        buttonCustom2.setText("Tambah");
+        bTambah.setText("Tambah");
+        bTambah.addActionListener(this::bTambahActionPerformed);
 
-        buttonCustom3.setBackground(new java.awt.Color(255, 51, 51));
-        buttonCustom3.setText("Hapus");
+        bHapus.setBackground(new java.awt.Color(255, 51, 51));
+        bHapus.setText("Hapus");
+        bHapus.addActionListener(this::bHapusActionPerformed);
 
         javax.swing.GroupLayout panelCustom11Layout = new javax.swing.GroupLayout(panelCustom11);
         panelCustom11.setLayout(panelCustom11Layout);
@@ -325,9 +418,9 @@ public class popUpCariBuku extends javax.swing.JPanel {
                     .addComponent(jLabel6)
                     .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(buttonCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(bTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(90, Short.MAX_VALUE))
         );
         panelCustom11Layout.setVerticalGroup(
@@ -344,8 +437,8 @@ public class popUpCariBuku extends javax.swing.JPanel {
                             .addComponent(panelCustom7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGap(3, 3, 3))
                         .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(buttonCustom2, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(buttonCustom3, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(bTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(bHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addComponent(panelCustom8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(23, Short.MAX_VALUE))
         );
@@ -359,34 +452,112 @@ public class popUpCariBuku extends javax.swing.JPanel {
 
     private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked
         // TODO add your handling code here:
-        java.awt.Container parent = this.getParent();
-        if (parent != null && parent.getLayout() instanceof java.awt.CardLayout)
-        {java.awt.CardLayout card = (java.awt.CardLayout) parent.getLayout();
-        card.show(parent, "daftarPinjam");
+        if (induk != null) {
+            induk.kembaliDariBuku();
         }
     }//GEN-LAST:event_jLabel1MouseClicked
 
+    private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
+        // TODO add your handling code here:
+        tampilBuku(tCari.getText().trim());
+    }//GEN-LAST:event_tCariActionPerformed
+
+    private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
+        // TODO add your handling code here:
+        String kode = tKodeBuku.getText().trim();
+        if (kode.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih buku dulu!");
+            return;
+        }
+
+        int jumlah;
+        try {
+            jumlah = Integer.parseInt(tJumlah.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Jumlah harus angka!");
+            return;
+        }
+        if (jumlah <= 0) {
+            JOptionPane.showMessageDialog(this, "Jumlah harus lebih dari 0!");
+            return;
+        }
+        
+        int totalBuku = 0;
+
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (!keranjang.get(i).getKodeBuku().equals(kode)) {
+                totalBuku += keranjang.get(i).getJumlah();
+            }
+        }
+
+        int maksimal = induk.getMaksBukuMandiri();
+
+        if (totalBuku + jumlah > maksimal) {
+            JOptionPane.showMessageDialog(this,
+                    "Maksimal " + maksimal + " buku! Total buku di keranjang: "
+                    + (totalBuku + jumlah));
+            return;
+        }
+        boolean sudahAda = false;
+        for (int i = 0; i < keranjang.size(); i++) {
+            if (keranjang.get(i).getKodeBuku().equals(kode)) {
+                keranjang.get(i).setJumlah(jumlah);
+                sudahAda = true;
+            }
+        }
+        if (!sudahAda) {
+            keranjang.add(new modelDetailPeminjamanMandiri(kode, jumlah));
+        }
+        
+        if (induk != null) {
+        induk.refreshBukuTerpilih();
+        }
+    }//GEN-LAST:event_bTambahActionPerformed
+
+    private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
+        // TODO add your handling code here:
+        tampilBuku(tCari.getText().trim());
+    }//GEN-LAST:event_lCariMouseClicked
+
+    private void tBukuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tBukuMouseClicked
+        // TODO add your handling code here:
+        int baris = tBuku.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        tKodeBuku.setText(tBuku.getValueAt(baris, 0).toString());
+        tJumlah.setText("1");
+    }//GEN-LAST:event_tBukuMouseClicked
+
+    private void tKodeBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tKodeBukuActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tKodeBukuActionPerformed
+
+    private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
+        // TODO add your handling code here:
+        if (induk != null) {
+        induk.hapusBukuTerpilih();
+        }
+    
+
+    }//GEN-LAST:event_bHapusActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private custom.ButtonCustom buttonCustom2;
-    private custom.ButtonCustom buttonCustom3;
+    private custom.ButtonCustom bHapus;
+    private custom.ButtonCustom bTambah;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
+    private javax.swing.JLabel lCari;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
     private custom.PanelCustom panelCustom11;
+    private custom.PanelCustom panelCustom12;
     private custom.PanelCustom panelCustom13;
-    private custom.PanelCustom panelCustom15;
-    private custom.PanelCustom panelCustom16;
     private custom.PanelCustom panelCustom17;
-    private custom.PanelCustom panelCustom18;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;
@@ -395,5 +566,9 @@ public class popUpCariBuku extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
     private custom.PanelCustom panelCustom9;
+    private javax.swing.JTable tBuku;
+    private javax.swing.JTextField tCari;
+    private javax.swing.JTextField tJumlah;
+    private javax.swing.JTextField tKodeBuku;
     // End of variables declaration//GEN-END:variables
 }
