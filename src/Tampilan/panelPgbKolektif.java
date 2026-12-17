@@ -252,6 +252,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
         lNamaKelas = new javax.swing.JTextField();
         lJumlahSiswa = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
         panelCustom18 = new custom.PanelCustom();
@@ -327,7 +328,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
         jLabel1.setText("Form Pengembalian");
 
-        jLabel2.setText("Kelas (otomatis)");
+        jLabel2.setText("Kelas ");
 
         panelCustom9.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom9.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -378,6 +379,8 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
         jLabel6.setText("siswa");
 
+        jLabel7.setText("Kelas");
+
         javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
         panelCustom9.setLayout(panelCustom9Layout);
         panelCustom9Layout.setHorizontalGroup(
@@ -387,12 +390,15 @@ public class panelPgbKolektif extends javax.swing.JPanel
                 .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
                         .addComponent(lJumlahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel6)))
-                .addContainerGap(14, Short.MAX_VALUE))
+                        .addComponent(jLabel6))
+                    .addGroup(panelCustom9Layout.createSequentialGroup()
+                        .addComponent(jLabel7)
+                        .addGap(8, 8, 8)
+                        .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(24, Short.MAX_VALUE))
         );
         panelCustom9Layout.setVerticalGroup(
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -400,7 +406,9 @@ public class panelPgbKolektif extends javax.swing.JPanel
                 .addGap(12, 12, 12)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
-                        .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel7))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lJumlahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -409,7 +417,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
                 .addContainerGap(10, Short.MAX_VALUE))
         );
 
-        jLabel19.setText("Buku Kembali (otomatis)");
+        jLabel19.setText("Buku Kembali ");
 
         panelCustom18.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom18.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -485,7 +493,6 @@ public class panelPgbKolektif extends javax.swing.JPanel
         panelCustom15.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom15.setStrokeWidth(1);
 
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cStatus.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom15Layout = new javax.swing.GroupLayout(panelCustom15);
@@ -565,7 +572,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
             .addComponent(jLabel16, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE)
         );
 
-        jLabel3.setText("Periode");
+        jLabel3.setText("Periode & Jatuh Tempo ");
 
         panelCustom12.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom12.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -811,18 +818,23 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
     private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
         // TODO add your handling code here:
-         if (kelasTerpilih == null) {
-        JOptionPane.showMessageDialog(this, "Pilih kelas dulu!");
-        return;
+        if (idPeminjamanTerpilih == null
+            || idPeminjamanTerpilih.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Pilih data peminjaman pada tabel terlebih dahulu!"
+            );
+            return;
         }
 
-        // Memuat daftar siswa berdasarkan kelas yang dipilih
-        panelSiswa.muatSiswa(
-            kelasTerpilih.getId_kelas(),
-            kelasTerpilih.getNama_kelas()
+        // Ambil siswa berdasarkan ID peminjaman
+        panelSiswa.muatSiswaByPeminjaman(
+                idPeminjamanTerpilih,
+                lNamaKelas.getText()
         );
 
-        // Menampilkan halaman daftar siswa
+        // Tampilkan popup daftar siswa
         cardLayout.show(panelUtama, "daftarSiswaPgb");
 
     }//GEN-LAST:event_jLabel16MouseClicked
@@ -927,6 +939,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
