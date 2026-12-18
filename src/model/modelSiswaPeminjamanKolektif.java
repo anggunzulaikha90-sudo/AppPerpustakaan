@@ -1,9 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package model;
 
+package model;
 
 import config.koneksi;
 import java.sql.Connection;
@@ -13,15 +9,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-/**
- *
- * @author ANGGUN Z
- */
+
 public class modelSiswaPeminjamanKolektif {
+
     private String idDetailSiswa;
     private String idPeminjaman;
     private String idSiswa;
     private String statusKembali;
+    private String namaSiswa;
 
     public modelSiswaPeminjamanKolektif() {
     }
@@ -37,6 +32,8 @@ public class modelSiswaPeminjamanKolektif {
         this.idSiswa = idSiswa;
         this.statusKembali = statusKembali;
     }
+
+    // GETTER DAN SETTER
 
     public String getIdDetailSiswa() {
         return idDetailSiswa;
@@ -70,14 +67,24 @@ public class modelSiswaPeminjamanKolektif {
         this.statusKembali = statusKembali;
     }
 
+    public String getNamaSiswa() {
+        return namaSiswa;
+    }
+
+    public void setNamaSiswa(String namaSiswa) {
+        this.namaSiswa = namaSiswa;
+    }
+
+    // TAMBAH DATA
+
     public boolean tambah() {
+
         String sql = "INSERT INTO siswa_peminjaman_kolektif "
                 + "(id_detail_siswa, id_peminjaman, id_siswa, status_kembali) "
                 + "VALUES (?, ?, ?, ?)";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             if (idDetailSiswa == null || idDetailSiswa.isEmpty()) {
                 idDetailSiswa = UUID.randomUUID().toString();
@@ -95,39 +102,37 @@ public class modelSiswaPeminjamanKolektif {
             return false;
         }
     }
-    
+
+    // HAPUS DATA
+
     public boolean hapus() {
-    String sql = "DELETE FROM siswa_peminjaman_kolektif "
-               + "WHERE id_detail_siswa = ?";
 
-    try {
-        Connection conn = koneksi.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
+        String sql = "DELETE FROM siswa_peminjaman_kolektif "
+                + "WHERE id_detail_siswa = ?";
 
-        ps.setString(1, idDetailSiswa);
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        boolean berhasil = ps.executeUpdate() > 0;
-        ps.close();
+            ps.setString(1, idDetailSiswa);
 
-        return berhasil;
+            return ps.executeUpdate() > 0;
 
-    } catch (SQLException e) {
-        System.out.println("Gagal menghapus relasi siswa: "
-                + e.getMessage());
-        return false;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
-    }
-    
-    
+
+    // UPDATE STATUS KEMBALI
 
     public boolean updateStatusKembali() {
+
         String sql = "UPDATE siswa_peminjaman_kolektif "
                 + "SET status_kembali = ? "
                 + "WHERE id_detail_siswa = ?";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, statusKembali);
             ps.setString(2, idDetailSiswa);
@@ -140,31 +145,67 @@ public class modelSiswaPeminjamanKolektif {
         }
     }
 
+    // UPDATE STATUS BERDASARKAN PEMINJAMAN DAN SISWA
+
+    public boolean updateStatusByPeminjamanDanSiswa(
+            String idPeminjaman,
+            String idSiswa,
+            String status) {
+
+        String sql = "UPDATE siswa_peminjaman_kolektif "
+                + "SET status_kembali = ? "
+                + "WHERE id_peminjaman = ? AND id_siswa = ?";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, status);
+            ps.setString(2, idPeminjaman);
+            ps.setString(3, idSiswa);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // TAMPIL SISWA BERDASARKAN PEMINJAMAN
+
     public List<modelSiswaPeminjamanKolektif> tampilByPeminjaman(
             String idPeminjaman) {
 
         List<modelSiswaPeminjamanKolektif> daftar = new ArrayList<>();
 
-        String sql = "SELECT id_detail_siswa, id_peminjaman, "
-                + "id_siswa, status_kembali "
-                + "FROM siswa_peminjaman_kolektif "
-                + "WHERE id_peminjaman = ?";
+        String sql = "SELECT d.id_detail_siswa, d.id_peminjaman, "
+                + "d.id_siswa, d.status_kembali, s.nama_siswa "
+                + "FROM siswa_peminjaman_kolektif d "
+                + "JOIN siswa s ON d.id_siswa = s.id_siswa "
+                + "WHERE d.id_peminjaman = ? "
+                + "ORDER BY s.nama_siswa ASC";
 
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, idPeminjaman);
 
-            ResultSet rs = ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
-                daftar.add(new modelSiswaPeminjamanKolektif(
-                        rs.getString("id_detail_siswa"),
-                        rs.getString("id_peminjaman"),
-                        rs.getString("id_siswa"),
-                        rs.getString("status_kembali")
-                ));
+                while (rs.next()) {
+
+                    modelSiswaPeminjamanKolektif data =
+                            new modelSiswaPeminjamanKolektif(
+                                    rs.getString("id_detail_siswa"),
+                                    rs.getString("id_peminjaman"),
+                                    rs.getString("id_siswa"),
+                                    rs.getString("status_kembali")
+                            );
+
+                    data.setNamaSiswa(rs.getString("nama_siswa"));
+
+                    daftar.add(data);
+                }
             }
 
         } catch (SQLException e) {

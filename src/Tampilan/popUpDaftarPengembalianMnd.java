@@ -6,6 +6,8 @@ package Tampilan;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 import model.modelPengembalianMandiri;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 /**
  *
  * @author ANGGUN Z
@@ -20,8 +22,28 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         initComponents();
         tCari.setText("");
         loadTable("");
+         tCari.getDocument().addDocumentListener(new DocumentListener() {
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            cariOtomatis();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            cariOtomatis();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            cariOtomatis();
+        }
+    });
     }
 
+    
+    private void cariOtomatis() {
+        loadTable(tCari.getText().trim());
+    }
     public void setInduk(panelPgbMandiri induk) {
         this.induk = induk;
     }
@@ -159,7 +181,6 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
         panelCustom4.setStrokeColor(new java.awt.Color(153, 153, 153));
         panelCustom4.setStrokeWidth(1);
 
-        tCari.setText("Cari Pengembalian");
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
         tCari.addActionListener(this::tCariActionPerformed);
 
@@ -299,12 +320,12 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
         // TODO add your handling code here:
-        loadTable(tCari.getText().trim());
+        
     }//GEN-LAST:event_lCariMouseClicked
 
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
-        loadTable(tCari.getText().trim());
+        
     }//GEN-LAST:event_tCariActionPerformed
 
 

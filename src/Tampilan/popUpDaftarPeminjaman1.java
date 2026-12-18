@@ -8,6 +8,8 @@ import java.util.List;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import model.modelPeminjamanKolektif;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 /**
  *
  * @author ANGGUN Z
@@ -20,8 +22,34 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
      */
     public popUpDaftarPeminjaman1() {
         initComponents();
-        loadTable();
+        // Kosongkan kolom pencarian
+        tCari.setText("");
+
+        // Tampilkan semua data saat pertama dibuka
+        loadTable("");
+
+        // Pencarian otomatis saat mengetik
+        tCari.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+        });
         
+    }
+    
+    private void cariOtomatis() {
+        loadTable(tCari.getText().trim());
     }
     
     public void setInduk(panelPmjKolektif induk) {
@@ -178,9 +206,6 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
         panelCustom8.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom8.setStrokeWidth(1);
 
-        tCari.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        tCari.setForeground(new java.awt.Color(153, 153, 153));
-        tCari.setText("Ketik untuk mencari");
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
         tCari.addActionListener(this::tCariActionPerformed);
 
@@ -314,8 +339,7 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
 
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed
         // TODO add your handling code here:
-        String kata = tCari.getText().trim();
-        loadTable(kata);
+        
     }//GEN-LAST:event_tCariActionPerformed
 
     private void jScrollPane2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane2MouseClicked
@@ -343,9 +367,7 @@ public class popUpDaftarPeminjaman1 extends javax.swing.JPanel {
     }//GEN-LAST:event_tPeminjamanMouseClicked
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
-        // TODO add your handling code here:
-         String kata = tCari.getText().trim();
-         loadTable(kata);
+        // TODO add your handlcariOtomatis();
     }//GEN-LAST:event_lCariMouseClicked
 
 

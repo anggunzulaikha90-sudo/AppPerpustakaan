@@ -1,7 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package model;
 
 import config.koneksi;
@@ -13,24 +10,32 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- *
- * @author ANGGUN Z
- */
 public class modelPengembalianKolektif {
-    private String idPengembalian, tglKembali, status, idPeminjaman, idUser;
+
+    private String idPengembalian;
+    private String tglKembali;
+    private String status;
+    private String idPeminjaman;
+    private String idUser;
 
     public modelPengembalianKolektif() {
-
     }
 
-    public modelPengembalianKolektif(String idPengembalian, String tglKembali, String status, String idPeminjaman, String idUser) {
+    public modelPengembalianKolektif(
+            String idPengembalian,
+            String tglKembali,
+            String status,
+            String idPeminjaman,
+            String idUser) {
+
         this.idPengembalian = idPengembalian;
         this.tglKembali = tglKembali;
         this.status = status;
         this.idPeminjaman = idPeminjaman;
         this.idUser = idUser;
     }
+
+    
 
     public String getIdPengembalian() {
         return idPengembalian;
@@ -72,215 +77,349 @@ public class modelPengembalianKolektif {
         this.idUser = idUser;
     }
 
-    // Method tambah
+    //  TAMBAH PENGEMBALIAN 
+
     public boolean tambah() {
-        String sql = "INSERT INTO pengembalian_kolektif (id_pengembalian, tgl_kembali, status, id_peminjaman, id_user) VALUES (?,?,?,?,?)";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+
+        String sql = "INSERT INTO pengembalian_kolektif "
+                + "(id_pengembalian, tgl_kembali, status, id_peminjaman, id_user) "
+                + "VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, idPengembalian);
             ps.setString(2, tglKembali);
             ps.setString(3, status);
             ps.setString(4, idPeminjaman);
             ps.setString(5, idUser);
+
             return ps.executeUpdate() > 0;
+
         } catch (SQLException e) {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(null, "Gagal simpan pengembalian kolektif: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(
+                    null,
+                    "Gagal menyimpan pengembalian: " + e.getMessage()
+            );
             return false;
         }
     }
 
-  
+    //  UBAH PENGEMBALIAN 
+
     public boolean ubah() {
-        String sql = "UPDATE pengembalian_kolektif SET tgl_kembali = ?, status = ? "
+
+        String sql = "UPDATE pengembalian_kolektif "
+                + "SET tgl_kembali = ?, status = ? "
                 + "WHERE id_pengembalian = ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, tglKembali);
             ps.setString(2, status);
             ps.setString(3, idPengembalian);
+
             return ps.executeUpdate() > 0;
+
         } catch (SQLException e) {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(
+                    null,
+                    "Gagal mengubah pengembalian: " + e.getMessage()
+            );
             return false;
         }
     }
 
-    
+    //  HAPUS PENGEMBALIAN 
+
     public boolean hapus() {
-        try {
-            Connection conn = koneksi.getConnection();
 
-            new modelDetailPeminjamanKolektif().updateStatusByPeminjaman(idPeminjaman, "Belum");
+        String sqlHapus = "DELETE FROM pengembalian_kolektif "
+                + "WHERE id_pengembalian = ?";
 
-            PreparedStatement ps1 = conn.prepareStatement(
-                    "UPDATE peminjaman_kolektif SET status = 'Dipinjam' WHERE id_peminjaman = ?");
-            ps1.setString(1, idPeminjaman);
-            ps1.executeUpdate();
+        try (Connection conn = koneksi.getConnection()) {
 
-            PreparedStatement ps2 = conn.prepareStatement(
-                    "DELETE FROM pengembalian_kolektif WHERE id_pengembalian = ?");
-            ps2.setString(1, idPengembalian);
-            return ps2.executeUpdate() > 0;
+            conn.setAutoCommit(false);
+
+            try {
+                // Hapus data pengembalian terlebih dahulu.
+                try (PreparedStatement ps = conn.prepareStatement(sqlHapus)) {
+                    ps.setString(1, idPengembalian);
+                    ps.executeUpdate();
+                }
+
+                // Hitung ulang status peminjaman induk.
+                perbaruiStatusPeminjaman(conn, idPeminjaman);
+
+                conn.commit();
+                return true;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(
+                    null,
+                    "Gagal menghapus pengembalian: " + e.getMessage()
+            );
             return false;
         }
     }
 
-    public boolean updateStatusPeminjaman() {
-        String sql = "UPDATE peminjaman_kolektif SET status='Kembali' WHERE id_peminjaman=?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, idPeminjaman);
+    //  UBAH STATUS DETAIL SISWA 
+
+    public boolean updateStatusByPeminjamanDanSiswa(
+            String idPeminjaman,
+            String idSiswa,
+            String status) {
+
+        String sql = "UPDATE detail_peminjaman_kolektif "
+                + "SET status = ? "
+                + "WHERE id_peminjaman = ? AND id_siswa = ?";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, status);
+            ps.setString(2, idPeminjaman);
+            ps.setString(3, idSiswa);
+
             return ps.executeUpdate() > 0;
+
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
     }
 
-    
-    public int kembalikanSiswa(String idSiswa) {
-        int berhasil = 0;
-        List<String> daftarId = new ArrayList<>();
-        List<String> daftarTempo = new ArrayList<>();
+    //  PROSES PENGEMBALIAN SISWA 
 
-        String sql = "SELECT id_peminjaman, tgl_jatuh_tempo FROM peminjaman_kolektif "
-                + "WHERE id_siswa = ? AND status <> 'Kembali'";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+    public int kembalikanSiswa(String idSiswa) {
+
+        int berhasil = 0;
+
+        String sql = "SELECT p.id_peminjaman, p.tgl_jatuh_tempo "
+                + "FROM peminjaman_kolektif p "
+                + "JOIN detail_peminjaman_kolektif d "
+                + "ON p.id_peminjaman = d.id_peminjaman "
+                + "WHERE d.id_siswa = ? "
+                + "AND d.status <> 'Sudah Kembali' "
+                + "AND p.status <> 'Sudah Kembali'";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, idSiswa);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                daftarId.add(rs.getString("id_peminjaman"));
-                daftarTempo.add(rs.getString("tgl_jatuh_tempo"));
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    String idPinjam = rs.getString("id_peminjaman");
+                    String jatuhTempo = rs.getString("tgl_jatuh_tempo");
+
+                    String statusKembali = hitungStatus(
+                            jatuhTempo,
+                            tglKembali
+                    );
+
+                    String idBaru = UUID.randomUUID().toString();
+
+                    // Simpan sementara nilai objek.
+                    this.idPengembalian = idBaru;
+                    this.idPeminjaman = idPinjam;
+                    this.status = statusKembali;
+
+                    if (tambah()) {
+
+                        // Ubah status siswa yang dikembalikan saja.
+                        boolean updateDetail =
+                                updateStatusByPeminjamanDanSiswa(
+                                        idPinjam,
+                                        idSiswa,
+                                        "Sudah Kembali"
+                                );
+
+                        if (updateDetail) {
+
+                            // Perbarui status induk.
+                            perbaruiStatusPeminjaman(idPinjam);
+
+                            berhasil++;
+                        }
+                    }
+                }
             }
+
         } catch (SQLException e) {
             e.printStackTrace();
-            return 0;
+            javax.swing.JOptionPane.showMessageDialog(
+                    null,
+                    "Gagal memproses pengembalian: " + e.getMessage()
+            );
         }
 
-        for (int i = 0; i < daftarId.size(); i++) {
-            idPengembalian = UUID.randomUUID().toString();   // id baru tiap pengembalian
-            idPeminjaman = daftarId.get(i);
-            status = hitungStatus(daftarTempo.get(i), tglKembali);
-
-            if (tambah()) {
-                new modelDetailPeminjamanKolektif().updateStatusByPeminjaman(idPeminjaman, "Sudah Kembali");
-                updateStatusPeminjaman();                    // jadi 'Kembali'
-                berhasil++;
-            }
-        }
         return berhasil;
     }
 
-    
-    public String hitungStatus(String tglJatuhTempo, String tglKembali) {
-        java.time.LocalDate tempo = java.time.LocalDate.parse(tglJatuhTempo.substring(0, 10));
-        java.time.LocalDate kembali = java.time.LocalDate.parse(tglKembali.substring(0, 10));
-        long selisih = java.time.temporal.ChronoUnit.DAYS.between(tempo, kembali);
+    //  HITUNG TEPAT WAKTU / TERLAMBAT 
 
-        if (selisih > 0) {
+    public String hitungStatus(
+            String tglJatuhTempo,
+            String tglKembali) {
+
+        if (tglJatuhTempo == null || tglKembali == null) {
+            throw new IllegalArgumentException(
+                    "Tanggal jatuh tempo dan tanggal kembali tidak boleh kosong."
+            );
+        }
+
+        java.time.LocalDate tempo =
+                java.time.LocalDate.parse(tglJatuhTempo.substring(0, 10));
+
+        java.time.LocalDate kembali =
+                java.time.LocalDate.parse(tglKembali.substring(0, 10));
+
+        if (kembali.isAfter(tempo)) {
             return "Terlambat";
         }
+
         return "Tepat Waktu";
     }
 
-    // Tampil Semua
+    //  TAMPIL SEMUA 
+
     public List<modelPengembalianKolektif> tampilSemua() {
+
         List<modelPengembalianKolektif> daftar = new ArrayList<>();
-        String sql = "SELECT id_pengembalian, tgl_kembali, status, id_peminjaman, id_user "
-                + "FROM pengembalian_kolektif ORDER BY tgl_kembali DESC";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+
+        String sql = "SELECT id_pengembalian, tgl_kembali, status, "
+                + "id_peminjaman, id_user "
+                + "FROM pengembalian_kolektif "
+                + "ORDER BY tgl_kembali DESC";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
-                modelPengembalianKolektif p = new modelPengembalianKolektif(
-                        rs.getString("id_pengembalian"),
-                        rs.getString("tgl_kembali"),
-                        rs.getString("status"),
-                        rs.getString("id_peminjaman"),
-                        rs.getString("id_user")
-                );
+
+                modelPengembalianKolektif p =
+                        new modelPengembalianKolektif(
+                                rs.getString("id_pengembalian"),
+                                rs.getString("tgl_kembali"),
+                                rs.getString("status"),
+                                rs.getString("id_peminjaman"),
+                                rs.getString("id_user")
+                        );
+
                 daftar.add(p);
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal tampil pengembalian kolektif: " + e.getMessage());
+            e.printStackTrace();
         }
+
         return daftar;
     }
 
+    // ================= AMBIL PEMINJAMAN AKTIF PER KELAS =================
+
     public modelPeminjamanKolektif ambilAktifPerKelas(String idKelas) {
-        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_jatuh_tempo, "
-                + "p.periode, p.semester, p.status, p.id_siswa, p.id_user "
+
+        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
+                + "p.tgl_jatuh_tempo, p.periode, p.semester, "
+                + "p.status, p.id_siswa, p.id_user "
                 + "FROM peminjaman_kolektif p "
                 + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
+                + "WHERE s.id_kelas = ? "
+                + "AND p.status <> 'Sudah Kembali' "
                 + "ORDER BY p.tgl_jatuh_tempo ASC LIMIT 1";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, idKelas);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return new modelPeminjamanKolektif(
-                        rs.getString("id_peminjaman"),
-                        rs.getString("tgl_pinjam"),
-                        rs.getString("tgl_jatuh_tempo"),
-                        rs.getString("periode"),
-                        rs.getString("semester"),
-                        rs.getString("status"),
-                        rs.getString("id_siswa"),
-                        rs.getString("id_user")
-                );
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    return new modelPeminjamanKolektif(
+                            rs.getString("id_peminjaman"),
+                            rs.getString("tgl_pinjam"),
+                            rs.getString("tgl_jatuh_tempo"),
+                            rs.getString("periode"),
+                            rs.getString("semester"),
+                            rs.getString("status"),
+                            rs.getString("id_siswa"),
+                            rs.getString("id_user")
+                    );
+                }
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal mengambil peminjaman aktif: " + e.getMessage());
+            e.printStackTrace();
         }
+
         return null;
     }
 
-
-    // ambil tanggal jatuh tempo satu peminjaman (yyyy-MM-dd), null kalau tidak ada
+    //  AMBIL TANGGAL JATUH TEMPO 
 
     public String ambilJatuhTempo(String idPeminjaman) {
-        String sql = "SELECT tgl_jatuh_tempo FROM peminjaman_kolektif WHERE id_peminjaman = ?";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
+
+        String sql = "SELECT tgl_jatuh_tempo "
+                + "FROM peminjaman_kolektif "
+                + "WHERE id_peminjaman = ?";
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, idPeminjaman);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getString("tgl_jatuh_tempo");
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getString("tgl_jatuh_tempo");
+                }
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal mengambil jatuh tempo: " + e.getMessage());
+            e.printStackTrace();
         }
+
         return null;
     }
-    
+
+    //  TAMPIL RIWAYAT LENGKAP 
+
     public List<String[]> tampilLengkap() {
+
         List<String[]> daftar = new ArrayList<>();
-        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, s.nama_siswa, k.nama_kelas, "
-                + "p.periode, pg.status, pg.id_peminjaman "
+
+        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, "
+                + "s.nama_siswa, k.nama_kelas, p.periode, "
+                + "pg.status, pg.id_peminjaman "
                 + "FROM pengembalian_kolektif pg "
-                + "JOIN peminjaman_kolektif p ON pg.id_peminjaman = p.id_peminjaman "
+                + "JOIN peminjaman_kolektif p "
+                + "ON pg.id_peminjaman = p.id_peminjaman "
                 + "JOIN siswa s ON p.id_siswa = s.id_siswa "
                 + "JOIN kelas k ON s.id_kelas = k.id_kelas "
                 + "ORDER BY pg.tgl_kembali DESC";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
+
                 String[] baris = {
                     rs.getString("id_pengembalian"),
                     rs.getString("tgl_kembali"),
@@ -290,11 +429,74 @@ public class modelPengembalianKolektif {
                     rs.getString("status"),
                     rs.getString("id_peminjaman")
                 };
+
                 daftar.add(baris);
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal menampilkan pengembalian: " + e.getMessage());
+            e.printStackTrace();
         }
+
         return daftar;
+    }
+
+    //  PERBARUI STATUS PEMINJAMAN INDUK 
+
+    public void perbaruiStatusPeminjaman(String idPeminjaman) {
+
+        try (Connection conn = koneksi.getConnection()) {
+            perbaruiStatusPeminjaman(conn, idPeminjaman);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void perbaruiStatusPeminjaman(
+            Connection conn,
+            String idPeminjaman) throws SQLException {
+
+        String sqlHitung = "SELECT COUNT(*) AS total, "
+                + "SUM(CASE WHEN status = 'Sudah Kembali' "
+                + "THEN 1 ELSE 0 END) AS sudah_kembali "
+                + "FROM detail_peminjaman_kolektif "
+                + "WHERE id_peminjaman = ?";
+
+        String sqlUpdate = "UPDATE peminjaman_kolektif "
+                + "SET status = ? WHERE id_peminjaman = ?";
+
+        int total = 0;
+        int sudahKembali = 0;
+
+        try (PreparedStatement ps = conn.prepareStatement(sqlHitung)) {
+
+            ps.setString(1, idPeminjaman);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    total = rs.getInt("total");
+                    sudahKembali = rs.getInt("sudah_kembali");
+                }
+            }
+        }
+
+        String statusBaru;
+
+        if (total == 0 || sudahKembali == 0) {
+            statusBaru = "Belum Kembali";
+        } else if (sudahKembali == total) {
+            statusBaru = "Sudah Kembali";
+        } else {
+            statusBaru = "Sebagian Kembali";
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(sqlUpdate)) {
+
+            ps.setString(1, statusBaru);
+            ps.setString(2, idPeminjaman);
+
+            ps.executeUpdate();
+        }
     }
 }

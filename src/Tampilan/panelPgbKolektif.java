@@ -892,14 +892,29 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
     private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
         // TODO add your handling code here:
-        if (idPeminjamanTerpilih == null
-            || idPeminjamanTerpilih.isEmpty()) {
-
+        // Pastikan kelas sudah dipilih
+        if (kelasTerpilih == null) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih data peminjaman pada tabel terlebih dahulu!");
+                    "Pilih kelas terlebih dahulu!");
             return;
         }
 
+        // Ambil peminjaman kolektif aktif berdasarkan kelas
+        modelPeminjamanKolektif aktif =
+                new modelPeminjamanKolektif()
+                        .ambilAktifPerKelas(kelasTerpilih.getId_kelas());
+
+        if (aktif == null || aktif.getIdPeminjaman() == null
+                || aktif.getIdPeminjaman().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Tidak ada peminjaman kolektif aktif untuk kelas ini!");
+            return;
+        }
+
+        // Simpan ID peminjaman aktif
+        idPeminjamanTerpilih = aktif.getIdPeminjaman();
+
+        // Tampilkan daftar siswa
         panelSiswa.muatSiswaByPeminjaman(
                 idPeminjamanTerpilih,
                 lNamaKelas.getText()

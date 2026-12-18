@@ -6,6 +6,8 @@ package Tampilan;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 import model.modelPengembalianKolektif;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 /**
  *
  * @author ANGGUN Z
@@ -20,6 +22,27 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
         initComponents();
         tCari.setText("");
         loadTable();
+
+        tCari.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+        });
+    }
+    
+    private void cariOtomatis() {
+        loadTable(tCari.getText().trim());
     }
     
     public void muatUlang() {
@@ -284,11 +307,13 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
 
     private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
         // TODO add your handling code here:
-        int baris = tPengembalian.getSelectedRow();
+         int baris = tPengembalian.getSelectedRow();
 
         if (baris < 0 || induk == null) {
             return;
         }
+
+        baris = tPengembalian.convertRowIndexToModel(baris);
 
         induk.isiForm(
             ambil(baris, 0),

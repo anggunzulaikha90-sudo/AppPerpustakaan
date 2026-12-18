@@ -32,54 +32,68 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
     private void siapkanTabel() {
 
-            tabel = new DefaultTableModel() {
+       tabel = new DefaultTableModel() {
                 @Override
                 public Class<?> getColumnClass(int kolom) {
-                    if (kolom == 0) {
-                        return Boolean.class;
-                    }
-                    return String.class;
+                    return kolom == 0 ? Boolean.class : String.class;
                 }
 
                 @Override
                 public boolean isCellEditable(int baris, int kolom) {
-                    return kolom == 0;
+                    if (kolom != 0) {
+                        return false;
+                    }
+
+                    return "Belum".equals(
+                        getValueAt(baris, 3)
+                    );
                 }
             };
 
             tabel.addColumn("Pilih");
-            tabel.addColumn("ID Peminjaman");
             tabel.addColumn("ID Siswa");
-            tabel.addColumn("Status Kembali");
+            tabel.addColumn("Nama Siswa");
+            tabel.addColumn("Status");
 
             tSiswa.setModel(tabel);
 
-            tabel.addTableModelListener(e -> hitungTerpilih());
+            tSiswa.getColumnModel().getColumn(1).setMinWidth(0);
+            tSiswa.getColumnModel().getColumn(1).setMaxWidth(0);
+            tSiswa.getColumnModel().getColumn(1).setWidth(0);
         }
     
+    
     public void muatSiswaByPeminjaman(
-        String idPeminjaman,
-        String namaKelas) {
-
-        tabel.setRowCount(0);
+            String idPeminjaman,
+            String namaKelas) {
 
         lKelas.setText(namaKelas);
+        cPilihSemua.setSelected(false);
+        tabel.setRowCount(0);
+
+        modelSiswaPeminjamanKolektif relasi =
+                new modelSiswaPeminjamanKolektif();
 
         List<modelSiswaPeminjamanKolektif> daftar =
-                new modelSiswaPeminjamanKolektif()
-                        .tampilByPeminjaman(idPeminjaman);
+                relasi.tampilByPeminjaman(idPeminjaman);
 
-        for (modelSiswaPeminjamanKolektif siswa : daftar) {
+        for (modelSiswaPeminjamanKolektif data : daftar) {
+
+            String status = data.getStatusKembali();
+
+            boolean bolehDipilih = "Belum".equals(status);
+
             tabel.addRow(new Object[]{
                 false,
-                siswa.getIdPeminjaman(),
-                siswa.getIdSiswa(),
-                siswa.getStatusKembali()
+                data.getIdSiswa(),
+                data.getNamaSiswa(),
+                status
             });
         }
 
         hitungTerpilih();
     }
+
 
     // dipanggil panel induk saat ikon cari kelas diklik
     // idKelas dipakai untuk query, namaKelas hanya untuk label
@@ -114,13 +128,13 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
     // dipakai panel induk saat Tambah
     public ArrayList<String> getIdSiswaTerpilih() {
-
         ArrayList<String> daftarId = new ArrayList<>();
 
         for (int i = 0; i < tabel.getRowCount(); i++) {
+            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))
+                    && "Belum".equals(tabel.getValueAt(i, 3))) {
 
-            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))) {
-                daftarId.add(tabel.getValueAt(i, 2).toString());
+                daftarId.add(tabel.getValueAt(i, 1).toString());
             }
         }
 
@@ -286,8 +300,18 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     private void cPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cPilihSemuaActionPerformed
         // TODO add your handling code here:
          for (int i = 0; i < tabel.getRowCount(); i++) {
-            tabel.setValueAt(cPilihSemua.isSelected(), i, 0);
+
+            boolean belumKembali =
+                    "Belum".equals(tabel.getValueAt(i, 3));
+
+            tabel.setValueAt(
+                    cPilihSemua.isSelected() && belumKembali,
+                    i,
+                    0
+            );
         }
+
+        hitungTerpilih();
     }//GEN-LAST:event_cPilihSemuaActionPerformed
 
     private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked
