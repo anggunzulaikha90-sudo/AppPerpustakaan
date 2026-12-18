@@ -440,15 +440,14 @@ public class panelDataKelas extends javax.swing.JPanel
                 .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(panelCustom16, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(panelCustom15, javax.swing.GroupLayout.DEFAULT_SIZE, 280, Short.MAX_VALUE)
-                    .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(jLabel6)
-                        .addComponent(jLabel5)
-                        .addGroup(panelCustom7Layout.createSequentialGroup()
-                            .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jLabel4)
-                                .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(jLabel2))))
+                    .addComponent(jLabel6)
+                    .addComponent(jLabel5)
+                    .addGroup(panelCustom7Layout.createSequentialGroup()
+                        .addGroup(panelCustom7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel4)
+                            .addComponent(panelCustom10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel2)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         panelCustom7Layout.setVerticalGroup(
@@ -514,6 +513,11 @@ public class panelDataKelas extends javax.swing.JPanel
         tCari.setForeground(new java.awt.Color(153, 153, 153));
         tCari.setText("Cari nama kelas");
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                tCariFocusGained(evt);
+            }
+        });
         tCari.addActionListener(this::tCariActionPerformed);
 
         javax.swing.GroupLayout panelCustom8Layout = new javax.swing.GroupLayout(panelCustom8);
@@ -541,6 +545,11 @@ public class panelDataKelas extends javax.swing.JPanel
 
         lblCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lblCari.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                lblCariFocusLost(evt);
+            }
+        });
         lblCari.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 lblCariMouseClicked(evt);
@@ -857,6 +866,20 @@ public class panelDataKelas extends javax.swing.JPanel
             }
         }
     }//GEN-LAST:event_tblKelasMouseClicked
+
+    private void tCariFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_tCariFocusGained
+        // TODO add your handling code here:
+        if (tCari.getText().equals("Cari nama kelas")){
+            tCari.setText("");
+        }
+    }//GEN-LAST:event_tCariFocusGained
+
+    private void lblCariFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_lblCariFocusLost
+        // TODO add your handling code here:
+        if (tCari.getText().trim().isEmpty()){
+            tCari.setText("Cari nama kelas");
+        }
+    }//GEN-LAST:event_lblCariFocusLost
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

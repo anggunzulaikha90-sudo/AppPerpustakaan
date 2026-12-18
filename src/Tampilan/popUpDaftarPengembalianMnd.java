@@ -43,23 +43,35 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
                 return false;
             }
         };
-        tabel.addColumn("ID Pengembalian");   
-        tabel.addColumn("Tanggal Kembali");   
-        tabel.addColumn("Nama Siswa");        
-        tabel.addColumn("Kelas");             
-        tabel.addColumn("Jatuh Tempo");       
-        tabel.addColumn("Status");            
-        tabel.addColumn("ID Peminjaman");     
 
-        // urutan isi sama dengan urutan kolom di atas
-        List<String[]> daftar = new modelPengembalianMandiri().tampilLengkap(kata);
-        for (int i = 0; i < daftar.size(); i++) {
-            String[] d = daftar.get(i);
-            Object[] baris = {d[0], d[1], d[2], d[3], d[4], d[5], d[6]};
+        tabel.addColumn("ID Pengembalian");
+        tabel.addColumn("Tanggal Kembali");
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("Kelas");
+        tabel.addColumn("Jatuh Tempo");
+        tabel.addColumn("Status");
+        tabel.addColumn("ID Peminjaman");
+
+        List<String[]> daftar =
+                new modelPengembalianMandiri().tampilLengkap(kata);
+
+        for (String[] d : daftar) {
+            Object[] baris = {
+                d[0], // ID Pengembalian
+                d[1], // Tanggal Kembali
+                d[2], // Nama Siswa
+                d[3], // Kelas
+                d[4], // Jatuh Tempo
+                d[5], // Status
+                d[6]  // ID Peminjaman
+            };
+
             tabel.addRow(baris);
         }
+
         tPengembalian.setModel(tabel);
 
+        // Sembunyikan ID Pengembalian dan ID Peminjaman
         sembunyikanKolom(0);
         sembunyikanKolom(6);
     }
@@ -268,20 +280,20 @@ public class popUpDaftarPengembalianMnd extends javax.swing.JPanel {
 
     private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
         // TODO add your handling code here:
-        int baris = tPengembalian.getSelectedRow();
+       int baris = tPengembalian.getSelectedRow();
 
         if (baris < 0 || induk == null) {
             return;
         }
 
         induk.isiForm(
-            ambil(baris, 0),
-            ambil(baris, 1),
-            ambil(baris, 5),
-            ambil(baris, 6),
-            ambil(baris, 2),
-            ambil(baris, 3),
-            ambil(baris, 4)
+            ambil(baris, 6), // ID Peminjaman
+            "",              // Tanggal Pinjam
+            ambil(baris, 4), // Jatuh Tempo
+            ambil(baris, 5), // Status Pengembalian
+            ambil(baris, 2), // Nama Siswa
+            ambil(baris, 3), // Kelas
+            ""               // Periode
         );
     }//GEN-LAST:event_tPengembalianMouseClicked
 

@@ -146,7 +146,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
         jPanel2 = new javax.swing.JPanel();
         panelCustom11 = new custom.PanelCustom();
         panelCustom8 = new custom.PanelCustom();
-        jTextField1 = new javax.swing.JTextField();
+        jCari = new javax.swing.JTextField();
         panelCustom18 = new custom.PanelCustom();
         jLabel7 = new javax.swing.JLabel();
         panelCustom16 = new custom.PanelCustom();
@@ -428,11 +428,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
         panelCustom8.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom8.setStrokeWidth(1);
 
-        jTextField1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jTextField1.setForeground(new java.awt.Color(153, 153, 153));
-        jTextField1.setText("Cari nama siswa");
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
+        jCari.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jCari.setForeground(new java.awt.Color(153, 153, 153));
+        jCari.setText("Cari nama siswa");
+        jCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jCari.addActionListener(this::jCariActionPerformed);
 
         javax.swing.GroupLayout panelCustom8Layout = new javax.swing.GroupLayout(panelCustom8);
         panelCustom8.setLayout(panelCustom8Layout);
@@ -440,14 +440,14 @@ public class panelTambahSiswa extends javax.swing.JPanel
             panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom8Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 380, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jCari, javax.swing.GroupLayout.PREFERRED_SIZE, 380, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(216, 216, 216))
         );
         panelCustom8Layout.setVerticalGroup(
             panelCustom8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(jCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -647,9 +647,23 @@ public class panelTambahSiswa extends javax.swing.JPanel
         }
     }//GEN-LAST:event_bUbahActionPerformed
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void jCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCariActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+        String kata =  jCari.getText().trim();
+        
+        DefaultTableModel model = (DefaultTableModel) tSiswa.getModel();
+        model.setRowCount(0);
+        
+        List<String[]> daftar = new modelSiswa().cariDenganKelas(kata);
+        
+        for (String[] d : daftar) {
+            model.addRow(new Object[]{
+                d[0],
+                d[1],
+                d[2] + " " + d[3]
+            });
+        }
+    }//GEN-LAST:event_jCariActionPerformed
 
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
@@ -766,6 +780,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
     private javax.swing.JComboBox<String> cFilterKelas;
     private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JComboBox<String> cStatus;
+    private javax.swing.JTextField jCari;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -774,7 +789,6 @@ public class panelTambahSiswa extends javax.swing.JPanel
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTextField jTextField1;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom10;
     private custom.PanelCustom panelCustom11;

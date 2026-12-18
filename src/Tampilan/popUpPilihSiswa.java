@@ -155,6 +155,11 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         panelCustom4.setStrokeWidth(1);
 
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                tCariFocusGained(evt);
+            }
+        });
         tCari.addActionListener(this::tCariActionPerformed);
 
         javax.swing.GroupLayout panelCustom4Layout = new javax.swing.GroupLayout(panelCustom4);
@@ -182,6 +187,11 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
 
         lCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lCari.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                lCariFocusLost(evt);
+            }
+        });
         lCari.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 lCariMouseClicked(evt);
@@ -300,6 +310,16 @@ public class popUpPilihSiswa extends javax.swing.JPanel {
         // TODO add your handling code here:
         tampilSiswa(tCari.getText().trim());
     }//GEN-LAST:event_tCariActionPerformed
+
+    private void tCariFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_tCariFocusGained
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_tCariFocusGained
+
+    private void lCariFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_lCariFocusLost
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_lCariFocusLost
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

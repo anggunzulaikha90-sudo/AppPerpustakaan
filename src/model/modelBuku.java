@@ -170,39 +170,42 @@ public class modelBuku {
     }
 
     // CARI BUKU
-    public List<modelBuku> cari(String kata) {
+        public List<modelBuku> cari(String kata) {
+        if (kata == null || kata.trim().isEmpty()) {
+            return tampilSemua();
+        }
+
         List<modelBuku> daftar = new ArrayList<>();
+        
+        // Format kata kunci menjadi "+kata1* +kata2*" untuk Boolean Mode
+        String[] kataArray = kata.trim().split("\\s+");
+        StringBuilder booleanQuery = new StringBuilder();
+        for (String k : kataArray) {
+            booleanQuery.append("+").append(k).append("* ");
+        }
 
-        String sql = "SELECT * FROM buku "
-                + "WHERE judul LIKE ? OR kode_buku LIKE ? "
-                + "ORDER BY judul";
+        String sql = "SELECT * FROM buku WHERE MATCH(judul, kode_buku) AGAINST(? IN BOOLEAN MODE) ORDER BY judul";
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, booleanQuery.toString().trim());
+            ResultSet rs = ps.executeQuery();
 
-            ps.setString(1, "%" + kata + "%");
-            ps.setString(2, "%" + kata + "%");
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    modelBuku b = new modelBuku(
-                            rs.getString("kode_buku"),
-                            rs.getString("judul"),
-                            rs.getString("tahun_terbit"),
-                            rs.getString("stok"),
-                            rs.getString("id_kategori")
-                    );
-
-                    daftar.add(b);
-                }
+            while (rs.next()) {
+                modelBuku b = new modelBuku(
+                    rs.getString("kode_buku"),
+                    rs.getString("judul"),
+                    rs.getString("tahun_terbit"),
+                    rs.getString("stok"),
+                    rs.getString("id_kategori")
+                );
+                daftar.add(b);
             }
-
         } catch (SQLException e) {
             System.out.println("Gagal mencari buku: " + e.getMessage());
         }
-
         return daftar;
     }
-
 }
 

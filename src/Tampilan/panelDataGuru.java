@@ -509,6 +509,11 @@ public class panelDataGuru extends javax.swing.JPanel
         tCari.setForeground(new java.awt.Color(153, 153, 153));
         tCari.setText("Ketik untuk mencari");
         tCari.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        tCari.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                tCariFocusGained(evt);
+            }
+        });
         tCari.addActionListener(this::tCariActionPerformed);
         tCari.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
@@ -541,6 +546,14 @@ public class panelDataGuru extends javax.swing.JPanel
 
         lblCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        lblCari.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                lblCariFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                lblCariFocusLost(evt);
+            }
+        });
         lblCari.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 lblCariMouseClicked(evt);
@@ -858,6 +871,24 @@ public class panelDataGuru extends javax.swing.JPanel
         // TODO add your handling code here:
         reset();
     }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void tCariFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_tCariFocusGained
+        // TODO add your handling code here:
+        if (tCari.getText().equals("Ketik untuk mencari")){
+            tCari.setText("");
+        }
+    }//GEN-LAST:event_tCariFocusGained
+
+    private void lblCariFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_lblCariFocusGained
+        // TODO add your handling code here:
+    }//GEN-LAST:event_lblCariFocusGained
+
+    private void lblCariFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_lblCariFocusLost
+        // TODO add your handling code here:
+        if (tCari.getText().trim().isEmpty()){
+            tCari.setText("Ketik untuk mencari");
+        }
+    }//GEN-LAST:event_lblCariFocusLost
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

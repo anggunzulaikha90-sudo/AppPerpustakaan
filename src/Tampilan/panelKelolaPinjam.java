@@ -37,7 +37,7 @@ public class panelKelolaPinjam extends javax.swing.JPanel
         tHariMandiri.setText(String.valueOf(pengaturan.getMaksHariMandiri()));
         tBukuMandiri.setText(String.valueOf(pengaturan.getMaksBukuMandiri()));
         tHariKolektif.setText(String.valueOf(pengaturan.getMaksHariKolektif()));
-        tBukuKolektif.setText(String.valueOf(pengaturan.getMaksBukuKolektif()));
+       
     }
     
     
@@ -98,9 +98,6 @@ public class panelKelolaPinjam extends javax.swing.JPanel
         jLabel5 = new javax.swing.JLabel();
         panelCustom17 = new custom.PanelCustom();
         tHariKolektif = new javax.swing.JTextField();
-        jLabel6 = new javax.swing.JLabel();
-        panelCustom18 = new custom.PanelCustom();
-        tBukuKolektif = new javax.swing.JTextField();
         buttonCustom6 = new custom.ButtonCustom();
         bSimpan2 = new custom.ButtonCustom();
 
@@ -430,36 +427,6 @@ public class panelKelolaPinjam extends javax.swing.JPanel
                 .addContainerGap())
         );
 
-        jLabel6.setText("Batas Jumlah Pinjaman Buku");
-
-        panelCustom18.setBackground(new java.awt.Color(255, 255, 255));
-        panelCustom18.setPreferredSize(new java.awt.Dimension(268, 42));
-        panelCustom18.setRoundBottomLeft(20);
-        panelCustom18.setRoundBottomRight(20);
-        panelCustom18.setRoundTopLeft(20);
-        panelCustom18.setRoundTopRight(20);
-        panelCustom18.setStrokeColor(new java.awt.Color(204, 204, 204));
-        panelCustom18.setStrokeWidth(1);
-
-        tBukuKolektif.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
-
-        javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
-        panelCustom18.setLayout(panelCustom18Layout);
-        panelCustom18Layout.setHorizontalGroup(
-            panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom18Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(tBukuKolektif)
-                .addContainerGap())
-        );
-        panelCustom18Layout.setVerticalGroup(
-            panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelCustom18Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(tBukuKolektif, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
         buttonCustom6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Bookmark (1).png"))); // NOI18N
         buttonCustom6.setText("Simpan");
         buttonCustom6.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
@@ -479,14 +446,11 @@ public class panelKelolaPinjam extends javax.swing.JPanel
                 .addGap(22, 22, 22)
                 .addGroup(panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelCustom12Layout.createSequentialGroup()
-                        .addComponent(bSimpan2, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(135, 135, 135)
                         .addComponent(buttonCustom6, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jLabel6)
-                        .addComponent(jLabel5)
-                        .addComponent(panelCustom17, javax.swing.GroupLayout.DEFAULT_SIZE, 413, Short.MAX_VALUE)
-                        .addComponent(panelCustom18, javax.swing.GroupLayout.DEFAULT_SIZE, 413, Short.MAX_VALUE)))
+                    .addComponent(jLabel5)
+                    .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, 413, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(bSimpan2, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(27, Short.MAX_VALUE))
         );
         panelCustom12Layout.setVerticalGroup(
@@ -496,19 +460,11 @@ public class panelKelolaPinjam extends javax.swing.JPanel
                 .addComponent(jLabel5)
                 .addGap(18, 18, 18)
                 .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jLabel6)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(panelCustom18, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(panelCustom12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(panelCustom12Layout.createSequentialGroup()
-                        .addGap(63, 63, 63)
-                        .addComponent(buttonCustom6, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                        .addGap(277, 277, 277))
-                    .addGroup(panelCustom12Layout.createSequentialGroup()
-                        .addGap(47, 47, 47)
-                        .addComponent(bSimpan2, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addGap(39, 39, 39)
+                .addComponent(bSimpan2, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(65, 65, 65)
+                .addComponent(buttonCustom6, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addGap(277, 277, 277))
         );
 
         panelCustom9.add(panelCustom12, java.awt.BorderLayout.CENTER);
@@ -564,13 +520,10 @@ public class panelKelolaPinjam extends javax.swing.JPanel
         if (hari < 0) {
             return;
         }
-        int buku = ambilAngka(tBukuKolektif, "Batas jumlah pinjaman (kolektif)");
-        if (buku < 0) {
-            return;
-        }
-
+       
+        
         pengaturan.setMaksHariKolektif(hari);
-        pengaturan.setMaksBukuKolektif(buku);
+       
 
         if (pengaturan.simpan()) {
             JOptionPane.showMessageDialog(this, "Pengaturan peminjaman kolektif disimpan");
@@ -594,7 +547,6 @@ public class panelKelolaPinjam extends javax.swing.JPanel
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel6;
@@ -606,7 +558,6 @@ public class panelKelolaPinjam extends javax.swing.JPanel
     private custom.PanelCustom panelCustom14;
     private custom.PanelCustom panelCustom15;
     private custom.PanelCustom panelCustom17;
-    private custom.PanelCustom panelCustom18;
     private custom.PanelCustom panelCustom3;
     private custom.PanelCustom panelCustom4;
     private custom.PanelCustom panelCustom5;
@@ -614,7 +565,6 @@ public class panelKelolaPinjam extends javax.swing.JPanel
     private custom.PanelCustom panelCustom7;
     private custom.PanelCustom panelCustom8;
     private custom.PanelCustom panelCustom9;
-    private javax.swing.JTextField tBukuKolektif;
     private javax.swing.JTextField tBukuMandiri;
     private javax.swing.JTextField tHariKolektif;
     private javax.swing.JTextField tHariMandiri;

@@ -36,19 +36,42 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private modelKelas kelasTerpilih = null;      // kelas yang dipilih lewat ikon cari
     private String idPeminjamanTerpilih = null;   // dari baris tabel (untuk Ubah / Hapus)
     private String tglJatuhTempo = null;          // yyyy-MM-dd, dasar hitung status otomatis
-    private String idUser = "";
+    private String idUser;
     /**
      * Creates new form dashboard
      */
     public panelPgbKolektif() {
         initComponents();
+        idUser = getIdUserLogin();
+
+        if (idUser == null) {
+            return;
+        }
+
         inisiasiPanel();
         cardLayout.show(panelUtama, "daftarKembaliKlf");
         tTanggalKembali.setBorder(null);
         ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
         siapkanForm();
-        
+        idUser = getIdUserLogin();
     }
+    
+    private String getIdUserLogin() {
+        String id = model.Session.idUser;
+
+        if (id == null || id.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Sesi login tidak ditemukan. Silakan login kembali.");
+            return null;
+        }
+
+        return id;
+    }
+    
+    public void setIdPeminjamanTerpilih(String idPeminjaman) {
+        this.idPeminjamanTerpilih = idPeminjaman;
+    }
+    
     @Override
     public void refreshData() {
         panelTabel.loadTable();
@@ -143,39 +166,71 @@ public class panelPgbKolektif extends javax.swing.JPanel
    
 
     // isi kartu Kelas, Buku, dan Periode dari kelas yang dipilih
+   
     private void pilihKelas(modelKelas kelas) {
         kelasTerpilih = kelas;
         lNamaKelas.setText(kelas.getNama_kelas());
         jLabel18.setText(inisial(kelas.getNama_kelas()));
 
-        // jumlah siswa yang masih meminjam
-        List<modelSiswa> siswa = new modelSiswa().tampilMasihDipinjam(kelas.getId_kelas());
+        List<modelSiswa> siswa =
+                new modelSiswa().tampilMasihDipinjam(kelas.getId_kelas());
+
         lJumlahSiswa.setText(String.valueOf(siswa.size()));
 
-        // buku yang belum kembali, ditampilkan satu baris: "B001 x12, B005 x3"
-        List<String> buku = new modelDetailPeminjamanKolektif()
-                .ringkasanBelumKembali(kelas.getId_kelas());
+        List<String> buku =
+                new modelDetailPeminjamanKolektif()
+                        .ringkasanBelumKembali(kelas.getId_kelas());
+
         String teksBuku = "";
         for (int i = 0; i < buku.size(); i++) {
-            if (i > 0) {
-                teksBuku = teksBuku + ", ";
-            }
-            teksBuku = teksBuku + buku.get(i);
+            if (i > 0) teksBuku += ", ";
+            teksBuku += buku.get(i);
         }
         jTextField3.setText(teksBuku);
 
-        // periode dan jatuh tempo
-        tglJatuhTempo = null;
-        modelPeminjamanKolektif aktif = new modelPeminjamanKolektif()
-                .ambilAktifPerKelas(kelas.getId_kelas());
+        // Ambil peminjaman aktif untuk kelas yang dipilih
+        modelPeminjamanKolektif aktif =
+                new modelPeminjamanKolektif()
+                        .ambilAktifPerKelas(kelas.getId_kelas());
+        System.out.println("ID KELAS: " + kelas.getId_kelas());
+        System.out.println("DATA AKTIF: " + aktif);
+
         if (aktif != null) {
-            lPeriode.setText(aktif.getPeriode() + " " + aktif.getSemester());
-            lJatuhTempo.setText("Jatuh tempo " + formatTampil(aktif.getTglJatuhTempo()));
+            System.out.println("ID PEMINJAMAN: " + aktif.getIdPeminjaman());
+        } else {
+            System.out.println("PEMINJAMAN AKTIF TIDAK DITEMUKAN");
+        }
+
+        // Reset ID sebelum mengisi data baru
+        idPeminjamanTerpilih = null;
+        tglJatuhTempo = null;
+
+        if (aktif != null) {
+            // INI BAGIAN PERBAIKAN UTAMA
+            idPeminjamanTerpilih = aktif.getIdPeminjaman();
+
+            lPeriode.setText(
+                    aktif.getPeriode() + " " + aktif.getSemester()
+            );
+
+            lJatuhTempo.setText(
+                    "Jatuh tempo " + formatTampil(aktif.getTglJatuhTempo())
+            );
+
             tglJatuhTempo = aktif.getTglJatuhTempo();
         }
+
         perbaruiStatus();
     }
 
+   
+   public void setKelasTerpilih(modelKelas kelas) {
+        if (kelas == null) {
+            return;
+        }
+
+        pilihKelas(kelas);
+    }
     // dua huruf pertama nama kelas untuk avatar
     private String inisial(String nama) {
         String bersih = nama.trim();
@@ -252,6 +307,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
         lNamaKelas = new javax.swing.JTextField();
         lJumlahSiswa = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
         panelCustom18 = new custom.PanelCustom();
@@ -327,7 +383,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
         jLabel1.setText("Form Pengembalian");
 
-        jLabel2.setText("Kelas (otomatis)");
+        jLabel2.setText("Kelas ");
 
         panelCustom9.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom9.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -378,6 +434,8 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
         jLabel6.setText("siswa");
 
+        jLabel7.setText("Kelas");
+
         javax.swing.GroupLayout panelCustom9Layout = new javax.swing.GroupLayout(panelCustom9);
         panelCustom9.setLayout(panelCustom9Layout);
         panelCustom9Layout.setHorizontalGroup(
@@ -387,12 +445,15 @@ public class panelPgbKolektif extends javax.swing.JPanel
                 .addComponent(panelCustom17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 187, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
                         .addComponent(lJumlahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel6)))
-                .addContainerGap(14, Short.MAX_VALUE))
+                        .addComponent(jLabel6))
+                    .addGroup(panelCustom9Layout.createSequentialGroup()
+                        .addComponent(jLabel7)
+                        .addGap(8, 8, 8)
+                        .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(24, Short.MAX_VALUE))
         );
         panelCustom9Layout.setVerticalGroup(
             panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -400,7 +461,9 @@ public class panelPgbKolektif extends javax.swing.JPanel
                 .addGap(12, 12, 12)
                 .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(panelCustom9Layout.createSequentialGroup()
-                        .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lNamaKelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel7))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(panelCustom9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lJumlahSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -409,7 +472,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
                 .addContainerGap(10, Short.MAX_VALUE))
         );
 
-        jLabel19.setText("Buku Kembali (otomatis)");
+        jLabel19.setText("Buku Kembali ");
 
         panelCustom18.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom18.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -485,7 +548,6 @@ public class panelPgbKolektif extends javax.swing.JPanel
         panelCustom15.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom15.setStrokeWidth(1);
 
-        cStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cStatus.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
 
         javax.swing.GroupLayout panelCustom15Layout = new javax.swing.GroupLayout(panelCustom15);
@@ -565,7 +627,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
             .addComponent(lCari, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE)
         );
 
-        jLabel3.setText("Periode");
+        jLabel3.setText("Periode & Jatuh Tempo ");
 
         panelCustom12.setBackground(new java.awt.Color(204, 255, 204));
         panelCustom12.setPreferredSize(new java.awt.Dimension(164, 42));
@@ -778,31 +840,50 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
     private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
         // TODO add your handling code here:
-        if (tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+         if (tID.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data pada tabel terlebih dahulu!");
             return;
         }
+
+        if (idUser == null || idUser.trim().isEmpty()) {
+            idUser = getIdUserLogin();
+            if (idUser == null) return;
+        }
+
+        if (idPeminjamanTerpilih == null
+                || idPeminjamanTerpilih.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "ID peminjaman tidak ditemukan!");
+            return;
+        }
+
         if (!validasiTanggal()) {
             return;
         }
 
-        modelPengembalianKolektif kembali = new modelPengembalianKolektif(
-                tID.getText(),
-                formatTanggal(tTanggalKembali.getDate()),
-                cStatus.getSelectedItem().toString(),
-                idPeminjamanTerpilih,
-                idUser
-        );
+        modelPengembalianKolektif kembali =
+                new modelPengembalianKolektif(
+                        tID.getText(),
+                        formatTanggal(tTanggalKembali.getDate()),
+                        cStatus.getSelectedItem().toString(),
+                        idPeminjamanTerpilih,
+                        idUser
+                );
 
         if (kembali.ubah()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            JOptionPane.showMessageDialog(this,
+                    "Data berhasil diubah!");
+
             bersihForm();
             refreshMain();
+            panelTabel.loadTable();
+
         } else {
-            JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
+            JOptionPane.showMessageDialog(this,
+                    "Data gagal diubah!");
         }
-        panelTabel.loadTable();
-    
+
     }//GEN-LAST:event_bUbahActionPerformed
 
     private void lJumlahSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lJumlahSiswaActionPerformed
@@ -811,19 +892,19 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
         // TODO add your handling code here:
-        
-         if (kelasTerpilih == null) {
-        JOptionPane.showMessageDialog(this, "Pilih kelas dulu!");
-        return;
+        if (idPeminjamanTerpilih == null
+            || idPeminjamanTerpilih.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data peminjaman pada tabel terlebih dahulu!");
+            return;
         }
 
-        // Memuat daftar siswa berdasarkan kelas yang dipilih
-        panelSiswa.muatSiswa(
-            kelasTerpilih.getId_kelas(),
-            kelasTerpilih.getNama_kelas()
+        panelSiswa.muatSiswaByPeminjaman(
+                idPeminjamanTerpilih,
+                lNamaKelas.getText()
         );
 
-        // Menampilkan halaman daftar siswa
         cardLayout.show(panelUtama, "daftarSiswaPgb");
 
     }//GEN-LAST:event_lCariMouseClicked
@@ -847,61 +928,100 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
         if (kelasTerpilih == null) {
-            JOptionPane.showMessageDialog(this, "Pilih kelas dulu (ikon cari di samping Kelas)!");
+            JOptionPane.showMessageDialog(this, "Pilih kelas terlebih dahulu!");
             return;
         }
+
+        if (idPeminjamanTerpilih == null
+                || idPeminjamanTerpilih.trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data peminjaman terlebih dahulu!");
+            return;
+        }
+        if (idUser == null || idUser.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Sesi login tidak ditemukan. Silakan login kembali.");
+            return;
+        }
+
         if (!validasiTanggal()) {
             return;
         }
 
         ArrayList<String> daftarSiswa = panelSiswa.getIdSiswaTerpilih();
+
         if (daftarSiswa.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Centang siswa yang mengembalikan buku!");
+            JOptionPane.showMessageDialog(this, "Pilih siswa yang akan dikembalikan!");
             return;
         }
 
-        int berhasil = 0;
+        modelPengembalianKolektif proses = new modelPengembalianKolektif();
+            proses.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
+            proses.setIdUser(idUser);
 
-        for (int i = 0; i < daftarSiswa.size(); i++) {
-            modelPengembalianKolektif kembali = new modelPengembalianKolektif();
-
-            kembali.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
-
-            // Proses menyimpan data pengembalian 
+            int berhasil = 0;
+            for (String idSiswa : daftarSiswa) {
+                berhasil += proses.kembalikanSiswa(idSiswa);
         }
 
-        // Setelah proses simpan selesai dan berhasil:
         if (berhasil > 0) {
+            JOptionPane.showMessageDialog(this,
+                    berhasil + " data pengembalian berhasil ditambahkan.");
+
             bersihForm();
-            refreshMain();  
+            panelTabel.loadTable();
+            refreshMain();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Data pengembalian gagal ditambahkan.");
         }
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
         if (tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data pada tabel terlebih dahulu!");
             return;
         }
-        int pilihan = JOptionPane.showConfirmDialog(this,
-                "Hapus pengembalian ini? Buku akan dianggap belum kembali.",
-                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+
+        if (idPeminjamanTerpilih == null
+                || idPeminjamanTerpilih.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "ID peminjaman tidak ditemukan!");
+            return;
+        }
+
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Hapus data pengembalian ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+
         if (pilihan != JOptionPane.YES_OPTION) {
             return;
         }
 
-        modelPengembalianKolektif kembali = new modelPengembalianKolektif();
+        modelPengembalianKolektif kembali =
+                new modelPengembalianKolektif();
+
         kembali.setIdPengembalian(tID.getText());
         kembali.setIdPeminjaman(idPeminjamanTerpilih);
 
         if (kembali.hapus()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+
+            JOptionPane.showMessageDialog(this,
+                    "Data berhasil dihapus!");
+
             bersihForm();
             refreshMain();
+            panelTabel.loadTable();
+
         } else {
-            JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            JOptionPane.showMessageDialog(this,
+                    "Data gagal dihapus!");
         }
-        panelTabel.loadTable();
     }//GEN-LAST:event_bHapusActionPerformed
 
     private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed
@@ -927,6 +1047,7 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;

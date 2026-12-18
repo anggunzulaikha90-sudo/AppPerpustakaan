@@ -165,7 +165,7 @@ public class modelPeminjamanMandiri {
 
         String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
                 + "p.tgl_jatuh_tempo, p.status, "
-                + "p.id_siswa, s.nama_siswa, k.nama_kelas, "
+                + "p.id_siswa, s.nama_siswa, CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
                 + "COALESCE(SUM(d.jumlah), 0) AS jumlah_buku "
                 + "FROM peminjaman_mandiri p "
                 + "JOIN siswa s ON p.id_siswa = s.id_siswa "
@@ -198,7 +198,7 @@ public class modelPeminjamanMandiri {
                     rs.getString("status"),
                     rs.getString("id_siswa"),
                     rs.getString("nama_siswa"),
-                    rs.getString("nama_kelas"),
+                    rs.getString("kelas"),
                     rs.getString("jumlah_buku")
                 };
 
@@ -213,52 +213,186 @@ public class modelPeminjamanMandiri {
         return daftar;
     }
     
-    public List<String[]> tampilAktif(String kata) {
-        List<String[]> daftar = new ArrayList<>();
-        String sql = "SELECT p.id_peminjaman, s.nama_siswa, k.nama_kelas, "
-                + "p.tgl_pinjam, p.tgl_jatuh_tempo "
-                + "FROM peminjaman_mandiri p "
-                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
-                + "WHERE p.status <> ? AND (s.nama_siswa LIKE ? OR k.nama_kelas LIKE ?) "
-                + "ORDER BY p.tgl_jatuh_tempo ASC";
-        try {
-            Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, modelPengembalianMandiri.STATUS_KEMBALI);
-            ps.setString(2, "%" + kata + "%");
-            ps.setString(3, "%" + kata + "%");
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                String[] baris = {
-                    rs.getString("id_peminjaman"),
-                    rs.getString("nama_siswa"),
-                    rs.getString("nama_kelas"),
-                    rs.getString("tgl_pinjam"),
-                    rs.getString("tgl_jatuh_tempo")
-                };
-                daftar.add(baris);
-            }
-        } catch (SQLException e) {
-            System.out.println("Gagal menampilkan peminjaman aktif: " + e.getMessage());
-        }
-        return daftar;
-    }
-
     
     public String ambilJatuhTempo(String idPeminjaman) {
-        String sql = "SELECT tgl_jatuh_tempo FROM peminjaman_mandiri WHERE id_peminjaman = ?";
+        String sql = "SELECT tgl_jatuh_tempo "
+                   + "FROM peminjaman_mandiri "
+                   + "WHERE id_peminjaman = ?";
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idPeminjaman);
+
             ResultSet rs = ps.executeQuery();
+
             if (rs.next()) {
                 return rs.getString("tgl_jatuh_tempo");
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal mengambil jatuh tempo: " + e.getMessage());
+            e.printStackTrace();
         }
+
         return null;
     }
+
+    
+    
+    
+    public List<String[]> tampilAktif(String kata) {
+        List<String[]> daftar = new ArrayList<>();
+
+        String sql = "SELECT "
+                + "p.id_peminjaman AS id, "
+                + "p.tgl_pinjam AS tanggal_pinjam, "
+                + "s.nama_siswa AS nama, "
+                + "CONCAT(k.tingkat, ' ', k.nama_kelas) AS kelas, "
+                + "'' AS periode, "
+                + "p.tgl_jatuh_tempo AS jatuh_tempo, "
+                + "CASE "
+                + "WHEN CURDATE() > DATE(p.tgl_jatuh_tempo) "
+                + "THEN 'Terlambat' "
+                + "ELSE 'Tepat Waktu' "
+                + "END AS status "
+                + "FROM peminjaman_mandiri p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE p.status = ? "
+                + "AND (s.nama_siswa LIKE ? OR k.nama_kelas LIKE ?) "
+                + "ORDER BY p.tgl_jatuh_tempo ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, modelPengembalianMandiri.STATUS_DIPINJAM);
+            ps.setString(2, "%" + kata + "%");
+            ps.setString(3, "%" + kata + "%");
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id"),
+                    rs.getString("tanggal_pinjam"),
+                    rs.getString("nama"),
+                    rs.getString("kelas"),
+                    rs.getString("periode"),
+                    rs.getString("jatuh_tempo"),
+                    rs.getString("status")
+                };
+
+                daftar.add(baris);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Gagal menampilkan peminjaman aktif: " + e.getMessage());
+        }
+
+        return daftar;
+    }
+
+    public List<String[]> tampilDaftarPengembalian(String kata) {
+    List<String[]> daftar = new ArrayList<>();
+
+        String sql = "SELECT "
+                + "p.id_peminjaman AS id, "
+                + "p.tgl_pinjam AS tanggal_pinjam, "
+                + "s.nama_siswa AS nama, "
+                + "CONCAT(k.tingkat, ' ', k.nama_kelas) AS kelas, "
+                + "'' AS periode, "
+                + "p.tgl_jatuh_tempo AS jatuh_tempo, "
+                + "CASE "
+                + "WHEN p.status = 'Dikembalikan' THEN 'Dikembalikan' "
+                + "WHEN CURDATE() > DATE(p.tgl_jatuh_tempo) "
+                + "THEN 'Terlambat' "
+                + "ELSE 'Tepat Waktu' "
+                + "END AS status "
+                + "FROM peminjaman_mandiri p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE (s.nama_siswa LIKE ? "
+                + "OR k.nama_kelas LIKE ?) "
+                + "ORDER BY p.tgl_jatuh_tempo ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, "%" + kata + "%");
+            ps.setString(2, "%" + kata + "%");
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id"),
+                    rs.getString("tanggal_pinjam"),
+                    rs.getString("nama"),
+                    rs.getString("kelas"),
+                    rs.getString("periode"),
+                    rs.getString("jatuh_tempo"),
+                    rs.getString("status")
+                };
+
+                daftar.add(baris);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Gagal menampilkan daftar pengembalian: "
+                    + e.getMessage());
+        }
+
+        return daftar;
+    }
+    public List<String[]> tampilBelumKembali() {
+        List<String[]> daftar = new ArrayList<>();
+
+        String sql = "SELECT "
+                + "p.id_peminjaman, "
+                + "p.tgl_pinjam, "
+                + "s.nama_siswa, "
+                + "CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
+                + "'' AS periode, "
+                + "p.tgl_jatuh_tempo, "
+                + "p.status "
+                + "FROM peminjaman_mandiri p "
+                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE COALESCE(p.status, '') <> ? "
+                + "ORDER BY p.tgl_jatuh_tempo ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, modelPengembalianMandiri.STATUS_KEMBALI);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String[] baris = {
+                    rs.getString("id_peminjaman"),
+                    rs.getString("tgl_pinjam"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("kelas"),
+                    rs.getString("periode"),
+                    rs.getString("tgl_jatuh_tempo"),
+                    rs.getString("status")
+                };
+
+                daftar.add(baris);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menampilkan peminjaman yang belum kembali: "
+                    + e.getMessage());
+        }
+
+        return daftar;
+    }
+
 }

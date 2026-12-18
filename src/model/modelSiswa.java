@@ -188,7 +188,7 @@ public class modelSiswa {
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, "%" + kata + "%");
+            ps.setString(1, kata + "%");
             ps.setString(2, "%" + kata + "%");
             ps.setString(3, "%" + kata + "%");
             ResultSet rs = ps.executeQuery();

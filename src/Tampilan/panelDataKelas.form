@@ -854,6 +854,7 @@
                                         </Property>
                                       </Properties>
                                       <Events>
+                                        <EventHandler event="focusGained" listener="java.awt.event.FocusListener" parameters="java.awt.event.FocusEvent" handler="tCariFocusGained"/>
                                         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="tCariActionPerformed"/>
                                       </Events>
                                     </Component>
@@ -899,6 +900,7 @@
                                         </Property>
                                       </Properties>
                                       <Events>
+                                        <EventHandler event="focusLost" listener="java.awt.event.FocusListener" parameters="java.awt.event.FocusEvent" handler="lblCariFocusLost"/>
                                         <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="lblCariMouseClicked"/>
                                       </Events>
                                     </Component>
