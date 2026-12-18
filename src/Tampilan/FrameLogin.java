@@ -248,6 +248,7 @@ public class FrameLogin extends javax.swing.JFrame {
         // TODO add your handling code here:
         System.out.println("User: [" + tUser.getText().trim() + "]");
         System.out.println("Pass: [" + tPassword.getText().trim() + "]");
+         
         modelAkunPengguna pengguna = new modelAkunPengguna();
         pengguna.setUsername(tUser.getText());
         pengguna.setPassword(new String(tPassword.getPassword()));

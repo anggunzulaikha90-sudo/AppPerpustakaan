@@ -5,6 +5,8 @@
 package Tampilan;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.awt.CardLayout;
 import javax.swing.JButton;
 import java.awt.Color;
@@ -13,9 +15,10 @@ import javax.swing.UnsupportedLookAndFeelException;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
+import model.Session;
 import java.util.Map;
 import javax.swing.JPanel;
-
+import java.util.Locale;
 /**
  *
  * @author ANGGUN Z
@@ -50,6 +53,26 @@ public class FrameMain1 extends javax.swing.JFrame {
     public FrameMain1() {
         initComponents();
         
+        tampilTanggal();
+        
+        if ("Kepala Sekolah" .equalsIgnoreCase(Session.role)){
+            bBuku.setVisible(false);
+            bGuru.setVisible(false);
+            bKategori.setVisible(false);
+            bKelas.setVisible(false);
+            bSiswa.setVisible(false);
+            bDataMaster2.setVisible(false);
+            
+            bTransaksi4.setVisible(false);
+            bKelolaPinjam.setVisible(false);
+            bPmjKolektif.setVisible(false);
+            bPmjMandiri.setVisible(false);
+            bPgbKolektif.setVisible(false);
+            bPgbMandiri.setVisible(false);
+            bRiwayat.setVisible(false);
+            
+            bAkunPengguna1.setVisible(false);
+        }
         cardLayout = (CardLayout) panelUtama.getLayout();
         
         inisiasiPanel();
@@ -59,7 +82,14 @@ public class FrameMain1 extends javax.swing.JFrame {
         subTransaksi.setVisible(false);
         subLaporan.setVisible(false);
     }
+    private void tampilTanggal(){
+        Locale lokal =new Locale("id", "ID");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", lokal);
+        String tanggalSekarang = LocalDate.now().format(formatter);
+        
+        jTgl.setText(tanggalSekarang);
     
+    }
     
     private void tambahPanel(JPanel panel, String nama) {
         daftarPanel.add(panel);
@@ -186,13 +216,13 @@ public class FrameMain1 extends javax.swing.JFrame {
         jLabel8 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom1 = new custom.PanelCustom();
-        jLabel1 = new javax.swing.JLabel();
+        jTgl = new javax.swing.JLabel();
         panelCustom4 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
         sideBar = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
         jSeparator2 = new javax.swing.JSeparator();
-        bLogout2 = new custom.ButtonCustom();
+        btnLogOut = new custom.ButtonCustom();
         sideBar1 = new custom.PanelCustom();
         panelCustom5 = new custom.PanelCustom();
         jSeparator1 = new javax.swing.JSeparator();
@@ -300,9 +330,9 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelCustom1.setRoundBottomRight(30);
         panelCustom1.setRoundTopRight(30);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
-        jLabel1.setText("Minggu, 29 November 2026");
+        jTgl.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jTgl.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
+        jTgl.setText("Minggu, 29 November 2026");
 
         javax.swing.GroupLayout panelCustom1Layout = new javax.swing.GroupLayout(panelCustom1);
         panelCustom1.setLayout(panelCustom1Layout);
@@ -310,14 +340,14 @@ public class FrameMain1 extends javax.swing.JFrame {
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom1Layout.createSequentialGroup()
                 .addContainerGap(284, Short.MAX_VALUE)
-                .addComponent(jLabel1)
+                .addComponent(jTgl)
                 .addGap(18, 18, 18))
         );
         panelCustom1Layout.setVerticalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom1Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(jLabel1)
+                .addComponent(jTgl)
                 .addContainerGap(38, Short.MAX_VALUE))
         );
 
@@ -365,13 +395,13 @@ public class FrameMain1 extends javax.swing.JFrame {
 
         jSeparator2.setForeground(new java.awt.Color(35, 127, 72));
 
-        bLogout2.setBackground(new java.awt.Color(255, 233, 168));
-        bLogout2.setForeground(new java.awt.Color(35, 127, 72));
-        bLogout2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icon-logout-24.png"))); // NOI18N
-        bLogout2.setText("Logout");
-        bLogout2.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        bLogout2.setStrokeWidth(0);
-        bLogout2.addActionListener(this::bLogout2ActionPerformed);
+        btnLogOut.setBackground(new java.awt.Color(255, 233, 168));
+        btnLogOut.setForeground(new java.awt.Color(35, 127, 72));
+        btnLogOut.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/icon-logout-24.png"))); // NOI18N
+        btnLogOut.setText("Logout");
+        btnLogOut.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        btnLogOut.setStrokeWidth(0);
+        btnLogOut.addActionListener(this::btnLogOutActionPerformed);
 
         javax.swing.GroupLayout panelCustom6Layout = new javax.swing.GroupLayout(panelCustom6);
         panelCustom6.setLayout(panelCustom6Layout);
@@ -384,7 +414,7 @@ public class FrameMain1 extends javax.swing.JFrame {
             .addGroup(panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(panelCustom6Layout.createSequentialGroup()
                     .addContainerGap()
-                    .addComponent(bLogout2, javax.swing.GroupLayout.PREFERRED_SIZE, 217, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLogOut, javax.swing.GroupLayout.PREFERRED_SIZE, 217, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addContainerGap(17, Short.MAX_VALUE)))
         );
         panelCustom6Layout.setVerticalGroup(
@@ -396,7 +426,7 @@ public class FrameMain1 extends javax.swing.JFrame {
             .addGroup(panelCustom6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(panelCustom6Layout.createSequentialGroup()
                     .addGap(31, 31, 31)
-                    .addComponent(bLogout2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLogOut, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addContainerGap(32, Short.MAX_VALUE)))
         );
 
@@ -936,9 +966,24 @@ public class FrameMain1 extends javax.swing.JFrame {
         cardLayout.show(panelUtama, "laporanPeminjaman");
     }//GEN-LAST:event_bLaporanPmjActionPerformed
 
-    private void bLogout2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLogout2ActionPerformed
+    private void btnLogOutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogOutActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_bLogout2ActionPerformed
+        int konfir = javax.swing.JOptionPane.showConfirmDialog(this, 
+                "Yakin ingin keluar?", 
+                "Konfirmasi LogOut",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+        
+        if (konfir == javax.swing.JOptionPane.YES_OPTION){
+            Session.clear();
+            
+            FrameLogin loginframe = new FrameLogin();
+            loginframe.setLocationRelativeTo(null);
+            loginframe.setVisible(true);
+            
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnLogOutActionPerformed
 
     private void bKelolaPinjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelolaPinjamActionPerformed
         // TODO add your handling code here:
@@ -984,7 +1029,6 @@ public class FrameMain1 extends javax.swing.JFrame {
     private custom.ButtonCustom bLaporanMaster;
     private custom.ButtonCustom bLaporanPmg;
     private custom.ButtonCustom bLaporanPmj;
-    private custom.ButtonCustom bLogout2;
     private custom.ButtonCustom bPgbKolektif;
     private custom.ButtonCustom bPgbMandiri;
     private custom.ButtonCustom bPmjKolektif;
@@ -992,7 +1036,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private custom.ButtonCustom bRiwayat;
     private custom.ButtonCustom bSiswa;
     private custom.ButtonCustom bTransaksi4;
-    private javax.swing.JLabel jLabel1;
+    private custom.ButtonCustom btnLogOut;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -1000,6 +1044,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JSeparator jSeparator2;
+    private javax.swing.JLabel jTgl;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;

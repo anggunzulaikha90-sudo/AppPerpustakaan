@@ -148,7 +148,7 @@ public class modelAkunPengguna {
     // keyword kosong = tampilkan semua
     public List<modelAkunPengguna> tampilSemua(String keyword) {
         List<modelAkunPengguna> daftar = new ArrayList<>();
-        String sql = "SELECT u.id_user, u.username, u.role, u.id_guru, "
+        String sql = "SELECT u.id_user, u.username, u.role, u.id_guru, u.status, "
                    + "COALESCE(g.nama_guru, '-') AS nama_guru "
                    + "FROM user u LEFT JOIN guru g ON u.id_guru = g.id_guru "
                    + "WHERE u.username LIKE ? OR u.role LIKE ? OR COALESCE(g.nama_guru, '') LIKE ? "

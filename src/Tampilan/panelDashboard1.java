@@ -1,4 +1,5 @@
 package Tampilan;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.CallableStatement;
@@ -8,184 +9,206 @@ import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import config.koneksi;
+import model.Session;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Locale;
+import javax.swing.Timer;
 
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-
 /**
  *
  * @author ANGGUN Z
  */
-public class panelDashboard1 extends javax.swing.JPanel 
-    implements panelRefreshable{
+public class panelDashboard1 extends javax.swing.JPanel
+        implements panelRefreshable {
 
     /**
      * Creates new form dashboard
      */
     public panelDashboard1() {
         initComponents();
+        
+        String nama = (Session.username == null) ? "Pengguna" : Session.username;
+        jNama.setText(nama);
+        jamOtomatis();
         loadTable();
         tampilDashboard();
-        
+
     }
+
     @Override
     public void refreshData() {
         loadTable();
         tampilDashboard();
     }
-    
+
     private void refreshMain() {
-        java.awt.Window window =
-                javax.swing.SwingUtilities.getWindowAncestor(this);
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
 
         if (window instanceof FrameMain1) {
             ((FrameMain1) window).refreshSemuaPanel();
         }
     }
+
+    public void jamOtomatis() {
+        Locale lokal = new Locale("id", "ID");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE. hh.mm a", lokal);
+
+        Runnable perbaruTeks = () -> {
+            String hasil = LocalDateTime.now().format(formatter);
+            
+            jJam.setText(hasil);
+        };  
+        perbaruTeks.run();    
+                new Timer(1000, e -> perbaruTeks.run()).start();
+    }
+
     private void loadTable() {
 
-    // Tabel buku belum dikembalikan
-    tBelumDikembalikan.setModel(new DefaultTableModel(
-        null,
-        new String[]{
-            "ID Peminjaman",
-            "Nama Siswa",
-            "Jenis Peminjaman",
-            "Judul Buku",
-            "Jumlah",
-            "Tanggal Pinjam",
-            "Jatuh Tempo"
-        }
-    ));
+        // Tabel buku belum dikembalikan
+        tBelumDikembalikan.setModel(new DefaultTableModel(
+                null,
+                new String[]{
+                    "ID Peminjaman",
+                    "Nama Siswa",
+                    "Jenis Peminjaman",
+                    "Judul Buku",
+                    "Jumlah",
+                    "Tanggal Pinjam",
+                    "Jatuh Tempo"
+                }
+        ));
 
-    // Tabel koleksi buku
-    tKoleksiBuku.setModel(new DefaultTableModel(
-        null,
-        new String[]{
-            "Kode Buku",
-            "Judul Buku",
-            "Tahun Terbit",
-            "Stok",
-            "Kategori"
-        }
-    ));
+        // Tabel koleksi buku
+        tKoleksiBuku.setModel(new DefaultTableModel(
+                null,
+                new String[]{
+                    "Kode Buku",
+                    "Judul Buku",
+                    "Tahun Terbit",
+                    "Stok",
+                    "Kategori"
+                }
+        ));
 
-    // Tabel peminjaman terbaru
-    tPeminjamanTerbaru.setModel(new DefaultTableModel(
-        null,
-        new String[]{
-            "ID Peminjaman",
-            "Nama Siswa",
-            "Jenis Peminjaman",
-            "Tanggal Pinjam",
-            "Jatuh Tempo",
-            "Status"
-        }
-    ));
+        // Tabel peminjaman terbaru
+        tPeminjamanTerbaru.setModel(new DefaultTableModel(
+                null,
+                new String[]{
+                    "ID Peminjaman",
+                    "Nama Siswa",
+                    "Jenis Peminjaman",
+                    "Tanggal Pinjam",
+                    "Jatuh Tempo",
+                    "Status"
+                }
+        ));
 
-    
     }
-   
+
     private void tampilDashboard() {
-    String sql = "{CALL sp_dashboard_perpustakaan()}";
+        String sql = "{CALL sp_dashboard_perpustakaan()}";
 
-    Connection conn = koneksi.getConnection();
+        Connection conn = koneksi.getConnection();
 
-    if (conn == null) {
-        JOptionPane.showMessageDialog(this, "Koneksi database gagal!");
-        return;
+        if (conn == null) {
+            JOptionPane.showMessageDialog(this, "Koneksi database gagal!");
+            return;
+        }
+
+        try (CallableStatement cs = conn.prepareCall(sql)) {
+
+            boolean hasil = cs.execute();
+
+            // 1. Mengisi 4 kartu statistik
+            if (hasil) {
+                try (ResultSet rs = cs.getResultSet()) {
+                    if (rs.next()) {
+                        lTotalBuku.setText(rs.getString("total_buku"));
+                        lSedangDipinjam.setText(rs.getString("sedang_dipinjam"));
+                        lTerlambat.setText(rs.getString("terlambat"));
+                        lSiswaTerdaftar.setText(rs.getString("siswa_terdaftar"));
+                    }
+                }
+            }
+
+            // 2. Tabel buku yang belum dikembalikan
+            if (cs.getMoreResults()) {
+                try (ResultSet rs = cs.getResultSet()) {
+                    DefaultTableModel model
+                            = (DefaultTableModel) tBelumDikembalikan.getModel();
+
+                    model.setRowCount(0);
+
+                    while (rs.next()) {
+                        model.addRow(new Object[]{
+                            rs.getInt("id_peminjaman"),
+                            rs.getString("nama_siswa"),
+                            rs.getString("jenis_peminjaman"),
+                            rs.getString("judul"),
+                            rs.getInt("jumlah"),
+                            rs.getDate("tgl_pinjam"),
+                            rs.getDate("tgl_jatuh_tempo")
+                        });
+                    }
+                }
+            }
+
+            // 3. Tabel koleksi buku
+            if (cs.getMoreResults()) {
+                try (ResultSet rs = cs.getResultSet()) {
+                    DefaultTableModel model
+                            = (DefaultTableModel) tKoleksiBuku.getModel();
+
+                    model.setRowCount(0);
+
+                    while (rs.next()) {
+                        model.addRow(new Object[]{
+                            rs.getString("kode_buku"),
+                            rs.getString("judul"),
+                            rs.getInt("tahun_terbit"),
+                            rs.getInt("stok"),
+                            rs.getString("nama_kategori")
+                        });
+                    }
+                }
+            }
+
+            // 4. Tabel peminjaman terbaru
+            if (cs.getMoreResults()) {
+                try (ResultSet rs = cs.getResultSet()) {
+                    DefaultTableModel model
+                            = (DefaultTableModel) tPeminjamanTerbaru.getModel();
+
+                    model.setRowCount(0);
+
+                    while (rs.next()) {
+                        model.addRow(new Object[]{
+                            rs.getInt("id_peminjaman"),
+                            rs.getString("nama_siswa"),
+                            rs.getString("jenis_peminjaman"),
+                            rs.getDate("tgl_pinjam"),
+                            rs.getDate("tgl_jatuh_tempo"),
+                            rs.getString("status")
+                        });
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat dashboard: " + e.getMessage()
+            );
+        }
     }
-
-    try (CallableStatement cs = conn.prepareCall(sql)) {
-
-        boolean hasil = cs.execute();
-
-        // 1. Mengisi 4 kartu statistik
-        if (hasil) {
-            try (ResultSet rs = cs.getResultSet()) {
-                if (rs.next()) {
-                    lTotalBuku.setText(rs.getString("total_buku"));
-                    lSedangDipinjam.setText(rs.getString("sedang_dipinjam"));
-                    lTerlambat.setText(rs.getString("terlambat"));
-                    lSiswaTerdaftar.setText(rs.getString("siswa_terdaftar"));
-                }
-            }
-        }
-
-        // 2. Tabel buku yang belum dikembalikan
-        if (cs.getMoreResults()) {
-            try (ResultSet rs = cs.getResultSet()) {
-                DefaultTableModel model =
-                    (DefaultTableModel) tBelumDikembalikan.getModel();
-
-                model.setRowCount(0);
-
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getInt("id_peminjaman"),
-                        rs.getString("nama_siswa"),
-                        rs.getString("jenis_peminjaman"),
-                        rs.getString("judul"),
-                        rs.getInt("jumlah"),
-                        rs.getDate("tgl_pinjam"),
-                        rs.getDate("tgl_jatuh_tempo")
-                    });
-                }
-            }
-        }
-
-        // 3. Tabel koleksi buku
-        if (cs.getMoreResults()) {
-            try (ResultSet rs = cs.getResultSet()) {
-                DefaultTableModel model =
-                    (DefaultTableModel) tKoleksiBuku.getModel();
-
-                model.setRowCount(0);
-
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("kode_buku"),
-                        rs.getString("judul"),
-                        rs.getInt("tahun_terbit"),
-                        rs.getInt("stok"),
-                        rs.getString("nama_kategori")
-                    });
-                }
-            }
-        }
-
-        // 4. Tabel peminjaman terbaru
-        if (cs.getMoreResults()) {
-            try (ResultSet rs = cs.getResultSet()) {
-                DefaultTableModel model =
-                    (DefaultTableModel) tPeminjamanTerbaru.getModel();
-
-                model.setRowCount(0);
-
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getInt("id_peminjaman"),
-                        rs.getString("nama_siswa"),
-                        rs.getString("jenis_peminjaman"),
-                        rs.getDate("tgl_pinjam"),
-                        rs.getDate("tgl_jatuh_tempo"),
-                        rs.getString("status")
-                    });
-                }
-            }
-        }
-
-    } catch (SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            "Gagal memuat dashboard: " + e.getMessage()
-        );
-    }
-}
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -198,8 +221,8 @@ public class panelDashboard1 extends javax.swing.JPanel
 
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        jNama = new javax.swing.JLabel();
+        jJam = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         panelCustom31 = new custom.PanelCustom();
         panelCustom32 = new custom.PanelCustom();
@@ -280,11 +303,11 @@ public class panelDashboard1 extends javax.swing.JPanel
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel2.setText("Hallo,");
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
-        jLabel1.setText("Pengguna");
+        jNama.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
+        jNama.setText("Pengguna");
 
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jLabel3.setText("Selasa, 10.00 AM");
+        jJam.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jJam.setText("Selasa, 10.00 AM");
 
         jLabel12.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
         jLabel12.setText("!");
@@ -296,11 +319,11 @@ public class panelDashboard1 extends javax.swing.JPanel
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3)
+                    .addComponent(jJam)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel2)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jLabel1)
+                        .addComponent(jNama)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel12)))
                 .addContainerGap(732, Short.MAX_VALUE))
@@ -311,10 +334,10 @@ public class panelDashboard1 extends javax.swing.JPanel
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jNama, javax.swing.GroupLayout.Alignment.TRAILING)
                         .addComponent(jLabel12)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel3)
+                .addComponent(jJam)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
 
@@ -989,7 +1012,7 @@ public class panelDashboard1 extends javax.swing.JPanel
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jJam;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -1003,11 +1026,11 @@ public class panelDashboard1 extends javax.swing.JPanel
     private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel27;
     private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JLabel jNama;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel16;

@@ -14,4 +14,10 @@ public class Session {
     public static boolean isLogin(){
         return idUser != null;
     }
+    public static void clear(){
+        idUser = null;
+        username = null;
+        password = null;
+        role = null;
+    }
 }
