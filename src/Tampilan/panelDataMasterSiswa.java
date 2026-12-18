@@ -55,7 +55,7 @@ public class panelDataMasterSiswa extends javax.swing.JPanel {
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(221, 240, 251), 30));
         setMinimumSize(new java.awt.Dimension(1024, 737));
         setPreferredSize(new java.awt.Dimension(1024, 737));
-        setLayout(new java.awt.BorderLayout());
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jPanel1.setBackground(new java.awt.Color(243, 246, 250));
         jPanel1.setMinimumSize(new java.awt.Dimension(1024, 200));
@@ -138,7 +138,7 @@ public class panelDataMasterSiswa extends javax.swing.JPanel {
 
         jPanel1.add(jPanel3, java.awt.BorderLayout.CENTER);
 
-        add(jPanel1, java.awt.BorderLayout.NORTH);
+        add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 30, 964, -1));
 
         JPanel.setBackground(new java.awt.Color(221, 240, 251));
         JPanel.setMinimumSize(new java.awt.Dimension(964, 400));
@@ -158,7 +158,7 @@ public class panelDataMasterSiswa extends javax.swing.JPanel {
         subSiswa.setLayout(new java.awt.CardLayout());
         JPanel.add(subSiswa, java.awt.BorderLayout.PAGE_START);
 
-        add(JPanel, java.awt.BorderLayout.CENTER);
+        add(JPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 200, -1, 507));
     }// </editor-fold>//GEN-END:initComponents
 
     private void buttonCustom2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom2ActionPerformed

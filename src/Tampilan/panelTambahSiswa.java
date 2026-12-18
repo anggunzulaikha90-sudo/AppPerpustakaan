@@ -218,11 +218,11 @@ public class panelTambahSiswa extends javax.swing.JPanel
         bBatal.setStrokeColor(new java.awt.Color(226, 226, 226));
         bBatal.addActionListener(this::bBatalActionPerformed);
 
-        buttonCustom4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
-        buttonCustom4.setText("Tambah");
-        buttonCustom4.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
-        buttonCustom4.setStrokeColor(new java.awt.Color(35, 127, 72));
-        buttonCustom4.addActionListener(this::buttonCustom4ActionPerformed);
+        bTambah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Plus Math (1).png"))); // NOI18N
+        bTambah.setText("Tambah");
+        bTambah.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        bTambah.setStrokeColor(new java.awt.Color(35, 127, 72));
+        bTambah.addActionListener(this::bTambahActionPerformed1);
 
         bUbah.setBackground(new java.awt.Color(255, 255, 255));
         bUbah.setForeground(new java.awt.Color(0, 0, 0));
@@ -756,6 +756,10 @@ public class panelTambahSiswa extends javax.swing.JPanel
         cKelas.setSelectedItem(kelas);
         cStatus.setSelectedItem(status);
     }//GEN-LAST:event_tSiswaMouseClicked
+
+    private void bTambahActionPerformed1(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed1
+        // TODO add your handling code here:
+    }//GEN-LAST:event_bTambahActionPerformed1
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

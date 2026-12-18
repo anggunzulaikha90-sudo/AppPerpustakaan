@@ -21,10 +21,10 @@ import javax.swing.JPanel;
  * @author ANGGUN Z
  */
 public class FrameMain1 extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrameMain1.class.getName());
-    
-    private  CardLayout cardLayout;
+
+    private CardLayout cardLayout;
     private panelDashboard1 dashboard;
     private panelDataGuru dataGuru;
     private panelDataKelas dataKelas;
@@ -42,16 +42,17 @@ public class FrameMain1 extends javax.swing.JFrame {
     private panelAkunPengguna akunPengguna;
     private PanelRiwayat riwayat;
     private panelKelolaPinjam kelolaPinjam;
-    
-     private List<JPanel> daftarPanel = new ArrayList<>();
+
+    private List<JPanel> daftarPanel = new ArrayList<>();
+
     /**
      * Creates new form FrameMain1
      */
     public FrameMain1() {
         initComponents();
-        
+
         cardLayout = (CardLayout) panelUtama.getLayout();
-        
+
         inisiasiPanel();
         setActiveMenu(bDashboard1);
         cardLayout.show(panelUtama, "dashboard");
@@ -59,16 +60,14 @@ public class FrameMain1 extends javax.swing.JFrame {
         subTransaksi.setVisible(false);
         subLaporan.setVisible(false);
     }
-    
-    
+
     private void tambahPanel(JPanel panel, String nama) {
         daftarPanel.add(panel);
         panelUtama.add(panel, nama);
     }
-    
 
     public void refreshSemuaPanel() {
-         for (JPanel panel : daftarPanel) {
+        for (JPanel panel : daftarPanel) {
             if (panel instanceof panelRefreshable) {
                 ((panelRefreshable) panel).refreshData();
             }
@@ -76,14 +75,12 @@ public class FrameMain1 extends javax.swing.JFrame {
     }
 
     void setActiveMenu(JButton active) {
-        JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas,bSiswa,
-            bKategori, bBuku, bTransaksi4,bPmjKolektif,bPmjMandiri, bPgbKolektif,bPgbMandiri, 
-            bLaporan5,bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat, bKelolaPinjam};
-
+        JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas, bSiswa,
+            bKategori, bBuku, bTransaksi4, bPmjKolektif, bPmjMandiri, bPgbKolektif, bPgbMandiri,
+            bLaporan5, bLaporanMaster, bLaporanPmj, bLaporanPmg, bAkunPengguna1, bRiwayat, bKelolaPinjam};
 
         java.awt.Color kuning = new java.awt.Color(255, 233, 168);
-        java.awt.Color krem   = new java.awt.Color(255, 246, 214);
-
+        java.awt.Color krem = new java.awt.Color(255, 246, 214);
 
         for (JButton b : menu) {
             boolean aktif = (b == active);
@@ -93,7 +90,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         }
 
     }
-    
+
     private void inisiasiPanel() {
         dashboard = new panelDashboard1();
         tambahPanel(dashboard, "dashboard");
@@ -106,7 +103,7 @@ public class FrameMain1 extends javax.swing.JFrame {
 
         dataSiswa = new panelDataMasterSiswa();
         tambahPanel(dataSiswa, "dataSiswa");
-        
+
         tambahSiswa = new panelTambahSiswa();
         tambahPanel(tambahSiswa, "tambahSiswa");
 
@@ -147,19 +144,18 @@ public class FrameMain1 extends javax.swing.JFrame {
         tambahPanel(kelolaPinjam, "kelolaPinjam");
     }
 
-    
     private void toggleSub(javax.swing.JComponent target) {
-    javax.swing.JComponent[] semua = {subDataMaster, subTransaksi, subLaporan};
-    for (javax.swing.JComponent p : semua) {
-        if (p == target) {
-            p.setVisible(!p.isVisible());   // yang diklik: buka kalau tertutup, tutup kalau terbuka
-        } else {
-            p.setVisible(false);            // yang lain: tutup
+        javax.swing.JComponent[] semua = {subDataMaster, subTransaksi, subLaporan};
+        for (javax.swing.JComponent p : semua) {
+            if (p == target) {
+                p.setVisible(!p.isVisible());   // yang diklik: buka kalau tertutup, tutup kalau terbuka
+            } else {
+                p.setVisible(false);            // yang lain: tutup
+            }
         }
+        sideBar1.revalidate();
+        sideBar1.repaint();
     }
-    sideBar1.revalidate();
-    sideBar1.repaint();
-}
 
     // Tutup semua submenu
     private void tutupSemuaSub() {
@@ -168,7 +164,8 @@ public class FrameMain1 extends javax.swing.JFrame {
         subLaporan.setVisible(false);
         sideBar1.revalidate();
         sideBar1.repaint();
-}
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -827,7 +824,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
         setActiveMenu(bLaporan5);
         toggleSub(subLaporan);
-        
+
     }//GEN-LAST:event_bLaporan5ActionPerformed
 
     private void bSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bSiswaActionPerformed
@@ -835,7 +832,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         setActiveMenu(bSiswa);
         refreshSemuaPanel();
         cardLayout.show(panelUtama, "dataSiswa");
-        
+
     }//GEN-LAST:event_bSiswaActionPerformed
 
     private void bKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKategoriActionPerformed
@@ -847,21 +844,21 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBukuActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bBuku);
-         cardLayout.show(panelUtama, "dataBuku");
+        cardLayout.show(panelUtama, "dataBuku");
     }//GEN-LAST:event_bBukuActionPerformed
 
     private void bDataMaster2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bDataMaster2ActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bDashboard1);
         toggleSub(subDataMaster);
-        
+
     }//GEN-LAST:event_bDataMaster2ActionPerformed
 
     private void bAkunPengguna1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bAkunPengguna1ActionPerformed
         // TODO add your handling code here:
-         setActiveMenu(bAkunPengguna1);
-         tutupSemuaSub();
-         cardLayout.show(panelUtama, "akunPengguna");
+        setActiveMenu(bAkunPengguna1);
+        tutupSemuaSub();
+        cardLayout.show(panelUtama, "akunPengguna");
     }//GEN-LAST:event_bAkunPengguna1ActionPerformed
 
     private void bGuruActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bGuruActionPerformed
@@ -869,7 +866,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         setActiveMenu(bGuru);
         cardLayout.show(panelUtama, "dataGuru");
 
-        
+
     }//GEN-LAST:event_bGuruActionPerformed
 
     private void bPmjKolektifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPmjKolektifActionPerformed
@@ -881,12 +878,13 @@ public class FrameMain1 extends javax.swing.JFrame {
     private void bPgbKolektifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bPgbKolektifActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bPgbKolektif);
-         cardLayout.show(panelUtama, "pgbKolektif");
+        cardLayout.show(panelUtama, "pgbKolektif");
     }//GEN-LAST:event_bPgbKolektifActionPerformed
 
     private void bLaporanMasterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLaporanMasterActionPerformed
         // TODO add your handling code here:
         setActiveMenu(bLaporanMaster);
+         laporanDataMaster.tampilJumlahData();
         cardLayout.show(panelUtama, "laporanDataMaster");
     }//GEN-LAST:event_bLaporanMasterActionPerformed
 
@@ -900,7 +898,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         // TODO add your handling code here:
         setActiveMenu(bTransaksi4);
         toggleSub(subTransaksi);
-        
+
     }//GEN-LAST:event_bTransaksi4ActionPerformed
 
     private void bDashboard1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bDashboard1ActionPerformed

@@ -1,32 +1,233 @@
 package Tampilan;
 
+import javax.swing.JOptionPane;
 import javax.swing.JTextField;
-
-
+import javax.swing.table.DefaultTableModel;
+import model.modelBuku;
+import model.modelKategori;
+import model.modelGuru;
+import model.modelKelas;
+import model.modelSiswa;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
-
 /**
  *
  * @author ANGGUN Z
  */
-public class panelLaporanDataMaster extends javax.swing.JPanel 
-        {
+public class panelLaporanDataMaster extends javax.swing.JPanel {
 
     /**
      * Creates new form dashboard
      */
-    public panelLaporanDataMaster() {
+public panelLaporanDataMaster() {
         initComponents();
         jDateChooser2.setBorder(null);
         ((JTextField) jDateChooser2.getDateEditor().getUiComponent()).setBorder(null);
         jDateChooser3.setBorder(null);
         ((JTextField) jDateChooser3.getDateEditor().getUiComponent()).setBorder(null);
+        tampilJumlahData();
+        ubahJudulKolom();
     }
-   
+
+void tampilJumlahData() {
+
+        modelBuku buku = new modelBuku();
+        modelKategori kategori = new modelKategori();
+        modelGuru guru = new modelGuru();
+        modelKelas kelas = new modelKelas();
+        modelSiswa siswa = new modelSiswa();
+
+        jTotal.setText(String.valueOf(buku.hitungJumlah()));
+        jKategori.setText(String.valueOf(kategori.hitungJumlah()));
+        jGuru.setText(String.valueOf(guru.hitungJumlah()));
+        jKelas.setText(String.valueOf(kelas.hitungJumlah()));
+        jSiswa.setText(String.valueOf(siswa.hitungJumlah()));
+
+        
+    }
+    
+private void ubahJudulKolom() {
+    String[] kolom;
+
+    switch (cJenis.getSelectedItem().toString()) {
+        case "Total buku":
+            kolom = new String[]{"Kode Buku", "Judul Buku", "Tahun Terbit", "Stok"};
+            break;
+        case "Kategori":
+            kolom = new String[]{"ID Kategori", "Nama Kategori", "Jumlah Buku", "Keterangan"};
+            break;
+        case "Guru":
+            kolom = new String[]{"ID Guru", "Nama Guru", "Jenis Kelamin", "No. Telepon"};
+            break;
+        case "Kelas":
+            kolom = new String[]{"ID Kelas", "Nama Kelas", "Tingkat", "Wali Kelas"};
+            break;
+        default:
+            kolom = new String[]{"NIS", "Nama Siswa", "Jenis Kelamin", "Kelas"};
+            break;
+    }
+
+    DefaultTableModel model = (DefaultTableModel) tblLaporan.getModel();
+    model.setColumnIdentifiers(kolom);
+    model.setRowCount(0);   // tabel kosong sampai tombol cari diklik
+}
+
+   void cariData() {
+    String sql;
+    switch (cJenis.getSelectedItem().toString()) {
+        case "Total buku":
+            sql = "SELECT kode_buku, judul, tahun_terbit, stok FROM buku ORDER BY judul";
+            break;
+        case "Kategori":
+            sql = "SELECT * FROM kategori";
+            break;
+        case "Guru":
+            sql = "SELECT * FROM guru";
+            break;
+        case "Kelas":
+            sql = "SELECT * FROM kelas";
+            break;
+        case "Siswa":
+            sql = "SELECT * FROM siswa";
+            break;
+        default:
+            return;
+    }
+
+    DefaultTableModel model = (DefaultTableModel) tblLaporan.getModel();
+
+    try (java.sql.Connection conn = config.koneksi.getConnection();
+         java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+         java.sql.ResultSet rs = ps.executeQuery()) {
+
+        int jumlah = rs.getMetaData().getColumnCount();
+
+        // judul kolom buku sudah diatur, tabel lain ikut nama kolom database
+        if (!cJenis.getSelectedItem().toString().equals("Total buku")) {
+            String[] judulKolom = new String[jumlah];
+            for (int i = 0; i < jumlah; i++) {
+                judulKolom[i] = rs.getMetaData().getColumnLabel(i + 1);
+            }
+            model.setColumnIdentifiers(judulKolom);
+        }
+
+        model.setRowCount(0);
+        while (rs.next()) {
+            Object[] baris = new Object[jumlah];
+            for (int i = 0; i < jumlah; i++) {
+                baris[i] = rs.getObject(i + 1);
+            }
+            model.addRow(baris);
+        }
+
+        if (model.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Data tidak ditemukan");
+        }
+    } catch (java.sql.SQLException e) {
+        JOptionPane.showMessageDialog(this, "Gagal mencari data: " + e.getMessage());
+    }
+}
+    
+   private java.io.File pilihFile(String ekstensi) {
+    javax.swing.JFileChooser pilih = new javax.swing.JFileChooser();
+    pilih.setSelectedFile(new java.io.File("Laporan " + cJenis.getSelectedItem() + ekstensi));
+    if (pilih.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+        return null;
+    }
+    java.io.File file = pilih.getSelectedFile();
+    if (!file.getName().toLowerCase().endsWith(ekstensi)) {
+        file = new java.io.File(file.getAbsolutePath() + ekstensi);
+    }
+    if (file.exists() && JOptionPane.showConfirmDialog(this, "File sudah ada, timpa?",
+            "Konfirmasi", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+        return null;
+    }
+    return file;
+}
+
+private String isiSel(int baris, int kolom) {
+    Object nilai = tblLaporan.getValueAt(baris, kolom);
+    return nilai == null ? "" : nilai.toString();
+}
+
+void exportExcel() {
+    if (tblLaporan.getRowCount() == 0) {
+        JOptionPane.showMessageDialog(this, "Cari data dulu sebelum export");
+        return;
+    }
+    java.io.File file = pilihFile(".xlsx");
+    if (file == null) {
+        return;
+    }
+
+    try (org.apache.poi.xssf.usermodel.XSSFWorkbook wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+         java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+
+        org.apache.poi.ss.usermodel.Sheet sheet = wb.createSheet("Laporan");
+
+        org.apache.poi.ss.usermodel.Row judul = sheet.createRow(0);
+        for (int k = 0; k < tblLaporan.getColumnCount(); k++) {
+            judul.createCell(k).setCellValue(tblLaporan.getColumnName(k));
+        }
+        for (int b = 0; b < tblLaporan.getRowCount(); b++) {
+            org.apache.poi.ss.usermodel.Row row = sheet.createRow(b + 1);
+            for (int k = 0; k < tblLaporan.getColumnCount(); k++) {
+                row.createCell(k).setCellValue(isiSel(b, k));
+            }
+        }
+        for (int k = 0; k < tblLaporan.getColumnCount(); k++) {
+            sheet.autoSizeColumn(k);
+        }
+
+        wb.write(out);
+        JOptionPane.showMessageDialog(this, "Excel berhasil disimpan");
+    } catch (java.io.IOException e) {
+        JOptionPane.showMessageDialog(this, "Gagal export: " + e.getMessage());
+    }
+}
+
+void exportPDF() {
+    if (tblLaporan.getRowCount() == 0) {
+        JOptionPane.showMessageDialog(this, "Cari data dulu sebelum export");
+        return;
+    }
+    java.io.File file = pilihFile(".pdf");
+    if (file == null) {
+        return;
+    }
+
+    try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+        com.lowagie.text.Document doc =
+                new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
+        com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
+        doc.open();
+        doc.add(new com.lowagie.text.Paragraph("Laporan " + cJenis.getSelectedItem()));
+        doc.add(new com.lowagie.text.Paragraph(" "));
+
+        com.lowagie.text.pdf.PdfPTable tabel =
+                new com.lowagie.text.pdf.PdfPTable(tblLaporan.getColumnCount());
+        tabel.setWidthPercentage(100);
+        for (int k = 0; k < tblLaporan.getColumnCount(); k++) {
+            tabel.addCell(tblLaporan.getColumnName(k));
+        }
+        tabel.setHeaderRows(1);
+        for (int b = 0; b < tblLaporan.getRowCount(); b++) {
+            for (int k = 0; k < tblLaporan.getColumnCount(); k++) {
+                tabel.addCell(isiSel(b, k));
+            }
+        }
+
+        doc.add(tabel);
+        doc.close();
+        JOptionPane.showMessageDialog(this, "PDF berhasil disimpan");
+    } catch (java.io.IOException | com.lowagie.text.DocumentException e) {
+        JOptionPane.showMessageDialog(this, "Gagal export: " + e.getMessage());
+    }
+}
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -50,30 +251,30 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom41 = new custom.PanelCustom();
         jLabel12 = new javax.swing.JLabel();
         panelCustom42 = new custom.PanelCustom();
-        jLabel14 = new javax.swing.JLabel();
+        jTotal = new javax.swing.JLabel();
         jLabel15 = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
         panelCustom43 = new custom.PanelCustom();
         panelCustom44 = new custom.PanelCustom();
-        jLabel18 = new javax.swing.JLabel();
+        jKategori = new javax.swing.JLabel();
         panelCustom45 = new custom.PanelCustom();
         jLabel19 = new javax.swing.JLabel();
         jPanel19 = new javax.swing.JPanel();
         panelCustom46 = new custom.PanelCustom();
         panelCustom47 = new custom.PanelCustom();
-        jLabel24 = new javax.swing.JLabel();
+        jGuru = new javax.swing.JLabel();
         panelCustom48 = new custom.PanelCustom();
         jLabel29 = new javax.swing.JLabel();
         jPanel20 = new javax.swing.JPanel();
         panelCustom50 = new custom.PanelCustom();
         panelCustom51 = new custom.PanelCustom();
-        jLabel25 = new javax.swing.JLabel();
+        jKelas = new javax.swing.JLabel();
         panelCustom53 = new custom.PanelCustom();
         jLabel30 = new javax.swing.JLabel();
         jPanel21 = new javax.swing.JPanel();
         panelCustom54 = new custom.PanelCustom();
         panelCustom55 = new custom.PanelCustom();
-        jLabel26 = new javax.swing.JLabel();
+        jSiswa = new javax.swing.JLabel();
         panelCustom56 = new custom.PanelCustom();
         jLabel31 = new javax.swing.JLabel();
         panelCustom31 = new custom.PanelCustom();
@@ -88,7 +289,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom3 = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
         panelCustom15 = new custom.PanelCustom();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cJenis = new javax.swing.JComboBox<>();
         panelCustom14 = new custom.PanelCustom();
         jDateChooser2 = new com.toedter.calendar.JDateChooser();
         panelCustom18 = new custom.PanelCustom();
@@ -104,7 +305,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom13 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tblLaporan = new javax.swing.JTable();
         buttonCustom1 = new custom.ButtonCustom();
         buttonCustom2 = new custom.ButtonCustom();
 
@@ -211,9 +412,9 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom42.setRoundBottomLeft(30);
         panelCustom42.setRoundBottomRight(30);
 
-        jLabel14.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel14.setText("7");
+        jTotal.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jTotal.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jTotal.setText("3");
 
         jLabel15.setForeground(new java.awt.Color(102, 102, 102));
 
@@ -225,13 +426,13 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
                 .addGap(23, 23, 23)
                 .addComponent(jLabel15)
                 .addContainerGap(141, Short.MAX_VALUE))
-            .addComponent(jLabel14, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jTotal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         panelCustom42Layout.setVerticalGroup(
             panelCustom42Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom42Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel15)
                 .addContainerGap(35, Short.MAX_VALUE))
@@ -258,21 +459,21 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom44.setRoundBottomLeft(30);
         panelCustom44.setRoundBottomRight(30);
 
-        jLabel18.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel18.setText("9");
+        jKategori.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jKategori.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jKategori.setText("9");
 
         javax.swing.GroupLayout panelCustom44Layout = new javax.swing.GroupLayout(panelCustom44);
         panelCustom44.setLayout(panelCustom44Layout);
         panelCustom44Layout.setHorizontalGroup(
             panelCustom44Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel18, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
+            .addComponent(jKategori, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom44Layout.setVerticalGroup(
             panelCustom44Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom44Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel18, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -327,21 +528,21 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom47.setRoundBottomLeft(30);
         panelCustom47.setRoundBottomRight(30);
 
-        jLabel24.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel24.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel24.setText("25");
+        jGuru.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jGuru.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jGuru.setText("25");
 
         javax.swing.GroupLayout panelCustom47Layout = new javax.swing.GroupLayout(panelCustom47);
         panelCustom47.setLayout(panelCustom47Layout);
         panelCustom47Layout.setHorizontalGroup(
             panelCustom47Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel24, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
+            .addComponent(jGuru, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom47Layout.setVerticalGroup(
             panelCustom47Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom47Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel24, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jGuru, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -395,21 +596,21 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom51.setRoundBottomLeft(30);
         panelCustom51.setRoundBottomRight(30);
 
-        jLabel25.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel25.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel25.setText("6");
+        jKelas.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jKelas.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jKelas.setText("6");
 
         javax.swing.GroupLayout panelCustom51Layout = new javax.swing.GroupLayout(panelCustom51);
         panelCustom51.setLayout(panelCustom51Layout);
         panelCustom51Layout.setHorizontalGroup(
             panelCustom51Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel25, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
+            .addComponent(jKelas, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom51Layout.setVerticalGroup(
             panelCustom51Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom51Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel25, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -463,21 +664,21 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom55.setRoundBottomLeft(30);
         panelCustom55.setRoundBottomRight(30);
 
-        jLabel26.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel26.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel26.setText("200");
+        jSiswa.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jSiswa.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jSiswa.setText("200");
 
         javax.swing.GroupLayout panelCustom55Layout = new javax.swing.GroupLayout(panelCustom55);
         panelCustom55.setLayout(panelCustom55Layout);
         panelCustom55Layout.setHorizontalGroup(
             panelCustom55Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel26, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
+            .addComponent(jSiswa, javax.swing.GroupLayout.DEFAULT_SIZE, 164, Short.MAX_VALUE)
         );
         panelCustom55Layout.setVerticalGroup(
             panelCustom55Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom55Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel26, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jSiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -605,8 +806,9 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         panelCustom15.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom15.setStrokeWidth(1);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        cJenis.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Total buku", "Kategori", "Guru", "Kelas", "Siswa" }));
+        cJenis.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        cJenis.addActionListener(this::cJenisActionPerformed);
 
         javax.swing.GroupLayout panelCustom15Layout = new javax.swing.GroupLayout(panelCustom15);
         panelCustom15.setLayout(panelCustom15Layout);
@@ -614,14 +816,14 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, 0, 210, Short.MAX_VALUE)
+                .addComponent(cJenis, 0, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom15Layout.setVerticalGroup(
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addComponent(cJenis, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -690,6 +892,11 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
 
         jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        jLabel6.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel6MouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom5Layout = new javax.swing.GroupLayout(panelCustom5);
         panelCustom5.setLayout(panelCustom5Layout);
@@ -782,7 +989,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 490));
         jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tblLaporan.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -793,7 +1000,7 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        jScrollPane2.setViewportView(tblLaporan);
 
         panelCustom17.add(jScrollPane2, "card2");
 
@@ -804,10 +1011,12 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         buttonCustom1.setBackground(new java.awt.Color(27, 120, 160));
         buttonCustom1.setText("Export Excel");
         buttonCustom1.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        buttonCustom1.addActionListener(this::buttonCustom1ActionPerformed);
 
         buttonCustom2.setBackground(new java.awt.Color(27, 120, 160));
         buttonCustom2.setText("Export PDF");
         buttonCustom2.setFontGaya(custom.ButtonCustom.GayaFont.BOLD);
+        buttonCustom2.addActionListener(this::buttonCustom2ActionPerformed);
 
         javax.swing.GroupLayout panelCustom11Layout = new javax.swing.GroupLayout(panelCustom11);
         panelCustom11.setLayout(panelCustom11Layout);
@@ -860,23 +1069,37 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
         add(panelCustom31, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void cJenisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cJenisActionPerformed
+    ubahJudulKolom();
+    }//GEN-LAST:event_cJenisActionPerformed
+
+    private void jLabel6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel6MouseClicked
+    cariData();
+    }//GEN-LAST:event_jLabel6MouseClicked
+
+    private void buttonCustom1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom1ActionPerformed
+    exportExcel();
+    }//GEN-LAST:event_buttonCustom1ActionPerformed
+
+    private void buttonCustom2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom2ActionPerformed
+    exportPDF();
+    }//GEN-LAST:event_buttonCustom2ActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.ButtonCustom buttonCustom1;
     private custom.ButtonCustom buttonCustom2;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<String> cJenis;
     private com.toedter.calendar.JDateChooser jDateChooser2;
     private com.toedter.calendar.JDateChooser jDateChooser3;
+    private javax.swing.JLabel jGuru;
+    private javax.swing.JLabel jKategori;
+    private javax.swing.JLabel jKelas;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
-    private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel24;
-    private javax.swing.JLabel jLabel25;
-    private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel29;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel30;
@@ -892,7 +1115,8 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
     private javax.swing.JPanel jPanel25;
     private javax.swing.JPanel jPanel26;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
+    private javax.swing.JLabel jSiswa;
+    private javax.swing.JLabel jTotal;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom11;
     private custom.PanelCustom panelCustom12;
@@ -933,5 +1157,6 @@ public class panelLaporanDataMaster extends javax.swing.JPanel
     private custom.PanelCustom panelCustom55;
     private custom.PanelCustom panelCustom56;
     private custom.PanelCustom panelCustom6;
+    private javax.swing.JTable tblLaporan;
     // End of variables declaration//GEN-END:variables
 }

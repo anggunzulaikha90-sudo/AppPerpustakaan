@@ -301,4 +301,24 @@ public class modelSiswa {
 
         return null;
     }
+    
+    
+public int hitungJumlah() {
+    String sql = "SELECT COUNT(*) FROM siswa";
+
+    try (Connection conn = koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            return rs.getInt(1);
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Gagal menghitung jumlah siswa: " + e.getMessage());
+    }
+
+    return 0;
+}
+
 }
