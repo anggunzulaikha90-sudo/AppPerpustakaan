@@ -5,9 +5,11 @@
 package Tampilan;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import model.modelSiswa;
 import model.modelSiswaPeminjamanKolektif;
+import javax.swing.event.TableModelEvent;
 /**
  *
  * @author ANGGUN Z
@@ -30,46 +32,61 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         this.induk = induk;
     }
 
+    
     private void siapkanTabel() {
 
-       tabel = new DefaultTableModel() {
-                @Override
-                public Class<?> getColumnClass(int kolom) {
-                    return kolom == 0 ? Boolean.class : String.class;
-                }
-
-                @Override
-                public boolean isCellEditable(int baris, int kolom) {
-                    if (kolom != 0) {
-                        return false;
-                    }
-
-                    return "Belum".equals(
-                        getValueAt(baris, 3)
-                    );
-                }
-            };
-
-            tabel.addColumn("Pilih");
-            tabel.addColumn("ID Siswa");
-            tabel.addColumn("Nama Siswa");
-            tabel.addColumn("Status");
-
-            tSiswa.setModel(tabel);
-
-            tSiswa.getColumnModel().getColumn(1).setMinWidth(0);
-            tSiswa.getColumnModel().getColumn(1).setMaxWidth(0);
-            tSiswa.getColumnModel().getColumn(1).setWidth(0);
+        tabel = new DefaultTableModel() {
+        @Override
+        public Class<?> getColumnClass(int kolom) {
+            return kolom == 0 ? Boolean.class : String.class;
         }
+
+        @Override
+        public boolean isCellEditable(int baris, int kolom) {
+            if (kolom != 0) {
+                return false;
+            }
+
+            return "Belum".equals(getValueAt(baris, 3));
+        }
+    };
+
+        tabel.addColumn("Pilih");
+        tabel.addColumn("ID Siswa");
+        tabel.addColumn("Nama Siswa");
+        tabel.addColumn("Status");
+
+        tSiswa.setModel(tabel);
+
+        // Sembunyikan ID Siswa
+        tSiswa.getColumnModel().getColumn(1).setMinWidth(0);
+        tSiswa.getColumnModel().getColumn(1).setMaxWidth(0);
+        tSiswa.getColumnModel().getColumn(1).setWidth(0);
+
+        // Hitung jumlah siswa terpilih
+        tabel.addTableModelListener(e -> {
+            if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+                hitungTerpilih();
+            }
+        });
+    }
+
+    
     
     
     public void muatSiswaByPeminjaman(
-            String idPeminjaman,
-            String namaKelas) {
+        String idPeminjaman,
+        String namaKelas) {
 
         lKelas.setText(namaKelas);
         cPilihSemua.setSelected(false);
         tabel.setRowCount(0);
+
+        if (idPeminjaman == null || idPeminjaman.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "ID peminjaman tidak ditemukan!");
+            return;
+        }
 
         modelSiswaPeminjamanKolektif relasi =
                 new modelSiswaPeminjamanKolektif();
@@ -77,11 +94,16 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         List<modelSiswaPeminjamanKolektif> daftar =
                 relasi.tampilByPeminjaman(idPeminjaman);
 
+        if (daftar == null || daftar.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Tidak ada daftar siswa untuk peminjaman ini!");
+            hitungTerpilih();
+            return;
+        }
+
         for (modelSiswaPeminjamanKolektif data : daftar) {
 
             String status = data.getStatusKembali();
-
-            boolean bolehDipilih = "Belum".equals(status);
 
             tabel.addRow(new Object[]{
                 false,
@@ -128,13 +150,17 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
     // dipakai panel induk saat Tambah
     public ArrayList<String> getIdSiswaTerpilih() {
+
         ArrayList<String> daftarId = new ArrayList<>();
 
         for (int i = 0; i < tabel.getRowCount(); i++) {
+
             if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))
                     && "Belum".equals(tabel.getValueAt(i, 3))) {
 
-                daftarId.add(tabel.getValueAt(i, 1).toString());
+                daftarId.add(
+                        tabel.getValueAt(i, 1).toString()
+                );
             }
         }
 
@@ -299,7 +325,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
     private void cPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cPilihSemuaActionPerformed
         // TODO add your handling code here:
-         for (int i = 0; i < tabel.getRowCount(); i++) {
+        for (int i = 0; i < tabel.getRowCount(); i++) {
 
             boolean belumKembali =
                     "Belum".equals(tabel.getValueAt(i, 3));

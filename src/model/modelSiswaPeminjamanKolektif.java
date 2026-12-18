@@ -174,7 +174,7 @@ public class modelSiswaPeminjamanKolektif {
     // TAMPIL SISWA BERDASARKAN PEMINJAMAN
 
     public List<modelSiswaPeminjamanKolektif> tampilByPeminjaman(
-            String idPeminjaman) {
+        String idPeminjaman) {
 
         List<modelSiswaPeminjamanKolektif> daftar = new ArrayList<>();
 
@@ -189,6 +189,8 @@ public class modelSiswaPeminjamanKolektif {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, idPeminjaman);
+
+            System.out.println("ID PEMINJAMAN QUERY: " + idPeminjaman);
 
             try (ResultSet rs = ps.executeQuery()) {
 
@@ -205,8 +207,12 @@ public class modelSiswaPeminjamanKolektif {
                     data.setNamaSiswa(rs.getString("nama_siswa"));
 
                     daftar.add(data);
+
+                    System.out.println("SISWA: " + data.getNamaSiswa());
                 }
             }
+
+            System.out.println("JUMLAH SISWA: " + daftar.size());
 
         } catch (SQLException e) {
             e.printStackTrace();

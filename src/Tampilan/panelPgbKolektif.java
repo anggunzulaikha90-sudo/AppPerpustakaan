@@ -72,6 +72,8 @@ public class panelPgbKolektif extends javax.swing.JPanel
         this.idPeminjamanTerpilih = idPeminjaman;
     }
     
+    
+    
     @Override
     public void refreshData() {
         panelTabel.loadTable();
@@ -120,12 +122,14 @@ public class panelPgbKolektif extends javax.swing.JPanel
     }
 
     void inisiasiPanel() {
+        cardLayout = (CardLayout) panelUtama.getLayout();
+
         panelTabel.setInduk(this);
         panelSiswa.setInduk(this);
 
-        cardLayout = (CardLayout) panelUtama.getLayout();
         panelUtama.add(panelTabel, "daftarKembaliKlf");
         panelUtama.add(panelSiswa, "daftarSiswaPgb");
+
         cardLayout.show(panelUtama, "daftarKembaliKlf");
     }
 
@@ -229,7 +233,15 @@ public class panelPgbKolektif extends javax.swing.JPanel
             return;
         }
 
+        this.kelasTerpilih = kelas;
+
         pilihKelas(kelas);
+
+        System.out.println("KELAS DIPILIH: "
+                + kelasTerpilih.getNama_kelas());
+
+        System.out.println("ID KELAS: "
+                + kelasTerpilih.getId_kelas());
     }
     // dua huruf pertama nama kelas untuk avatar
     private String inisial(String nama) {
@@ -892,35 +904,37 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
     private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
         // TODO add your handling code here:
-        // Pastikan kelas sudah dipilih
-        if (kelasTerpilih == null) {
+            // Pastikan kelas sudah dipilih
+            if (kelasTerpilih == null) {
             JOptionPane.showMessageDialog(this,
                     "Pilih kelas terlebih dahulu!");
             return;
         }
 
-        // Ambil peminjaman kolektif aktif berdasarkan kelas
         modelPeminjamanKolektif aktif =
                 new modelPeminjamanKolektif()
                         .ambilAktifPerKelas(kelasTerpilih.getId_kelas());
 
-        if (aktif == null || aktif.getIdPeminjaman() == null
-                || aktif.getIdPeminjaman().isEmpty()) {
+        if (aktif == null) {
             JOptionPane.showMessageDialog(this,
-                    "Tidak ada peminjaman kolektif aktif untuk kelas ini!");
+                    "Peminjaman aktif tidak ditemukan!");
             return;
         }
 
-        // Simpan ID peminjaman aktif
         idPeminjamanTerpilih = aktif.getIdPeminjaman();
 
-        // Tampilkan daftar siswa
+        System.out.println("ID PEMINJAMAN: " + idPeminjamanTerpilih);
+        System.out.println("NAMA KELAS: " + kelasTerpilih.getNama_kelas());
+
         panelSiswa.muatSiswaByPeminjaman(
                 idPeminjamanTerpilih,
-                lNamaKelas.getText()
+                kelasTerpilih.getNama_kelas()
         );
 
         cardLayout.show(panelUtama, "daftarSiswaPgb");
+
+        panelUtama.revalidate();
+        panelUtama.repaint();
 
     }//GEN-LAST:event_jLabel16MouseClicked
 
