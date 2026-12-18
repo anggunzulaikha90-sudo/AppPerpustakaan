@@ -22,7 +22,27 @@ public class popUpCariIDPeminjamanKolektif extends javax.swing.JPanel {
      */
     public popUpCariIDPeminjamanKolektif() {
         initComponents();
-         siapkanTabel();
+        siapkanTabel();
+
+        tCari.setText("");
+
+        tCari.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                cariOtomatis();
+            }
+        });
+
         tampilPeminjaman("");
     }
 

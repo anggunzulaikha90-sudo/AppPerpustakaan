@@ -88,57 +88,82 @@ public class modelPeminjamanMandiri {
     // Method tambah()
     public boolean tambah() {
         String sql = "INSERT INTO peminjaman_mandiri "
-                + "(id_peminjaman, tgl_pinjam, tgl_jatuh_tempo, status, id_siswa, id_user)"
+                + "(id_peminjaman, tgl_pinjam, tgl_jatuh_tempo, status, id_siswa, id_user) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
-        
+
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, idPeminjaman);
-            ps.setString(2, tglPinjam);
-            ps.setString(3, tglJatuhTempo);
-            ps.setString(4, status);
-            ps.setString(5, idSiswa);
-            ps.setString(6, idUser);
-            
-            
-            return ps.executeUpdate() > 0;
-            
+
+            if (conn == null) {
+                javax.swing.JOptionPane.showMessageDialog(null,
+                        "Koneksi database gagal!");
+                return false;
+            }
+
+            // Periksa status siswa sebelum peminjaman disimpan
+            if (!modelPeminjamanKolektif.cekSiswaAktif(conn, idSiswa)) {
+                javax.swing.JOptionPane.showMessageDialog(null,
+                        "Siswa tidak aktif tidak diperbolehkan melakukan peminjaman!");
+                return false;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, idPeminjaman);
+                ps.setString(2, tglPinjam);
+                ps.setString(3, tglJatuhTempo);
+                ps.setString(4, status);
+                ps.setString(5, idSiswa);
+                ps.setString(6, idUser);
+
+                return ps.executeUpdate() > 0;
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
-             javax.swing.JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(null,
+                    "Error: " + e.getMessage());
             return false;
         }
-        
     }
     
     // Method ubah()
     public boolean ubah() {
         String sql = "UPDATE peminjaman_mandiri SET "
-            + "tgl_pinjam = ?, tgl_jatuh_tempo = ?, status = ?, "
-            + "id_siswa = ?, id_user = ? "
-            + "WHERE id_peminjaman = ?";
-        
+                + "tgl_pinjam = ?, tgl_jatuh_tempo = ?, status = ?, "
+                + "id_siswa = ?, id_user = ? "
+                + "WHERE id_peminjaman = ?";
+
         try {
             Connection conn = koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            
-            ps.setString(1, idPeminjaman);
-            ps.setString(2, tglPinjam);
-            ps.setString(3, tglJatuhTempo);
-            ps.setString(4, status);
-            ps.setString(5, idSiswa);
-            ps.setString(6, idUser);
-            
-            return ps.executeUpdate() > 0;
+
+            if (conn == null) {
+                return false;
+            }
+
+            if (!modelPeminjamanKolektif.cekSiswaAktif(conn, idSiswa)) {
+                javax.swing.JOptionPane.showMessageDialog(null,
+                        "Siswa tidak aktif tidak diperbolehkan melakukan peminjaman!");
+                return false;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, tglPinjam);
+                ps.setString(2, tglJatuhTempo);
+                ps.setString(3, status);
+                ps.setString(4, idSiswa);
+                ps.setString(5, idUser);
+                ps.setString(6, idPeminjaman);
+
+                return ps.executeUpdate() > 0;
+            }
+
         } catch (SQLException e) {
-             e.printStackTrace();
-             javax.swing.JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            e.printStackTrace();
+            javax.swing.JOptionPane.showMessageDialog(null,
+                    "Error: " + e.getMessage());
             return false;
         }
     }
-    
     // Method hapus()
     public boolean hapus() {
         String sql = "DELETE FROM peminjaman_mandiri WHERE id_peminjaman = ?";
@@ -393,6 +418,19 @@ public class modelPeminjamanMandiri {
         }
 
         return daftar;
+    }
+    
+    private boolean siswaAktif(Connection conn) throws SQLException {
+        String sql = "SELECT status FROM siswa WHERE id_siswa = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idSiswa);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next()
+                        && "Aktif".equalsIgnoreCase(rs.getString("status"));
+            }
+        }
     }
 
 }

@@ -75,33 +75,51 @@ public class modelSiswaPeminjamanKolektif {
         this.namaSiswa = namaSiswa;
     }
 
-    // TAMBAH DATA
+    
 
-    public boolean tambah() {
+        // TAMBAH DATA
+     public boolean tambah() {
 
-        String sql = "INSERT INTO siswa_peminjaman_kolektif "
-                + "(id_detail_siswa, id_peminjaman, id_siswa, status_kembali) "
-                + "VALUES (?, ?, ?, ?)";
+         String sql = "INSERT INTO siswa_peminjaman_kolektif "
+                 + "(id_detail_siswa, id_peminjaman, id_siswa, status_kembali) "
+                 + "VALUES (?, ?, ?, ?)";
 
-        try (Connection conn = koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+         try (Connection conn = koneksi.getConnection()) {
 
-            if (idDetailSiswa == null || idDetailSiswa.isEmpty()) {
-                idDetailSiswa = UUID.randomUUID().toString();
-            }
+             if (conn == null) {
+                 javax.swing.JOptionPane.showMessageDialog(null,
+                         "Koneksi database gagal!");
+                 return false;
+             }
 
-            ps.setString(1, idDetailSiswa);
-            ps.setString(2, idPeminjaman);
-            ps.setString(3, idSiswa);
-            ps.setString(4, statusKembali);
+             // Periksa status siswa
+             if (!modelPeminjamanKolektif.cekSiswaAktif(conn, idSiswa)) {
+                 javax.swing.JOptionPane.showMessageDialog(null,
+                         "Siswa tidak aktif tidak diperbolehkan mengikuti peminjaman kolektif!");
+                 return false;
+             }
 
-            return ps.executeUpdate() > 0;
+             if (idDetailSiswa == null || idDetailSiswa.isEmpty()) {
+                 idDetailSiswa = UUID.randomUUID().toString();
+             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
+             try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                 ps.setString(1, idDetailSiswa);
+                 ps.setString(2, idPeminjaman);
+                 ps.setString(3, idSiswa);
+                 ps.setString(4, statusKembali);
+
+                 return ps.executeUpdate() > 0;
+             }
+
+         } catch (SQLException e) {
+             e.printStackTrace();
+             javax.swing.JOptionPane.showMessageDialog(null,
+                     "Gagal menambahkan anggota peminjaman: " + e.getMessage());
+             return false;
+         }
+     }
 
     // HAPUS DATA
 
