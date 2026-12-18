@@ -153,51 +153,79 @@ public class modelPengembalianMandiri {
     }
     
     public String hitungStatus(String tglJatuhTempo, String tglKembali) {
-        java.time.LocalDate tempo = java.time.LocalDate.parse(tglJatuhTempo.substring(0, 10));
-        java.time.LocalDate kembali = java.time.LocalDate.parse(tglKembali.substring(0, 10));
-        long selisih = java.time.temporal.ChronoUnit.DAYS.between(tempo, kembali);
-
-        if (selisih > 0) {
-            return "Terlambat";
+         if (tglJatuhTempo == null || tglJatuhTempo.trim().isEmpty()
+            || tglKembali == null || tglKembali.trim().isEmpty()) {
+            return "";
         }
-        return "Tepat Waktu";
+
+        tglJatuhTempo = tglJatuhTempo.trim();
+        tglKembali = tglKembali.trim();
+
+        if (tglJatuhTempo.length() < 10 || tglKembali.length() < 10) {
+            return "";
+        }
+
+        String tempo = tglJatuhTempo.substring(0, 10);
+        String kembali = tglKembali.substring(0, 10);
+
+        return kembali.compareTo(tempo) > 0
+                ? "Terlambat"
+                : "Tepat Waktu";
     }
     
+    
     public boolean kembalikan() {
-        String tempo = new modelPeminjamanMandiri().ambilJatuhTempo(idPeminjaman);
-        if (tempo == null) {
+        String tempo = new modelPeminjamanMandiri()
+                .ambilJatuhTempo(idPeminjaman);
+
+        if (tempo == null || tempo.trim().isEmpty()) {
             return false;
         }
 
-        setIdPengembalian();                       // id baru (UUID)
+        setIdPengembalian();
+
         status = hitungStatus(tempo, tglKembali);
+
+        if (status == null || status.isEmpty()) {
+            return false;
+        }
 
         if (!tambah()) {
             return false;
         }
-        new modelDetailPeminjamanMandiri().updateStatusByPeminjaman(idPeminjaman, BUKU_SUDAH);
-        updateStatusPeminjaman(STATUS_KEMBALI);
-        return true;
+
+        new modelDetailPeminjamanMandiri()
+                .updateStatusByPeminjaman(idPeminjaman, BUKU_SUDAH);
+
+        boolean berhasil = updateStatusPeminjaman(STATUS_KEMBALI);
+
+        return berhasil;
     }
+
     
     // Method tampil semua
     
     public List<String[]> tampilLengkap(String kata) {
         List<String[]> daftar = new ArrayList<>();
-        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, s.nama_siswa, CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
-                + "p.tgl_jatuh_tempo, pg.status, pg.id_peminjaman "
-                + "FROM pengembalian_mandiri pg "
-                + "JOIN peminjaman_mandiri p ON pg.id_peminjaman = p.id_peminjaman "
-                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
-                + "WHERE s.nama_siswa LIKE ? OR k.nama_kelas LIKE ? OR pg.status LIKE ? "
-                + "ORDER BY pg.tgl_kembali DESC";
+        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, "
+                    + "s.nama_siswa, CONCAT(k.tingkat, ' ', k.nama_kelas) AS kelas, "
+                    + "p.tgl_jatuh_tempo, pg.status, pg.id_peminjaman "
+                    + "FROM pengembalian_mandiri pg "
+                    + "JOIN peminjaman_mandiri p ON pg.id_peminjaman = p.id_peminjaman "
+                    + "JOIN siswa s ON p.id_siswa = s.id_siswa "
+                    + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                    + "WHERE s.nama_siswa LIKE ? "
+                    + "OR k.nama_kelas LIKE ? "
+                    + "OR pg.status LIKE ? "
+                    + "OR pg.tgl_kembali LIKE ? "
+                    + "ORDER BY pg.tgl_kembali DESC";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, "%" + kata + "%");
             ps.setString(2, "%" + kata + "%");
             ps.setString(3, "%" + kata + "%");
+            ps.setString(4, "%" + kata + "%");
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 String[] baris = {
@@ -216,5 +244,7 @@ public class modelPengembalianMandiri {
         }
         return daftar;
     }
-
+    
+    
+    
 }

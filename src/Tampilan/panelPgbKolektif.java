@@ -955,15 +955,13 @@ public class panelPgbKolektif extends javax.swing.JPanel
             return;
         }
 
-        int berhasil = 0;
+        modelPengembalianKolektif proses = new modelPengembalianKolektif();
+            proses.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
+            proses.setIdUser(idUser);
 
-        for (String idSiswa : daftarSiswa) {
-            modelPengembalianKolektif kembali = new modelPengembalianKolektif();
-
-            kembali.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
-
-            // Proses penyimpanan data pengembalian siswa di sini.
-            // Tambahkan berhasil++ jika penyimpanan sukses.
+            int berhasil = 0;
+            for (String idSiswa : daftarSiswa) {
+                berhasil += proses.kembalikanSiswa(idSiswa);
         }
 
         if (berhasil > 0) {

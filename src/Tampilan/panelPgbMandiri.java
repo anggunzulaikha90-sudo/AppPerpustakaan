@@ -230,18 +230,23 @@ public class panelPgbMandiri extends javax.swing.JPanel
             return tanggal;
         }
     }
-
+    
+    
     
     void inisiasiPanel(){
-     cardLayout = (CardLayout) panelUtama.getLayout();
+        cardLayout = new CardLayout();
+        panelUtama.setLayout(cardLayout);
 
-     panelTabel.setInduk(this);
-     panelPilih.setInduk(this);
+        panelTabel.setInduk(this);
+        panelPilih.setInduk(this);
 
-     panelUtama.add(panelTabel, "daftarKembali");
-     panelUtama.add(panelPilih, "daftarPinjam3");
+        panelUtama.add(panelTabel, "daftarKembali");
+        panelUtama.add(panelPilih, "daftarPinjam3");
 
-     cardLayout.show(panelUtama, "daftarKembali");
+        cardLayout.show(panelUtama, "daftarKembali");
+
+        panelUtama.revalidate();
+        panelUtama.repaint();
      }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -789,7 +794,13 @@ public class panelPgbMandiri extends javax.swing.JPanel
 
     private void lCariMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lCariMouseClicked
         // TODO add your handling code here:
+         
+
         cardLayout.show(panelUtama, "daftarPinjam3");
+
+        panelUtama.revalidate();
+        panelUtama.repaint();
+
         panelPilih.muatUlang();
     }//GEN-LAST:event_lCariMouseClicked
 
@@ -866,8 +877,8 @@ public class panelPgbMandiri extends javax.swing.JPanel
                         "Pengembalian berhasil disimpan.");
 
                 bersihForm();
+                panelTabel.loadTable();
                 panelPilih.muatUlang();
-                refreshMain();
 
             } else {
                 JOptionPane.showMessageDialog(this,

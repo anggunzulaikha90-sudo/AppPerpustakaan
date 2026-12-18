@@ -276,13 +276,18 @@ public class popUpCariIDPeminjamanMnd extends javax.swing.JPanel {
     private void tPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPeminjamanMouseClicked
         // TODO add your handling code here:
         int baris = tPeminjaman.getSelectedRow();
-        if (baris < 0) {
-            return;
-        }
-        induk.pilihPeminjaman(tPeminjaman.getValueAt(baris, 0).toString(),
-                tPeminjaman.getValueAt(baris, 1).toString(),
-                tPeminjaman.getValueAt(baris, 2).toString(),
-                tPeminjaman.getValueAt(baris, 4).toString());
+
+    if (baris < 0 || induk == null) {
+        return;
+    }
+
+    induk.pilihPeminjaman(
+        tPeminjaman.getValueAt(baris, 0).toString(),
+        tPeminjaman.getValueAt(baris, 1).toString(),
+        tPeminjaman.getValueAt(baris, 2).toString(),
+        tPeminjaman.getValueAt(baris, 4).toString()
+    );
+    
     }//GEN-LAST:event_tPeminjamanMouseClicked
 
 
