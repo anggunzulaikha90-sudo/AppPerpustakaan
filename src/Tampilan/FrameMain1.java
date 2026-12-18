@@ -371,10 +371,10 @@ public class FrameMain1 extends javax.swing.JFrame {
         jTgl.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
         jTgl.setText("Minggu, 29 November 2026");
 
-        buttonCustom1.setBackground(new java.awt.Color(246, 148, 215));
+        buttonCustom1.setBackground(new java.awt.Color(116, 167, 245));
         buttonCustom1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Refresh.png"))); // NOI18N
         buttonCustom1.setText("Refresh");
-        buttonCustom1.setStrokeColor(new java.awt.Color(249, 74, 160));
+        buttonCustom1.setStrokeColor(new java.awt.Color(27, 120, 160));
         buttonCustom1.addActionListener(this::buttonCustom1ActionPerformed);
 
         javax.swing.GroupLayout panelCustom1Layout = new javax.swing.GroupLayout(panelCustom1);
