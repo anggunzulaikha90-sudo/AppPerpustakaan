@@ -92,7 +92,6 @@ public class FrameMain1 extends javax.swing.JFrame {
             b.repaint();
         }
 
-
     }
     
     private void inisiasiPanel() {
