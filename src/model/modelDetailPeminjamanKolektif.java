@@ -173,6 +173,45 @@ public class modelDetailPeminjamanKolektif {
         }
         return daftar;
     }
+    
+    public List<String> ringkasanByPeminjaman(String idPeminjaman) {
+        List<String> daftar = new ArrayList<>();
+
+        String sql = "SELECT kode_buku, SUM(jumlah) AS total "
+                + "FROM detail_peminjaman_kolektif "
+                + "WHERE id_peminjaman = ? "
+                + "AND (status_kembali IS NULL "
+                + "OR status_kembali NOT IN ('Sudah Kembali', 'Sudah')) "
+                + "GROUP BY kode_buku "
+                + "ORDER BY kode_buku";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idPeminjaman);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                daftar.add(
+                        rs.getString("kode_buku")
+                        + " x"
+                        + rs.getInt("total")
+                );
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            System.out.println(
+                    "Gagal menampilkan buku peminjaman: " + e.getMessage()
+            );
+        }
+
+        return daftar;
+    }
 
     // ubah status_kembali semua buku milik satu peminjaman
     public boolean updateStatusByPeminjaman(String idPeminjaman, String statusBaru) {

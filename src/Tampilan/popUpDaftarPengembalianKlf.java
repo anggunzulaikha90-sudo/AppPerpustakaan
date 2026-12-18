@@ -307,20 +307,21 @@ public class popUpDaftarPengembalianKlf extends javax.swing.JPanel {
 
     private void tPengembalianMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tPengembalianMouseClicked
         // TODO add your handling code here:
-         int baris = tPengembalian.getSelectedRow();
+    int baris = tPengembalian.getSelectedRow();
 
-        if (baris < 0 || induk == null) {
-            return;
-        }
+    if (baris < 0 || induk == null) {
+        return;
+    }
 
-        baris = tPengembalian.convertRowIndexToModel(baris);
+    baris = tPengembalian.convertRowIndexToModel(baris);
 
-        induk.isiForm(
-            ambil(baris, 0),
-            ambil(baris, 1),
-            ambil(baris, 5),
-            ambil(baris, 6)
-        );
+    induk.isiForm(
+        ambil(baris, 0),
+        ambil(baris, 1),
+        ambil(baris, 5),
+        ambil(baris, 6)
+    );
+
     }//GEN-LAST:event_tPengembalianMouseClicked
 
     private void tCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tCariActionPerformed

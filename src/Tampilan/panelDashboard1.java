@@ -8,6 +8,11 @@ import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import config.koneksi;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import javax.swing.Timer;
+import model.Session;
 
 
 /*
@@ -27,14 +32,28 @@ public class panelDashboard1 extends javax.swing.JPanel
      */
     public panelDashboard1() {
         initComponents();
+        String nama = (Session.username == null) ? "Pengguna" : Session.username;
+        jNama.setText(nama);
         loadTable();
         tampilDashboard();
-        
+        jamOtomatis();
     }
     @Override
     public void refreshData() {
         loadTable();
         tampilDashboard();
+    }
+    public void jamOtomatis() {
+        Locale lokal = new Locale("id", "ID");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE. hh.mm a", lokal);
+
+        Runnable perbaruTeks = () -> {
+            String hasil = LocalDateTime.now().format(formatter);
+            
+            jJam.setText(hasil);
+        };  
+        perbaruTeks.run();    
+                new Timer(1000, e -> perbaruTeks.run()).start();
     }
     
     private void refreshMain() {
@@ -198,8 +217,8 @@ public class panelDashboard1 extends javax.swing.JPanel
 
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
+        jNama = new javax.swing.JLabel();
+        jJam = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         panelCustom31 = new custom.PanelCustom();
         panelCustom32 = new custom.PanelCustom();
@@ -281,11 +300,11 @@ public class panelDashboard1 extends javax.swing.JPanel
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel2.setText("Hallo,");
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
-        jLabel1.setText("Pengguna");
+        jNama.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
+        jNama.setText("Pengguna");
 
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jLabel3.setText("Selasa, 10.00 AM");
+        jJam.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jJam.setText("Selasa, 10.00 AM");
 
         jLabel12.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
         jLabel12.setText("!");
@@ -297,11 +316,11 @@ public class panelDashboard1 extends javax.swing.JPanel
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3)
+                    .addComponent(jJam)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel2)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jLabel1)
+                        .addComponent(jNama)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel12)))
                 .addContainerGap(732, Short.MAX_VALUE))
@@ -312,10 +331,10 @@ public class panelDashboard1 extends javax.swing.JPanel
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel2)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jNama, javax.swing.GroupLayout.Alignment.TRAILING)
                         .addComponent(jLabel12)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel3)
+                .addComponent(jJam)
                 .addContainerGap(41, Short.MAX_VALUE))
         );
 
@@ -977,7 +996,7 @@ public class panelDashboard1 extends javax.swing.JPanel
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jJam;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -991,11 +1010,11 @@ public class panelDashboard1 extends javax.swing.JPanel
     private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel27;
     private javax.swing.JLabel jLabel28;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JLabel jNama;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel11;
     private javax.swing.JPanel jPanel16;

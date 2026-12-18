@@ -28,24 +28,33 @@ public class panelTambahSiswa extends javax.swing.JPanel
     public panelTambahSiswa() {
         initComponents();
         
-        cStatus.removeAllItems();
+       cStatus.removeAllItems();
         cStatus.addItem("Aktif");
         cStatus.addItem("Tidak Aktif");
-        
-        modelKelas.loadComboKelas(cKelas, mapKelas); 
+
+        cFilterKelas.removeAllItems();
+        cFilterKelas.addItem("Semua");
+        cFilterKelas.addItem("Aktif");
+        cFilterKelas.addItem("Tidak Aktif");
+        cFilterKelas.setSelectedIndex(0);
+
+        modelKelas.loadComboKelas(cKelas, mapKelas);
+
         loadTable();
         reset();
-    }
 
+        cFilterKelas.addActionListener(e -> cariSiswa()); 
+    }
+        
     @Override
     public void refreshData() {
-        loadTable();
+        cariSiswa();
         refreshNamaKelas();
     }
-
+    
     private void refreshMain() {
-        java.awt.Window window =
-                javax.swing.SwingUtilities.getWindowAncestor(this);
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
 
         if (window instanceof FrameMain1) {
             ((FrameMain1) window).refreshSemuaPanel();
@@ -58,6 +67,47 @@ public class panelTambahSiswa extends javax.swing.JPanel
 
         modelKelas.loadComboKelas(cKelas, mapKelas);
     }
+    
+    private void cariSiswa() {
+
+        String kata = jCari.getText().trim().toLowerCase();
+
+        // Abaikan teks petunjuk pencarian
+        if (kata.equals("cari nama siswa")) {
+            kata = "";
+        }
+        
+
+        String filter = cFilterKelas.getSelectedItem() == null
+                ? "Semua"
+                : cFilterKelas.getSelectedItem().toString().trim();
+
+        List<String[]> daftar = new modelSiswa().tampilSemuaSiswa();
+
+        DefaultTableModel model = (DefaultTableModel) tSiswa.getModel();
+        model.setRowCount(0);
+
+        for (String[] d : daftar) {
+            String nama = d[1] == null ? "" : d[1].trim();
+            String kelas = d[2] == null || d[2].trim().isEmpty()
+                    ? "-" : d[2].trim();
+            String status = d[3] == null ? "" : d[3].trim();
+
+            boolean cocokNama = nama.toLowerCase().contains(kata);
+
+            boolean cocokStatus = filter.equalsIgnoreCase("Semua")
+                    || status.equalsIgnoreCase(filter);
+
+            if (cocokNama && cocokStatus) {
+                model.addRow(new Object[]{
+                    d[0], nama, kelas, status
+                });
+            }
+        }
+    }
+    
+    
+    
     
     private void loadTable() {
     DefaultTableModel model = new DefaultTableModel() {
@@ -107,11 +157,12 @@ public class panelTambahSiswa extends javax.swing.JPanel
         }
 
         if (cStatus.getItemCount() > 0) {
-        cStatus.setSelectedIndex(0);
+            cStatus.setSelectedIndex(0);
         }
 
         tSiswa.clearSelection();
     }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -148,7 +199,7 @@ public class panelTambahSiswa extends javax.swing.JPanel
         panelCustom8 = new custom.PanelCustom();
         jTextField1 = new javax.swing.JTextField();
         panelCustom18 = new custom.PanelCustom();
-        jLabel7 = new javax.swing.JLabel();
+        jCari = new javax.swing.JLabel();
         panelCustom16 = new custom.PanelCustom();
         cFilterKelas = new javax.swing.JComboBox<>();
         panelCustom14 = new custom.PanelCustom();
@@ -457,8 +508,8 @@ public class panelTambahSiswa extends javax.swing.JPanel
         panelCustom18.setRoundTopLeft(15);
         panelCustom18.setRoundTopRight(15);
 
-        jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
+        jCari.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jCari.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Search.png"))); // NOI18N
 
         javax.swing.GroupLayout panelCustom18Layout = new javax.swing.GroupLayout(panelCustom18);
         panelCustom18.setLayout(panelCustom18Layout);
@@ -466,14 +517,14 @@ public class panelTambahSiswa extends javax.swing.JPanel
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
+                .addComponent(jCari, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom18Layout.setVerticalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jCari, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -770,12 +821,12 @@ public class panelTambahSiswa extends javax.swing.JPanel
     private javax.swing.JComboBox<String> cFilterKelas;
     private javax.swing.JComboBox<String> cKelas;
     private javax.swing.JComboBox<String> cStatus;
+    private javax.swing.JLabel jCari;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTextField jTextField1;

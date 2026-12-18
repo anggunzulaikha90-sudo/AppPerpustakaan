@@ -266,6 +266,42 @@ public class modelPeminjamanKolektif {
         return null;
     }
 
+    public modelPeminjamanKolektif ambilBerdasarkanId(String idPeminjaman) {
+        String sql = "SELECT id_peminjaman, tgl_pinjam, tgl_jatuh_tempo, "
+                + "periode, semester, status, id_siswa, id_user "
+                + "FROM peminjaman_kolektif "
+                + "WHERE id_peminjaman = ?";
+
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idPeminjaman);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return new modelPeminjamanKolektif(
+                        rs.getString("id_peminjaman"),
+                        rs.getString("tgl_pinjam"),
+                        rs.getString("tgl_jatuh_tempo"),
+                        rs.getString("periode"),
+                        rs.getString("semester"),
+                        rs.getString("status"),
+                        rs.getString("id_siswa"),
+                        rs.getString("id_user")
+                );
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil peminjaman: " + e.getMessage());
+        }
+
+        return null;
+    }
     
     public String ambilJatuhTempo(String idPeminjaman) {
         String sql = "SELECT tgl_jatuh_tempo FROM peminjaman_kolektif WHERE id_peminjaman = ?";
@@ -348,6 +384,14 @@ public class modelPeminjamanKolektif {
                 + "EXISTS ("
                 + "SELECT 1 "
                 + "FROM siswa_peminjaman_kolektif sp "
+                + "WHERE sp.id_peminjaman = p.id_peminjaman "
+                + "AND (sp.status_kembali IS NULL "
+                + "OR sp.status_kembali <> 'Sudah Kembali')"
+                + ") "
+                + "AND ("
+                + "EXISTS ("
+                + "SELECT 1 "
+                + "FROM siswa_peminjaman_kolektif sp "
                 + "JOIN siswa s ON sp.id_siswa = s.id_siswa "
                 + "JOIN kelas k ON s.id_kelas = k.id_kelas "
                 + "WHERE sp.id_peminjaman = p.id_peminjaman "
@@ -357,7 +401,7 @@ public class modelPeminjamanKolektif {
                 + "OR p.periode LIKE ? "
                 + "OR p.semester LIKE ? "
                 + "OR p.status LIKE ? "
-
+                + ") "
                 + "ORDER BY p.tgl_pinjam DESC";
 
         try {

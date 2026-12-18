@@ -9,9 +9,18 @@ package model;
  * @author ANGGUN Z
  */
 public class Session {
+    public static String namaPengguna = "";
     public static String idUser, username, password, role;
     
     public static boolean isLogin(){
         return idUser != null;
+    }
+    
+    
+    public static void clear(){
+        idUser = null;
+        username = null;
+        password = null;
+        role = null;
     }
 }

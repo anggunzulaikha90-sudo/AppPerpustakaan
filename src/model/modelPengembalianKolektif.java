@@ -175,12 +175,12 @@ public class modelPengembalianKolektif {
     //  UBAH STATUS DETAIL SISWA 
 
     public boolean updateStatusByPeminjamanDanSiswa(
-            String idPeminjaman,
-            String idSiswa,
-            String status) {
+        String idPeminjaman,
+        String idSiswa,
+        String status) {
 
-        String sql = "UPDATE detail_peminjaman_kolektif "
-                + "SET status = ? "
+        String sql = "UPDATE siswa_peminjaman_kolektif "
+                + "SET status_kembali = ? "
                 + "WHERE id_peminjaman = ? AND id_siswa = ?";
 
         try (Connection conn = koneksi.getConnection();
@@ -197,7 +197,7 @@ public class modelPengembalianKolektif {
             return false;
         }
     }
-
+    
     //  PROSES PENGEMBALIAN SISWA 
 
     public int kembalikanSiswa(String idSiswa) {
@@ -206,11 +206,11 @@ public class modelPengembalianKolektif {
 
         String sql = "SELECT p.id_peminjaman, p.tgl_jatuh_tempo "
                 + "FROM peminjaman_kolektif p "
-                + "JOIN detail_peminjaman_kolektif d "
-                + "ON p.id_peminjaman = d.id_peminjaman "
-                + "WHERE d.id_siswa = ? "
-                + "AND d.status <> 'Sudah Kembali' "
-                + "AND p.status <> 'Sudah Kembali'";
+                + "JOIN siswa_peminjaman_kolektif sp "
+                + "ON p.id_peminjaman = sp.id_peminjaman "
+                + "WHERE sp.id_siswa = ? "
+                + "AND sp.status_kembali <> 'Sudah Kembali' "
+                + "AND p.status <> 'Kembali'";
 
         try (Connection conn = koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -229,16 +229,12 @@ public class modelPengembalianKolektif {
                             tglKembali
                     );
 
-                    String idBaru = UUID.randomUUID().toString();
-
-                    // Simpan sementara nilai objek.
-                    this.idPengembalian = idBaru;
+                    this.idPengembalian = UUID.randomUUID().toString();
                     this.idPeminjaman = idPinjam;
                     this.status = statusKembali;
 
                     if (tambah()) {
 
-                        // Ubah status siswa yang dikembalikan saja.
                         boolean updateDetail =
                                 updateStatusByPeminjamanDanSiswa(
                                         idPinjam,
@@ -247,10 +243,7 @@ public class modelPengembalianKolektif {
                                 );
 
                         if (updateDetail) {
-
-                            // Perbarui status induk.
                             perbaruiStatusPeminjaman(idPinjam);
-
                             berhasil++;
                         }
                     }
@@ -329,7 +322,7 @@ public class modelPengembalianKolektif {
         return daftar;
     }
 
-    // ================= AMBIL PEMINJAMAN AKTIF PER KELAS =================
+    //  AMBIL PEMINJAMAN AKTIF PER KELAS 
 
     public modelPeminjamanKolektif ambilAktifPerKelas(String idKelas) {
 
@@ -402,16 +395,37 @@ public class modelPengembalianKolektif {
 
     public List<String[]> tampilLengkap() {
 
-        List<String[]> daftar = new ArrayList<>();
+    List<String[]> daftar = new ArrayList<>();
 
-        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, "
-                + "s.nama_siswa, k.nama_kelas, p.periode, "
-                + "pg.status, pg.id_peminjaman "
+        String sql = "SELECT "
+                + "pg.id_pengembalian, "
+                + "pg.tgl_kembali, "
+
+                + "(SELECT GROUP_CONCAT(DISTINCT s.nama_siswa "
+                + "ORDER BY s.nama_siswa SEPARATOR ', ') "
+                + "FROM siswa_peminjaman_kolektif sp "
+                + "JOIN siswa s ON sp.id_siswa = s.id_siswa "
+                + "WHERE sp.id_peminjaman = p.id_peminjaman) "
+                + "AS nama_siswa, "
+
+                + "(SELECT GROUP_CONCAT(DISTINCT "
+                + "CONCAT_WS(' ', "
+                + "NULLIF(TRIM(k.tingkat), ''), "
+                + "NULLIF(TRIM(k.nama_kelas), '')) "
+                + "ORDER BY k.nama_kelas SEPARATOR ', ') "
+                + "FROM siswa_peminjaman_kolektif sp "
+                + "JOIN siswa s ON sp.id_siswa = s.id_siswa "
+                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
+                + "WHERE sp.id_peminjaman = p.id_peminjaman) "
+                + "AS nama_kelas, "
+
+                + "p.periode, "
+                + "pg.status, "
+                + "pg.id_peminjaman "
+
                 + "FROM pengembalian_kolektif pg "
                 + "JOIN peminjaman_kolektif p "
                 + "ON pg.id_peminjaman = p.id_peminjaman "
-                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                + "JOIN kelas k ON s.id_kelas = k.id_kelas "
                 + "ORDER BY pg.tgl_kembali DESC";
 
         try (Connection conn = koneksi.getConnection();
@@ -453,14 +467,14 @@ public class modelPengembalianKolektif {
     }
 
     private void perbaruiStatusPeminjaman(
-            Connection conn,
-            String idPeminjaman) throws SQLException {
+        Connection conn,
+        String idPeminjaman) throws SQLException {
 
-        String sqlHitung = "SELECT COUNT(*) AS total, "
-                + "SUM(CASE WHEN status = 'Sudah Kembali' "
-                + "THEN 1 ELSE 0 END) AS sudah_kembali "
-                + "FROM detail_peminjaman_kolektif "
-                + "WHERE id_peminjaman = ?";
+       String sqlHitung = "SELECT COUNT(*) AS total, "
+        + "SUM(CASE WHEN status_kembali = 'Sudah Kembali' "
+        + "THEN 1 ELSE 0 END) AS sudah_kembali "
+        + "FROM siswa_peminjaman_kolektif "
+        + "WHERE id_peminjaman = ?";
 
         String sqlUpdate = "UPDATE peminjaman_kolektif "
                 + "SET status = ? WHERE id_peminjaman = ?";
@@ -473,7 +487,6 @@ public class modelPengembalianKolektif {
             ps.setString(1, idPeminjaman);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 if (rs.next()) {
                     total = rs.getInt("total");
                     sudahKembali = rs.getInt("sudah_kembali");
@@ -484,18 +497,16 @@ public class modelPengembalianKolektif {
         String statusBaru;
 
         if (total == 0 || sudahKembali == 0) {
-            statusBaru = "Belum Kembali";
+            statusBaru = "Dipinjam";
         } else if (sudahKembali == total) {
-            statusBaru = "Sudah Kembali";
+            statusBaru = "Kembali";
         } else {
             statusBaru = "Sebagian Kembali";
         }
 
         try (PreparedStatement ps = conn.prepareStatement(sqlUpdate)) {
-
             ps.setString(1, statusBaru);
             ps.setString(2, idPeminjaman);
-
             ps.executeUpdate();
         }
     }

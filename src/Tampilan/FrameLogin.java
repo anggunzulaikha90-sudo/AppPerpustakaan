@@ -6,6 +6,7 @@ import model.modelAkunPengguna;
 import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import java.awt.event.KeyEvent;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -101,6 +102,11 @@ public class FrameLogin extends javax.swing.JFrame {
                 tUserActionPerformed(evt);
             }
         });
+        tUser.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                tUserKeyPressed(evt);
+            }
+        });
 
         javax.swing.GroupLayout panelCustom3Layout = new javax.swing.GroupLayout(panelCustom3);
         panelCustom3.setLayout(panelCustom3Layout);
@@ -134,6 +140,11 @@ public class FrameLogin extends javax.swing.JFrame {
         tPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 tPasswordActionPerformed(evt);
+            }
+        });
+        tPassword.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                tPasswordKeyPressed(evt);
             }
         });
 
@@ -259,6 +270,20 @@ public class FrameLogin extends javax.swing.JFrame {
                     "Login Gagal", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnLoginActionPerformed
+
+    private void tUserKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tUserKeyPressed
+        // TODO add your handling code here:
+        if(evt.getKeyCode() == KeyEvent.VK_ENTER ){
+            btnLogin.doClick();
+        }
+    }//GEN-LAST:event_tUserKeyPressed
+
+    private void tPasswordKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tPasswordKeyPressed
+        // TODO add your handling code here:
+        if(evt.getKeyCode() == KeyEvent.VK_ENTER){
+            btnLogin.doClick();
+        }
+    }//GEN-LAST:event_tPasswordKeyPressed
 
     /**
      * @param args the command line arguments

@@ -503,12 +503,13 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
         // Cek apakah sudah ada buku di keranjang
+         // Cek apakah sudah ada buku di keranjang
         if (!keranjang.isEmpty()) {
             JOptionPane.showMessageDialog(
-                this,
-                "Peminjaman kolektif hanya boleh memilih satu judul buku!",
-                "Peringatan",
-                JOptionPane.WARNING_MESSAGE
+                    this,
+                    "Peminjaman kolektif hanya boleh memilih satu judul buku!",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE
             );
             return;
         }
@@ -520,38 +521,55 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
             return;
         }
 
-        // Ambil jumlah siswa yang dicentang
+        // Ambil jumlah siswa yang dipilih
         int jumlahSiswa = induk.getJumlahSiswaTerpilih();
 
         if (jumlahSiswa <= 0) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Pilih siswa terlebih dahulu!"
-            );
+            JOptionPane.showMessageDialog(this,
+                    "Pilih siswa terlebih dahulu!");
             return;
         }
 
-        // Cari judul buku
+        // Cari judul dan stok buku
         String judul = "";
+        int stok = 0;
+        boolean ditemukan = false;
 
         for (int i = 0; i < tBuku.getRowCount(); i++) {
             if (tBuku.getValueAt(i, 0).toString().equals(kode)) {
                 judul = tBuku.getValueAt(i, 1).toString();
+                stok = Integer.parseInt(
+                        tBuku.getValueAt(i, 2).toString()
+                );
+                ditemukan = true;
                 break;
             }
         }
 
-        if (judul.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Data buku tidak ditemukan!"
-            );
+        if (!ditemukan) {
+            JOptionPane.showMessageDialog(this,
+                    "Data buku tidak ditemukan!");
             return;
         }
 
-        // Tambahkan satu judul buku dengan jumlah sesuai siswa
+        // Validasi stok
+        if (stok <= 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Stok buku habis, tidak bisa dipinjam!");
+            return;
+        }
+
+        if (jumlahSiswa > stok) {
+            JOptionPane.showMessageDialog(this,
+                    "Stok buku tidak mencukupi!\n"
+                    + "Stok tersedia: " + stok
+                    + "\nJumlah siswa: " + jumlahSiswa);
+            return;
+        }
+
+        // Tambahkan buku ke keranjang
         keranjang.add(
-            new modelDetailPeminjamanKolektif(kode, jumlahSiswa)
+                new modelDetailPeminjamanKolektif(kode, jumlahSiswa)
         );
 
         tJumlah.setText(String.valueOf(jumlahSiswa));
@@ -566,25 +584,30 @@ public class popUpCariBuku1 extends javax.swing.JPanel {
 
         tKodeBuku.setText("");
 
-        JOptionPane.showMessageDialog(
-            this,
-            "Buku berhasil ditambahkan!\n"
-            + "Judul: " + judul
-            + "\nJumlah: " + jumlahSiswa
-        );
+        JOptionPane.showMessageDialog(this,
+                "Buku berhasil ditambahkan!\n"
+                + "Judul: " + judul
+                + "\nJumlah: " + jumlahSiswa);
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
-        String kode = tKodeBuku.getText().trim();
-        for (int i = 0; i < keranjang.size(); i++) {
-            if (keranjang.get(i).getKodeBuku().equals(kode)) {
-                keranjang.remove(i);
-                break;
-            }
+        if (keranjang.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Belum ada buku yang dipilih!");
+            return;
         }
+
+        keranjang.clear();
+
         tKodeBuku.setText("");
         tJumlah.setText("");
+
+        if (aksiPilih != null) {
+            aksiPilih.accept(new String[]{});
+        }
+
+        
     }//GEN-LAST:event_bHapusActionPerformed
 
     private void tKodeBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tKodeBukuActionPerformed

@@ -249,22 +249,52 @@ import javax.swing.JComboBox;
     }
     
     
-public int hitungJumlah() {
-    String sql = "SELECT COUNT(*) FROM kelas";
+    public int hitungJumlah() {
+        String sql = "SELECT COUNT(*) FROM kelas";
 
-    try (Connection conn = koneksi.getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = koneksi.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-        if (rs.next()) {
-            return rs.getInt(1);
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Gagal menghitung jumlah kelas: " + e.getMessage());
         }
 
-    } catch (SQLException e) {
-        System.out.println("Gagal menghitung jumlah kelas: " + e.getMessage());
+        return 0;
     }
+    
+    public modelKelas ambilBerdasarkanId(String idKelas) {
+        String sql = "SELECT * FROM kelas WHERE id_kelas = ?";
 
-    return 0;
-}
+        try {
+            Connection conn = koneksi.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ps.setString(1, idKelas);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return new modelKelas(
+                        rs.getString("id_kelas"),
+                        rs.getString("tingkat"),
+                        rs.getString("nama_kelas"),
+                        rs.getString("id_guru")
+                );
+            }
+
+            rs.close();
+            ps.close();
+
+        } catch (SQLException e) {
+            System.out.println("Gagal mengambil kelas: " + e.getMessage());
+        }
+
+        return null;
+    }
 
 }

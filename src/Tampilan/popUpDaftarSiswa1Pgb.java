@@ -19,6 +19,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     
     private panelPgbKolektif induk;
     private DefaultTableModel tabel;
+    private String idPeminjamanTerakhir;
     
     /**
      * Creates new form popUpDaftarSiswa
@@ -36,20 +37,21 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     private void siapkanTabel() {
 
         tabel = new DefaultTableModel() {
-        @Override
-        public Class<?> getColumnClass(int kolom) {
-            return kolom == 0 ? Boolean.class : String.class;
-        }
 
-        @Override
-        public boolean isCellEditable(int baris, int kolom) {
-            if (kolom != 0) {
-                return false;
+            @Override
+            public Class<?> getColumnClass(int kolom) {
+                return kolom == 0 ? Boolean.class : String.class;
             }
 
-            return "Belum".equals(getValueAt(baris, 3));
-        }
-    };
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                if (kolom != 0) {
+                    return false;
+                }
+
+                return bolehDipilih(getValueAt(baris, 3));
+            }
+        };
 
         tabel.addColumn("Pilih");
         tabel.addColumn("ID Siswa");
@@ -58,14 +60,12 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
         tSiswa.setModel(tabel);
 
-        // Sembunyikan ID Siswa
         tSiswa.getColumnModel().getColumn(1).setMinWidth(0);
         tSiswa.getColumnModel().getColumn(1).setMaxWidth(0);
         tSiswa.getColumnModel().getColumn(1).setWidth(0);
 
-        // Hitung jumlah siswa terpilih
         tabel.addTableModelListener(e -> {
-            if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+            if (e.getType() == TableModelEvent.UPDATE) {
                 hitungTerpilih();
             }
         });
@@ -78,15 +78,21 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         String idPeminjaman,
         String namaKelas) {
 
+        if (idPeminjaman == null || idPeminjaman.trim().isEmpty()) {
+            return;
+        }
+
+        if (idPeminjaman.equals(idPeminjamanTerakhir)) {
+            return;
+        }
+
+        idPeminjamanTerakhir = idPeminjaman;
+
+        System.out.println("Memuat ID Peminjaman: " + idPeminjaman);
+
         lKelas.setText(namaKelas);
         cPilihSemua.setSelected(false);
         tabel.setRowCount(0);
-
-        if (idPeminjaman == null || idPeminjaman.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "ID peminjaman tidak ditemukan!");
-            return;
-        }
 
         modelSiswaPeminjamanKolektif relasi =
                 new modelSiswaPeminjamanKolektif();
@@ -102,14 +108,31 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         }
 
         for (modelSiswaPeminjamanKolektif data : daftar) {
-
-            String status = data.getStatusKembali();
-
             tabel.addRow(new Object[]{
                 false,
                 data.getIdSiswa(),
                 data.getNamaSiswa(),
-                status
+                data.getStatusKembali()
+            });
+        }
+
+        hitungTerpilih();
+    }
+    
+    public void tampilkanDaftarSiswa(
+        List<modelSiswaPeminjamanKolektif> daftar,
+        String namaKelas) {
+
+        lKelas.setText(namaKelas);
+        cPilihSemua.setSelected(false);
+        tabel.setRowCount(0);
+
+        for (modelSiswaPeminjamanKolektif data : daftar) {
+            tabel.addRow(new Object[]{
+                false,
+                data.getIdSiswa(),
+                data.getNamaSiswa(),
+                data.getStatusKembali()
             });
         }
 
@@ -139,13 +162,21 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     }
 
     private void hitungTerpilih() {
+
         int terpilih = 0;
+
         for (int i = 0; i < tabel.getRowCount(); i++) {
-            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))) {
+
+            if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))
+                    && bolehDipilih(tabel.getValueAt(i, 3))) {
+
                 terpilih++;
             }
         }
-        lDikembalikan.setText(terpilih + "/" + tabel.getRowCount());
+
+        lDikembalikan.setText(
+                terpilih + "/" + tabel.getRowCount()
+        );
     }
 
     // dipakai panel induk saat Tambah
@@ -153,10 +184,14 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
         ArrayList<String> daftarId = new ArrayList<>();
 
+        if (tSiswa.isEditing()) {
+            tSiswa.getCellEditor().stopCellEditing();
+        }
+
         for (int i = 0; i < tabel.getRowCount(); i++) {
 
             if (Boolean.TRUE.equals(tabel.getValueAt(i, 0))
-                    && "Belum".equals(tabel.getValueAt(i, 3))) {
+                    && bolehDipilih(tabel.getValueAt(i, 3))) {
 
                 daftarId.add(
                         tabel.getValueAt(i, 1).toString()
@@ -165,6 +200,17 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         }
 
         return daftarId;
+    }
+    
+    private boolean bolehDipilih(Object status) {
+        if (status == null) {
+            return false;
+        }
+
+        String nilai = status.toString().trim();
+
+        return nilai.equalsIgnoreCase("Belum")
+                || nilai.equalsIgnoreCase("Belum Kembali");
     }
     
     public void kosongkan() {
@@ -193,7 +239,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         panelCustom2 = new custom.PanelCustom();
         panelCustom13 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
-        jScrollPane2 = new javax.swing.JScrollPane();
+        tblSiswa = new javax.swing.JScrollPane();
         tSiswa = new javax.swing.JTable();
 
         setBackground(new java.awt.Color(255, 255, 255));
@@ -284,7 +330,12 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         panelCustom17.setRoundTopRight(30);
         panelCustom17.setLayout(new java.awt.CardLayout());
 
-        jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
+        tblSiswa.setPreferredSize(new java.awt.Dimension(100, 490));
+        tblSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblSiswaMouseClicked(evt);
+            }
+        });
 
         tSiswa.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -297,9 +348,9 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(tSiswa);
+        tblSiswa.setViewportView(tSiswa);
 
-        panelCustom17.add(jScrollPane2, "card2");
+        panelCustom17.add(tblSiswa, "card2");
 
         panelCustom13.add(panelCustom17, java.awt.BorderLayout.CENTER);
 
@@ -325,13 +376,17 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
 
     private void cPilihSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cPilihSemuaActionPerformed
         // TODO add your handling code here:
+        if (tSiswa.isEditing()) {
+            tSiswa.getCellEditor().stopCellEditing();
+        }
+
         for (int i = 0; i < tabel.getRowCount(); i++) {
 
-            boolean belumKembali =
-                    "Belum".equals(tabel.getValueAt(i, 3));
+            boolean bisaDipilih =
+                    bolehDipilih(tabel.getValueAt(i, 3));
 
             tabel.setValueAt(
-                    cPilihSemua.isSelected() && belumKembali,
+                    cPilihSemua.isSelected() && bisaDipilih,
                     i,
                     0
             );
@@ -347,6 +402,10 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_jLabel5MouseClicked
 
+    private void tblSiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSiswaMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tblSiswaMouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox cPilihSemua;
@@ -354,7 +413,6 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel lDikembalikan;
     private javax.swing.JLabel lKelas;
     private custom.PanelCustom panelCustom1;
@@ -362,5 +420,6 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     private custom.PanelCustom panelCustom17;
     private custom.PanelCustom panelCustom2;
     private javax.swing.JTable tSiswa;
+    private javax.swing.JScrollPane tblSiswa;
     // End of variables declaration//GEN-END:variables
 }

@@ -229,24 +229,35 @@ public class modelAkunPengguna {
 
 
     public boolean login() {
-        String sql = "SELECT * FROM user WHERE username = ? AND password = MD5(?)";
+        String sql = "SELECT u.id_user, u.username, u.role, "
+                + "u.id_guru, g.nama_guru "
+                + "FROM user u "
+                + "LEFT JOIN guru g ON u.id_guru = g.id_guru "
+                + "WHERE u.username = ? AND u.password = MD5(?)";
+
         try {
             Connection conn = koneksi.getConnection();
+
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, username);
                 ps.setString(2, password);
+
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         Session.idUser = rs.getString("id_user");
                         Session.username = rs.getString("username");
                         Session.role = rs.getString("role");
+                        Session.namaPengguna = rs.getString("nama_guru");
+
                         return true;
                     }
+                    Session.namaPengguna = rs.getString("nama_guru");
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
+
         return false;
     }
 

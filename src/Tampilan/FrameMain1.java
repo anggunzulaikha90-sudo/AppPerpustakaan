@@ -8,13 +8,17 @@ import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.CardLayout;
 import javax.swing.JButton;
 import java.awt.Color;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
+import model.Session;
 import java.util.Map;
 import javax.swing.JPanel;
+import java.util.Locale;
 
 /**
  *
@@ -50,6 +54,7 @@ public class FrameMain1 extends javax.swing.JFrame {
      */
     public FrameMain1() {
         initComponents();
+        tampilTanggal();
 
         cardLayout = (CardLayout) panelUtama.getLayout();
 
@@ -59,8 +64,59 @@ public class FrameMain1 extends javax.swing.JFrame {
         subDataMaster.setVisible(false);
         subTransaksi.setVisible(false);
         subLaporan.setVisible(false);
+        
+        aturHakAkses();
+        String nama = Session.namaPengguna;
+
+        if (nama == null || nama.trim().isEmpty()) {
+            nama = Session.username;
+        }
+
+        if (nama == null || nama.trim().isEmpty()) {
+            nama = "Pengguna";
+        }
+
+        jLabel8.setText(nama);
+        jLabel5.setText(nama.substring(0, 1).toUpperCase());
+    
     }
 
+    private void aturHakAkses() {
+
+    if ("Kepala Sekolah".equalsIgnoreCase(Session.role)) {
+
+        // Menu yang boleh dibuka
+        bDashboard1.setVisible(true);
+        bLaporan5.setVisible(true);
+
+        // Sembunyikan menu Data Master
+        bDataMaster2.setVisible(false);
+        subDataMaster.setVisible(false);
+
+        // Sembunyikan menu Transaksi
+        bTransaksi4.setVisible(false);
+        subTransaksi.setVisible(false);
+
+        // Sembunyikan submenu Data Master
+        bGuru.setVisible(false);
+        bKelas.setVisible(false);
+        bSiswa.setVisible(false);
+        bKategori.setVisible(false);
+        bBuku.setVisible(false);
+
+        // Sembunyikan submenu Transaksi
+        bPmjKolektif.setVisible(false);
+        bPmjMandiri.setVisible(false);
+        bPgbKolektif.setVisible(false);
+        bPgbMandiri.setVisible(false);
+
+        // Sembunyikan pengaturan lainnya
+        bKelolaPinjam.setVisible(false);
+        bAkunPengguna1.setVisible(false);
+        bRiwayat.setVisible(false);
+        }
+    }
+    
     private void tambahPanel(JPanel panel, String nama) {
         daftarPanel.add(panel);
         panelUtama.add(panel, nama);
@@ -72,7 +128,20 @@ public class FrameMain1 extends javax.swing.JFrame {
                 ((panelRefreshable) panel).refreshData();
             }
         }
+        
+        
     }
+    
+    private void tampilTanggal(){
+        Locale lokal =new Locale("id", "ID");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", lokal);
+        String tanggalSekarang = LocalDate.now().format(formatter);
+        
+        jTgl.setText(tanggalSekarang);
+    
+    }
+    
+    
 
     void setActiveMenu(JButton active) {
         JButton[] menu = {bDashboard1, bDataMaster2, bGuru, bKelas, bSiswa,
@@ -182,7 +251,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         jLabel8 = new javax.swing.JLabel();
         panelCustom3 = new custom.PanelCustom();
         panelCustom1 = new custom.PanelCustom();
-        jLabel1 = new javax.swing.JLabel();
+        jTgl = new javax.swing.JLabel();
         panelCustom4 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
         sideBar = new custom.PanelCustom();
@@ -296,9 +365,9 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelCustom1.setRoundBottomRight(30);
         panelCustom1.setRoundTopRight(30);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
-        jLabel1.setText("Minggu, 29 November 2026");
+        jTgl.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jTgl.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
+        jTgl.setText("Minggu, 29 November 2026");
 
         javax.swing.GroupLayout panelCustom1Layout = new javax.swing.GroupLayout(panelCustom1);
         panelCustom1.setLayout(panelCustom1Layout);
@@ -306,14 +375,14 @@ public class FrameMain1 extends javax.swing.JFrame {
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom1Layout.createSequentialGroup()
                 .addContainerGap(284, Short.MAX_VALUE)
-                .addComponent(jLabel1)
+                .addComponent(jTgl)
                 .addGap(18, 18, 18))
         );
         panelCustom1Layout.setVerticalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom1Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(jLabel1)
+                .addComponent(jTgl)
                 .addContainerGap(38, Short.MAX_VALUE))
         );
 
@@ -935,6 +1004,21 @@ public class FrameMain1 extends javax.swing.JFrame {
 
     private void bLogout2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bLogout2ActionPerformed
         // TODO add your handling code here:
+        int konfir = javax.swing.JOptionPane.showConfirmDialog(this, 
+                "Yakin ingin keluar?", 
+                "Konfirmasi LogOut",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE);
+        
+        if (konfir == javax.swing.JOptionPane.YES_OPTION){
+            Session.clear();
+            
+            FrameLogin loginframe = new FrameLogin();
+            loginframe.setLocationRelativeTo(null);
+            loginframe.setVisible(true);
+            
+            this.dispose();
+        }
     }//GEN-LAST:event_bLogout2ActionPerformed
 
     private void bKelolaPinjamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bKelolaPinjamActionPerformed
@@ -989,7 +1073,6 @@ public class FrameMain1 extends javax.swing.JFrame {
     private custom.ButtonCustom bRiwayat;
     private custom.ButtonCustom bSiswa;
     private custom.ButtonCustom bTransaksi4;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -997,6 +1080,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JSeparator jSeparator2;
+    private javax.swing.JLabel jTgl;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom2;
     private custom.PanelCustom panelCustom3;
