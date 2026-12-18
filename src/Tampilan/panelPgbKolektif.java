@@ -36,19 +36,42 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private modelKelas kelasTerpilih = null;      // kelas yang dipilih lewat ikon cari
     private String idPeminjamanTerpilih = null;   // dari baris tabel (untuk Ubah / Hapus)
     private String tglJatuhTempo = null;          // yyyy-MM-dd, dasar hitung status otomatis
-    private String idUser = "";
+    private String idUser;
     /**
      * Creates new form dashboard
      */
     public panelPgbKolektif() {
         initComponents();
+        idUser = getIdUserLogin();
+
+        if (idUser == null) {
+            return;
+        }
+
         inisiasiPanel();
         cardLayout.show(panelUtama, "daftarKembaliKlf");
         tTanggalKembali.setBorder(null);
         ((JTextField) tTanggalKembali.getDateEditor().getUiComponent()).setBorder(null);
         siapkanForm();
-        
+        idUser = getIdUserLogin();
     }
+    
+    private String getIdUserLogin() {
+        String id = model.Session.idUser;
+
+        if (id == null || id.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Sesi login tidak ditemukan. Silakan login kembali.");
+            return null;
+        }
+
+        return id;
+    }
+    
+    public void setIdPeminjamanTerpilih(String idPeminjaman) {
+        this.idPeminjamanTerpilih = idPeminjaman;
+    }
+    
     @Override
     public void refreshData() {
         panelTabel.loadTable();
@@ -143,39 +166,71 @@ public class panelPgbKolektif extends javax.swing.JPanel
    
 
     // isi kartu Kelas, Buku, dan Periode dari kelas yang dipilih
+   
     private void pilihKelas(modelKelas kelas) {
         kelasTerpilih = kelas;
         lNamaKelas.setText(kelas.getNama_kelas());
         jLabel18.setText(inisial(kelas.getNama_kelas()));
 
-        // jumlah siswa yang masih meminjam
-        List<modelSiswa> siswa = new modelSiswa().tampilMasihDipinjam(kelas.getId_kelas());
+        List<modelSiswa> siswa =
+                new modelSiswa().tampilMasihDipinjam(kelas.getId_kelas());
+
         lJumlahSiswa.setText(String.valueOf(siswa.size()));
 
-        // buku yang belum kembali, ditampilkan satu baris: "B001 x12, B005 x3"
-        List<String> buku = new modelDetailPeminjamanKolektif()
-                .ringkasanBelumKembali(kelas.getId_kelas());
+        List<String> buku =
+                new modelDetailPeminjamanKolektif()
+                        .ringkasanBelumKembali(kelas.getId_kelas());
+
         String teksBuku = "";
         for (int i = 0; i < buku.size(); i++) {
-            if (i > 0) {
-                teksBuku = teksBuku + ", ";
-            }
-            teksBuku = teksBuku + buku.get(i);
+            if (i > 0) teksBuku += ", ";
+            teksBuku += buku.get(i);
         }
         jTextField3.setText(teksBuku);
 
-        // periode dan jatuh tempo
-        tglJatuhTempo = null;
-        modelPeminjamanKolektif aktif = new modelPeminjamanKolektif()
-                .ambilAktifPerKelas(kelas.getId_kelas());
+        // Ambil peminjaman aktif untuk kelas yang dipilih
+        modelPeminjamanKolektif aktif =
+                new modelPeminjamanKolektif()
+                        .ambilAktifPerKelas(kelas.getId_kelas());
+        System.out.println("ID KELAS: " + kelas.getId_kelas());
+        System.out.println("DATA AKTIF: " + aktif);
+
         if (aktif != null) {
-            lPeriode.setText(aktif.getPeriode() + " " + aktif.getSemester());
-            lJatuhTempo.setText("Jatuh tempo " + formatTampil(aktif.getTglJatuhTempo()));
+            System.out.println("ID PEMINJAMAN: " + aktif.getIdPeminjaman());
+        } else {
+            System.out.println("PEMINJAMAN AKTIF TIDAK DITEMUKAN");
+        }
+
+        // Reset ID sebelum mengisi data baru
+        idPeminjamanTerpilih = null;
+        tglJatuhTempo = null;
+
+        if (aktif != null) {
+            // INI BAGIAN PERBAIKAN UTAMA
+            idPeminjamanTerpilih = aktif.getIdPeminjaman();
+
+            lPeriode.setText(
+                    aktif.getPeriode() + " " + aktif.getSemester()
+            );
+
+            lJatuhTempo.setText(
+                    "Jatuh tempo " + formatTampil(aktif.getTglJatuhTempo())
+            );
+
             tglJatuhTempo = aktif.getTglJatuhTempo();
         }
+
         perbaruiStatus();
     }
 
+   
+   public void setKelasTerpilih(modelKelas kelas) {
+        if (kelas == null) {
+            return;
+        }
+
+        pilihKelas(kelas);
+    }
     // dua huruf pertama nama kelas untuk avatar
     private String inisial(String nama) {
         String bersih = nama.trim();
@@ -785,31 +840,50 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
     private void bUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bUbahActionPerformed
         // TODO add your handling code here:
-        if (tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+         if (tID.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data pada tabel terlebih dahulu!");
             return;
         }
+
+        if (idUser == null || idUser.trim().isEmpty()) {
+            idUser = getIdUserLogin();
+            if (idUser == null) return;
+        }
+
+        if (idPeminjamanTerpilih == null
+                || idPeminjamanTerpilih.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "ID peminjaman tidak ditemukan!");
+            return;
+        }
+
         if (!validasiTanggal()) {
             return;
         }
 
-        modelPengembalianKolektif kembali = new modelPengembalianKolektif(
-                tID.getText(),
-                formatTanggal(tTanggalKembali.getDate()),
-                cStatus.getSelectedItem().toString(),
-                idPeminjamanTerpilih,
-                idUser
-        );
+        modelPengembalianKolektif kembali =
+                new modelPengembalianKolektif(
+                        tID.getText(),
+                        formatTanggal(tTanggalKembali.getDate()),
+                        cStatus.getSelectedItem().toString(),
+                        idPeminjamanTerpilih,
+                        idUser
+                );
 
         if (kembali.ubah()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Diubah");
+            JOptionPane.showMessageDialog(this,
+                    "Data berhasil diubah!");
+
             bersihForm();
             refreshMain();
+            panelTabel.loadTable();
+
         } else {
-            JOptionPane.showMessageDialog(this, "Data Gagal Diubah");
+            JOptionPane.showMessageDialog(this,
+                    "Data gagal diubah!");
         }
-        panelTabel.loadTable();
-    
+
     }//GEN-LAST:event_bUbahActionPerformed
 
     private void lJumlahSiswaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_lJumlahSiswaActionPerformed
@@ -821,20 +895,16 @@ public class panelPgbKolektif extends javax.swing.JPanel
         if (idPeminjamanTerpilih == null
             || idPeminjamanTerpilih.isEmpty()) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Pilih data peminjaman pada tabel terlebih dahulu!"
-            );
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data peminjaman pada tabel terlebih dahulu!");
             return;
         }
 
-        // Ambil siswa berdasarkan ID peminjaman
         panelSiswa.muatSiswaByPeminjaman(
                 idPeminjamanTerpilih,
                 lNamaKelas.getText()
         );
 
-        // Tampilkan popup daftar siswa
         cardLayout.show(panelUtama, "daftarSiswaPgb");
 
     }//GEN-LAST:event_jLabel16MouseClicked
@@ -858,61 +928,102 @@ public class panelPgbKolektif extends javax.swing.JPanel
     private void bTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bTambahActionPerformed
         // TODO add your handling code here:
         if (kelasTerpilih == null) {
-            JOptionPane.showMessageDialog(this, "Pilih kelas dulu (ikon cari di samping Kelas)!");
+            JOptionPane.showMessageDialog(this, "Pilih kelas terlebih dahulu!");
             return;
         }
+
+        if (idPeminjamanTerpilih == null
+                || idPeminjamanTerpilih.trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data peminjaman terlebih dahulu!");
+            return;
+        }
+        if (idUser == null || idUser.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Sesi login tidak ditemukan. Silakan login kembali.");
+            return;
+        }
+
         if (!validasiTanggal()) {
             return;
         }
 
         ArrayList<String> daftarSiswa = panelSiswa.getIdSiswaTerpilih();
+
         if (daftarSiswa.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Centang siswa yang mengembalikan buku!");
+            JOptionPane.showMessageDialog(this, "Pilih siswa yang akan dikembalikan!");
             return;
         }
 
         int berhasil = 0;
 
-        for (int i = 0; i < daftarSiswa.size(); i++) {
+        for (String idSiswa : daftarSiswa) {
             modelPengembalianKolektif kembali = new modelPengembalianKolektif();
 
             kembali.setTglKembali(formatTanggal(tTanggalKembali.getDate()));
 
-            // Proses menyimpan data pengembalian 
+            // Proses penyimpanan data pengembalian siswa di sini.
+            // Tambahkan berhasil++ jika penyimpanan sukses.
         }
 
-        // Setelah proses simpan selesai dan berhasil:
         if (berhasil > 0) {
+            JOptionPane.showMessageDialog(this,
+                    berhasil + " data pengembalian berhasil ditambahkan.");
+
             bersihForm();
-            refreshMain();  
+            panelTabel.loadTable();
+            refreshMain();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Data pengembalian gagal ditambahkan.");
         }
     }//GEN-LAST:event_bTambahActionPerformed
 
     private void bHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bHapusActionPerformed
         // TODO add your handling code here:
         if (tID.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data pada tabel dulu!");
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data pada tabel terlebih dahulu!");
             return;
         }
-        int pilihan = JOptionPane.showConfirmDialog(this,
-                "Hapus pengembalian ini? Buku akan dianggap belum kembali.",
-                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+
+        if (idPeminjamanTerpilih == null
+                || idPeminjamanTerpilih.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "ID peminjaman tidak ditemukan!");
+            return;
+        }
+
+        int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Hapus data pengembalian ini?",
+                "Konfirmasi Hapus",
+                JOptionPane.YES_NO_OPTION
+        );
+
         if (pilihan != JOptionPane.YES_OPTION) {
             return;
         }
 
-        modelPengembalianKolektif kembali = new modelPengembalianKolektif();
+        modelPengembalianKolektif kembali =
+                new modelPengembalianKolektif();
+
         kembali.setIdPengembalian(tID.getText());
         kembali.setIdPeminjaman(idPeminjamanTerpilih);
 
         if (kembali.hapus()) {
-            JOptionPane.showMessageDialog(this, "Data Berhasil Dihapus");
+
+            JOptionPane.showMessageDialog(this,
+                    "Data berhasil dihapus!");
+
             bersihForm();
             refreshMain();
+            panelTabel.loadTable();
+
         } else {
-            JOptionPane.showMessageDialog(this, "Data Gagal Dihapus");
+            JOptionPane.showMessageDialog(this,
+                    "Data gagal dihapus!");
         }
-        panelTabel.loadTable();
     }//GEN-LAST:event_bHapusActionPerformed
 
     private void bBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bBatalActionPerformed

@@ -165,7 +165,7 @@ public class modelPeminjamanMandiri {
 
         String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
                 + "p.tgl_jatuh_tempo, p.status, "
-                + "p.id_siswa, s.nama_siswa, k.nama_kelas, "
+                + "p.id_siswa, s.nama_siswa, CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
                 + "COALESCE(SUM(d.jumlah), 0) AS jumlah_buku "
                 + "FROM peminjaman_mandiri p "
                 + "JOIN siswa s ON p.id_siswa = s.id_siswa "
@@ -198,7 +198,7 @@ public class modelPeminjamanMandiri {
                     rs.getString("status"),
                     rs.getString("id_siswa"),
                     rs.getString("nama_siswa"),
-                    rs.getString("nama_kelas"),
+                    rs.getString("kelas"),
                     rs.getString("jumlah_buku")
                 };
 

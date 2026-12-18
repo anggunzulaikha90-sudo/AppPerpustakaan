@@ -184,7 +184,7 @@ public class modelPengembalianMandiri {
     
     public List<String[]> tampilLengkap(String kata) {
         List<String[]> daftar = new ArrayList<>();
-        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, s.nama_siswa, k.nama_kelas, "
+        String sql = "SELECT pg.id_pengembalian, pg.tgl_kembali, s.nama_siswa, CONCAT(k.tingkat, k.nama_kelas) AS kelas, "
                 + "p.tgl_jatuh_tempo, pg.status, pg.id_peminjaman "
                 + "FROM pengembalian_mandiri pg "
                 + "JOIN peminjaman_mandiri p ON pg.id_peminjaman = p.id_peminjaman "
@@ -204,7 +204,7 @@ public class modelPengembalianMandiri {
                     rs.getString("id_pengembalian"),
                     rs.getString("tgl_kembali"),
                     rs.getString("nama_siswa"),
-                    rs.getString("nama_kelas"),
+                    rs.getString("kelas"),
                     rs.getString("tgl_jatuh_tempo"),
                     rs.getString("status"),
                     rs.getString("id_peminjaman")

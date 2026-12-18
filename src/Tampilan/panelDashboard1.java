@@ -125,7 +125,7 @@ public class panelDashboard1 extends javax.swing.JPanel
 
                 while (rs.next()) {
                     model.addRow(new Object[]{
-                        rs.getInt("id_peminjaman"),
+                        rs.getString("id_peminjaman"),
                         rs.getString("nama_siswa"),
                         rs.getString("jenis_peminjaman"),
                         rs.getString("judul"),
@@ -167,7 +167,7 @@ public class panelDashboard1 extends javax.swing.JPanel
 
                 while (rs.next()) {
                     model.addRow(new Object[]{
-                        rs.getInt("id_peminjaman"),
+                        rs.getString("id_peminjaman"),
                         rs.getString("nama_siswa"),
                         rs.getString("jenis_peminjaman"),
                         rs.getDate("tgl_pinjam"),

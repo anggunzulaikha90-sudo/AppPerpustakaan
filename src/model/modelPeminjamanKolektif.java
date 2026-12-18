@@ -221,18 +221,30 @@ public class modelPeminjamanKolektif {
         }
         return daftar;
     }
-        public modelPeminjamanKolektif ambilAktifPerKelas(String idKelas) {
-        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_jatuh_tempo, "
-                + "p.periode, p.semester, p.status, p.id_siswa, p.id_user "
+        
+    public modelPeminjamanKolektif ambilAktifPerKelas(String idKelas) {
+        String sql = "SELECT p.id_peminjaman, p.tgl_pinjam, "
+                + "p.tgl_jatuh_tempo, p.periode, p.semester, "
+                + "p.status, p.id_siswa, p.id_user "
                 + "FROM peminjaman_kolektif p "
-                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
-                + "ORDER BY p.tgl_jatuh_tempo ASC LIMIT 1";
+                + "WHERE EXISTS ( "
+                + "    SELECT 1 "
+                + "    FROM siswa_peminjaman_kolektif sp "
+                + "    JOIN siswa s ON sp.id_siswa = s.id_siswa "
+                + "    WHERE sp.id_peminjaman = p.id_peminjaman "
+                + "    AND s.id_kelas = ? "
+                + ") "
+                + "AND p.status <> 'Kembali' "
+                + "ORDER BY p.tgl_jatuh_tempo ASC "
+                + "LIMIT 1";
+
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, idKelas);
+
             ResultSet rs = ps.executeQuery();
+
             if (rs.next()) {
                 return new modelPeminjamanKolektif(
                         rs.getString("id_peminjaman"),
@@ -245,9 +257,12 @@ public class modelPeminjamanKolektif {
                         rs.getString("id_user")
                 );
             }
+
         } catch (SQLException e) {
-            System.out.println("Gagal mengambil peminjaman aktif: " + e.getMessage());
+            System.out.println("Gagal mengambil peminjaman aktif: "
+                    + e.getMessage());
         }
+
         return null;
     }
 

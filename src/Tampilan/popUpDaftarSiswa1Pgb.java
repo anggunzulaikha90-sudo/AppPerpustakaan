@@ -61,27 +61,21 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         String idPeminjaman,
         String namaKelas) {
 
-        lKelas.setText("Daftar Siswa " + namaKelas);
-
-        cPilihSemua.setSelected(false);
         tabel.setRowCount(0);
 
-        modelSiswaPeminjamanKolektif model =
-                new modelSiswaPeminjamanKolektif();
+        lKelas.setText(namaKelas);
 
         List<modelSiswaPeminjamanKolektif> daftar =
-                model.tampilByPeminjaman(idPeminjaman);
+                new modelSiswaPeminjamanKolektif()
+                        .tampilByPeminjaman(idPeminjaman);
 
         for (modelSiswaPeminjamanKolektif siswa : daftar) {
-
-            Object[] baris = {
+            tabel.addRow(new Object[]{
                 false,
                 siswa.getIdPeminjaman(),
                 siswa.getIdSiswa(),
                 siswa.getStatusKembali()
-            };
-
-            tabel.addRow(baris);
+            });
         }
 
         hitungTerpilih();
@@ -155,6 +149,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
         jLabel3 = new javax.swing.JLabel();
         lDikembalikan = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
         panelCustom2 = new custom.PanelCustom();
         panelCustom13 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
@@ -189,6 +184,8 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
             }
         });
 
+        jLabel2.setText("Kelas");
+
         javax.swing.GroupLayout panelCustom1Layout = new javax.swing.GroupLayout(panelCustom1);
         panelCustom1.setLayout(panelCustom1Layout);
         panelCustom1Layout.setHorizontalGroup(
@@ -206,9 +203,11 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
                         .addComponent(lDikembalikan))
                     .addGroup(panelCustom1Layout.createSequentialGroup()
                         .addComponent(jLabel1)
-                        .addGap(18, 18, 18)
+                        .addGap(11, 11, 11)
+                        .addComponent(jLabel2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(lKelas)))
-                .addContainerGap(312, Short.MAX_VALUE))
+                .addContainerGap(311, Short.MAX_VALUE))
         );
         panelCustom1Layout.setVerticalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -217,7 +216,8 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel1)
-                        .addComponent(lKelas))
+                        .addComponent(lKelas)
+                        .addComponent(jLabel2))
                     .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -301,6 +301,7 @@ public class popUpDaftarSiswa1Pgb extends javax.swing.JPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox cPilihSemua;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JScrollPane jScrollPane2;

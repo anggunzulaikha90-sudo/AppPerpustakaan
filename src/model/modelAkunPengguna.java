@@ -25,6 +25,7 @@ public class modelAkunPengguna {
     private String status;
 
     public modelAkunPengguna() {
+        
     }
 
     public modelAkunPengguna(String idUser, String username, String password, String role, String idGuru, String status) {
@@ -34,16 +35,20 @@ public class modelAkunPengguna {
         this.role = role;
         this.idGuru = idGuru;
         this.status = status;
+        
     }
 
     public String getIdUser() {
         return idUser;
     }
 
-    public void setIdUser(String idUser) {
+    public void setIdUser() {
         this.idUser = UUID.randomUUID().toString();
     }
 
+    public void setIdUser(String idUser) {
+    this.idUser = idUser;
+    }
     public String getUsername() {
         return username;
     }
@@ -86,11 +91,22 @@ public class modelAkunPengguna {
 
     
 
-     public boolean tambah() {
-        String sql = "INSERT INTO user (id_user, username, password, role, id_guru, status) "
-                   + "VALUES (?, ?, MD5(?), ?, ?, ?)";
+    
+    public boolean tambah() {
+
+        // Pastikan ID menggunakan UUID, bukan format USR-...
+        if (idUser == null || idUser.trim().isEmpty()
+                || idUser.startsWith("USR-")) {
+            setIdUser();
+        }
+
+        String sql = "INSERT INTO user "
+                + "(id_user, username, password, role, id_guru, status) "
+                + "VALUES (?, ?, MD5(?), ?, ?, ?)";
+
         try {
             Connection conn = koneksi.getConnection();
+
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, idUser);
                 ps.setString(2, username);
@@ -98,19 +114,24 @@ public class modelAkunPengguna {
                 ps.setString(4, role);
                 ps.setString(5, idGuru);
                 ps.setString(6, status);
+
                 return ps.executeUpdate() > 0;
             }
+
         } catch (Exception e) {
             System.out.println("Gagal tambah user: " + e.getMessage());
             return false;
         }
     }
-     
-     public boolean ubah() {
+
+
+    public boolean ubah() {
         // Jika password kosong, password lama tidak diubah
         boolean ubahPassword = password != null && !password.isEmpty();
+
+        // PERBAIKAN 3: "id_user = ?" yang berlebih pada SET sudah dihapus
         String sql = ubahPassword
-                ? "UPDATE user SET username = ?, password = MD5(?), role = ?, id_guru = ?, id_user = ? WHERE id_user = ?"
+                ? "UPDATE user SET username = ?, password = MD5(?), role = ?, id_guru = ? WHERE id_user = ?"
                 : "UPDATE user SET username = ?, role = ?, id_guru = ? WHERE id_user = ?";
         try {
             Connection conn = koneksi.getConnection();
@@ -145,29 +166,56 @@ public class modelAkunPengguna {
         }
     }
 
-    // keyword kosong = tampilkan semua
-    public List<modelAkunPengguna> tampilSemua(String keyword) {
-        List<modelAkunPengguna> daftar = new ArrayList<>();
-        String sql = "SELECT u.id_user, u.username, u.role, u.id_guru, "
-                   + "COALESCE(g.nama_guru, '-') AS nama_guru "
-                   + "FROM user u LEFT JOIN guru g ON u.id_guru = g.id_guru "
-                   + "WHERE u.username LIKE ? OR u.role LIKE ? OR COALESCE(g.nama_guru, '') LIKE ? "
-                   + "ORDER BY u.username ASC";
+    //  cek apakah username sudah dipakai (untuk validasi saat tambah)
+    public boolean usernameSudahAda() {
+        String sql = "SELECT 1 FROM user WHERE username = ?";
         try {
             Connection conn = koneksi.getConnection();
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, username);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next();
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Gagal cek username: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // keyword kosong = tampilkan semua
+    public List<modelAkunPengguna> tampilSemua(String keyword) {
+    List<modelAkunPengguna> daftar = new ArrayList<>();
+
+        String sql = "SELECT u.id_user, u.username, u.role, "
+                   + "u.id_guru, u.status, g.nama_guru "
+                   + "FROM user u "
+                   + "LEFT JOIN guru g ON u.id_guru = g.id_guru "
+                   + "WHERE u.username LIKE ? "
+                   + "OR u.role LIKE ? "
+                   + "OR g.nama_guru LIKE ? "
+                   + "ORDER BY u.username ASC";
+
+        try {
+            Connection conn = koneksi.getConnection();
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 String cari = "%" + (keyword == null ? "" : keyword.trim()) + "%";
+
                 ps.setString(1, cari);
                 ps.setString(2, cari);
                 ps.setString(3, cari);
+
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         modelAkunPengguna u = new modelAkunPengguna();
+
                         u.setIdUser(rs.getString("id_user"));
                         u.setUsername(rs.getString("username"));
                         u.setRole(rs.getString("role"));
                         u.setIdGuru(rs.getString("id_guru"));
                         u.setStatus(rs.getString("status"));
+
                         daftar.add(u);
                     }
                 }
@@ -175,11 +223,11 @@ public class modelAkunPengguna {
         } catch (Exception e) {
             System.out.println("Gagal tampil user: " + e.getMessage());
         }
+
         return daftar;
     }
 
-   
-    
+
     public boolean login() {
         String sql = "SELECT * FROM user WHERE username = ? AND password = MD5(?)";
         try {
