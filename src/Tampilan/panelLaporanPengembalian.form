@@ -336,14 +336,14 @@
                                                       <Component id="jLabel15" min="-2" max="-2" attributes="0"/>
                                                       <EmptySpace pref="191" max="32767" attributes="0"/>
                                                   </Group>
-                                                  <Component id="jLabel14" alignment="0" max="32767" attributes="0"/>
+                                                  <Component id="tPk" alignment="0" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel14" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="tPk" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                                       <Component id="jLabel15" min="-2" max="-2" attributes="0"/>
                                                       <EmptySpace pref="35" max="32767" attributes="0"/>
@@ -352,7 +352,7 @@
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel14">
+                                            <Component class="javax.swing.JLabel" name="tPk">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -427,21 +427,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel18" alignment="1" pref="214" max="32767" attributes="0"/>
+                                                  <Component id="tPm" alignment="1" pref="214" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel18" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="tPm" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel18">
+                                            <Component class="javax.swing.JLabel" name="tPm">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -597,21 +597,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel24" alignment="0" pref="214" max="32767" attributes="0"/>
+                                                  <Component id="tTw" alignment="0" pref="214" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel24" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="tTw" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel24">
+                                            <Component class="javax.swing.JLabel" name="tTw">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -737,21 +737,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel25" alignment="0" pref="214" max="32767" attributes="0"/>
+                                                  <Component id="tT" alignment="0" pref="214" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel25" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="tT" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel25">
+                                            <Component class="javax.swing.JLabel" name="tT">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -1197,6 +1197,9 @@
                                       <Image iconType="3" name="/img/Search.png"/>
                                     </Property>
                                   </Properties>
+                                  <Events>
+                                    <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="jLabel6MouseClicked"/>
+                                  </Events>
                                 </Component>
                               </SubComponents>
                             </Container>

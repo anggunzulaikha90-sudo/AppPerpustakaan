@@ -307,14 +307,14 @@
                                                       <Component id="jLabel15" min="-2" max="-2" attributes="0"/>
                                                       <EmptySpace pref="141" max="32767" attributes="0"/>
                                                   </Group>
-                                                  <Component id="jLabel14" alignment="0" max="32767" attributes="0"/>
+                                                  <Component id="jTotal" alignment="0" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel14" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="jTotal" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                                                       <Component id="jLabel15" min="-2" max="-2" attributes="0"/>
                                                       <EmptySpace pref="35" max="32767" attributes="0"/>
@@ -323,13 +323,13 @@
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel14">
+                                            <Component class="javax.swing.JLabel" name="jTotal">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
                                                 </Property>
                                                 <Property name="horizontalAlignment" type="int" value="0"/>
-                                                <Property name="text" type="java.lang.String" value="7"/>
+                                                <Property name="text" type="java.lang.String" value="3"/>
                                               </Properties>
                                             </Component>
                                             <Component class="javax.swing.JLabel" name="jLabel15">
@@ -398,21 +398,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel18" alignment="1" pref="164" max="32767" attributes="0"/>
+                                                  <Component id="jKategori" alignment="1" pref="164" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel18" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="jKategori" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel18">
+                                            <Component class="javax.swing.JLabel" name="jKategori">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -539,21 +539,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel24" alignment="0" pref="164" max="32767" attributes="0"/>
+                                                  <Component id="jGuru" alignment="0" pref="164" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel24" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="jGuru" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel24">
+                                            <Component class="javax.swing.JLabel" name="jGuru">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -679,21 +679,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel25" alignment="0" pref="164" max="32767" attributes="0"/>
+                                                  <Component id="jKelas" alignment="0" pref="164" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel25" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="jKelas" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel25">
+                                            <Component class="javax.swing.JLabel" name="jKelas">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -819,21 +819,21 @@
                                           <Layout>
                                             <DimensionLayout dim="0">
                                               <Group type="103" groupAlignment="0" attributes="0">
-                                                  <Component id="jLabel26" alignment="0" pref="164" max="32767" attributes="0"/>
+                                                  <Component id="jSiswa" alignment="0" pref="164" max="32767" attributes="0"/>
                                               </Group>
                                             </DimensionLayout>
                                             <DimensionLayout dim="1">
                                               <Group type="103" groupAlignment="0" attributes="0">
                                                   <Group type="102" alignment="0" attributes="0">
                                                       <EmptySpace max="-2" attributes="0"/>
-                                                      <Component id="jLabel26" min="-2" pref="37" max="-2" attributes="0"/>
+                                                      <Component id="jSiswa" min="-2" pref="37" max="-2" attributes="0"/>
                                                       <EmptySpace pref="47" max="32767" attributes="0"/>
                                                   </Group>
                                               </Group>
                                             </DimensionLayout>
                                           </Layout>
                                           <SubComponents>
-                                            <Component class="javax.swing.JLabel" name="jLabel26">
+                                            <Component class="javax.swing.JLabel" name="jSiswa">
                                               <Properties>
                                                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                                                   <Font name="Segoe UI" size="36" style="1"/>
@@ -1120,7 +1120,7 @@
                                   <Group type="103" groupAlignment="0" attributes="0">
                                       <Group type="102" alignment="0" attributes="0">
                                           <EmptySpace max="-2" attributes="0"/>
-                                          <Component id="jComboBox1" pref="210" max="32767" attributes="0"/>
+                                          <Component id="cJenis" pref="210" max="32767" attributes="0"/>
                                           <EmptySpace max="-2" attributes="0"/>
                                       </Group>
                                   </Group>
@@ -1129,21 +1129,22 @@
                                   <Group type="103" groupAlignment="0" attributes="0">
                                       <Group type="102" alignment="0" attributes="0">
                                           <EmptySpace max="-2" attributes="0"/>
-                                          <Component id="jComboBox1" pref="39" max="32767" attributes="0"/>
+                                          <Component id="cJenis" pref="39" max="32767" attributes="0"/>
                                           <EmptySpace max="-2" attributes="0"/>
                                       </Group>
                                   </Group>
                                 </DimensionLayout>
                               </Layout>
                               <SubComponents>
-                                <Component class="javax.swing.JComboBox" name="jComboBox1">
+                                <Component class="javax.swing.JComboBox" name="cJenis">
                                   <Properties>
                                     <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                                      <StringArray count="4">
-                                        <StringItem index="0" value="Item 1"/>
-                                        <StringItem index="1" value="Item 2"/>
-                                        <StringItem index="2" value="Item 3"/>
-                                        <StringItem index="3" value="Item 4"/>
+                                      <StringArray count="5">
+                                        <StringItem index="0" value="Total buku"/>
+                                        <StringItem index="1" value="Kategori"/>
+                                        <StringItem index="2" value="Guru"/>
+                                        <StringItem index="3" value="Kelas"/>
+                                        <StringItem index="4" value="Siswa"/>
                                       </StringArray>
                                     </Property>
                                     <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
@@ -1152,6 +1153,9 @@
                                       </Border>
                                     </Property>
                                   </Properties>
+                                  <Events>
+                                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cJenisActionPerformed"/>
+                                  </Events>
                                   <AuxValues>
                                     <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
                                   </AuxValues>
@@ -1280,6 +1284,9 @@
                                       <Image iconType="3" name="/img/Search.png"/>
                                     </Property>
                                   </Properties>
+                                  <Events>
+                                    <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="jLabel6MouseClicked"/>
+                                  </Events>
                                 </Component>
                               </SubComponents>
                             </Container>
@@ -1521,7 +1528,7 @@
 
                                       <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
                                       <SubComponents>
-                                        <Component class="javax.swing.JTable" name="jTable2">
+                                        <Component class="javax.swing.JTable" name="tblLaporan">
                                           <Properties>
                                             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                                               <Table columnCount="4" rowCount="4">
@@ -1551,6 +1558,9 @@
                               <Value id="BOLD"/>
                             </Property>
                           </Properties>
+                          <Events>
+                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="buttonCustom1ActionPerformed"/>
+                          </Events>
                         </Component>
                         <Component class="custom.ButtonCustom" name="buttonCustom2">
                           <Properties>
@@ -1562,6 +1572,9 @@
                               <Value id="BOLD"/>
                             </Property>
                           </Properties>
+                          <Events>
+                            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="buttonCustom2ActionPerformed"/>
+                          </Events>
                         </Component>
                       </SubComponents>
                     </Container>
