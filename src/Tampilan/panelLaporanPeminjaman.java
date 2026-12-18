@@ -2,6 +2,14 @@ package Tampilan;
 
 import javax.swing.JTextField;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 
 /*
@@ -19,12 +27,357 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
      * Creates new form dashboard
      */
     public panelLaporanPeminjaman() {
-        initComponents();
-        jDateChooser2.setBorder(null);
-        ((JTextField) jDateChooser2.getDateEditor().getUiComponent()).setBorder(null);
-        jDateChooser3.setBorder(null);
-        ((JTextField) jDateChooser3.getDateEditor().getUiComponent()).setBorder(null);
+    initComponents();
+
+    jDateChooser2.setBorder(null);
+    ((JTextField) jDateChooser2.getDateEditor().getUiComponent()).setBorder(null);
+
+    jDateChooser3.setBorder(null);
+    ((JTextField) jDateChooser3.getDateEditor().getUiComponent()).setBorder(null);
+
+    aturTabel();
+    tampilRingkasan();
+    cariData();
+
+    // Tombol Export Excel
+    buttonCustom1.addActionListener(new java.awt.event.ActionListener() {
+        @Override
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            exportExcel();
+        }
+    });
+
+    // Tombol Export PDF
+    buttonCustom2.addActionListener(new java.awt.event.ActionListener() {
+        @Override
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            exportPDF();
+        }
+    });
+}
+    private void tampilRingkasan() {
+   String sql =
+    "SELECT " +
+    "COALESCE(SUM(CASE WHEN sumber = 'Kolektif' THEN 1 ELSE 0 END), 0) AS kolektif, " +
+    "COALESCE(SUM(CASE WHEN sumber = 'Mandiri' THEN 1 ELSE 0 END), 0) AS mandiri, " +
+    "COALESCE(SUM(CASE WHEN status = 'Tepat Waktu' THEN 1 ELSE 0 END), 0) AS tepat, " +
+    "COALESCE(SUM(CASE WHEN status = 'Terlambat' THEN 1 ELSE 0 END), 0) AS terlambat " +
+    "FROM (" +
+    "SELECT status, 'Kolektif' AS sumber FROM pengembalian_kolektif " +
+    "UNION ALL " +
+    "SELECT status, 'Mandiri' AS sumber FROM pengembalian_mandiri" +
+    ") AS data_pengembalian";
+
+    try (Connection conn = config.koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+            jLabel14.setText(rs.getString("kolektif"));
+            jLabel14.setText(rs.getString("mandiri"));
+            jLabel24.setText(rs.getString("tepat"));
+            jLabel25.setText(rs.getString("terlambat"));
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Gagal menampilkan ringkasan: " + e.getMessage());
     }
+}
+    private void cariData() {
+
+    String jenis = String.valueOf(jComboBox1.getSelectedItem());
+
+    Date tanggalDari = jDateChooser2.getDate();
+    Date tanggalSampai = jDateChooser3.getDate();
+
+    if ((tanggalDari == null && tanggalSampai != null)
+            || (tanggalDari != null && tanggalSampai == null)) {
+        JOptionPane.showMessageDialog(this,
+            "Pilih tanggal Dari dan Sampai secara lengkap.");
+        return;
+    }
+
+    if (tanggalDari != null && tanggalDari.after(tanggalSampai)) {
+        JOptionPane.showMessageDialog(this,
+            "Tanggal Dari tidak boleh lebih besar dari Sampai.");
+        return;
+    }
+
+    String sqlKolektif =
+        "SELECT pg.id_pengembalian, pg.tgl_kembali, " +
+        "s.nama_siswa, k.nama_kelas, " +
+        "p.periode AS periode, pg.status, " +
+        "'Kolektif' AS jenis " +
+        "FROM pengembalian_kolektif pg " +
+        "JOIN peminjaman_kolektif p ON pg.id_peminjaman = p.id_peminjaman " +
+        "JOIN siswa s ON p.id_siswa = s.id_siswa " +
+        "JOIN kelas k ON s.id_kelas = k.id_kelas ";
+
+    String sqlMandiri =
+        "SELECT pg.id_pengembalian, pg.tgl_kembali, " +
+        "s.nama_siswa, k.nama_kelas, " +
+        "p.tgl_jatuh_tempo AS periode, pg.status, " +
+        "'Mandiri' AS jenis " +
+        "FROM pengembalian_mandiri pg " +
+        "JOIN peminjaman_mandiri p ON pg.id_peminjaman = p.id_peminjaman " +
+        "JOIN siswa s ON p.id_siswa = s.id_siswa " +
+        "JOIN kelas k ON s.id_kelas = k.id_kelas ";
+
+    String sql;
+
+    if (jenis.equalsIgnoreCase("Pengembalian mandiri")) {
+        sql = sqlMandiri;
+
+    } else if (jenis.equalsIgnoreCase("Pengembalian Kolektif")) {
+        sql = sqlKolektif;
+
+    } else {
+        sql = sqlKolektif + " UNION ALL " + sqlMandiri;
+    }
+
+    sql = "SELECT * FROM (" + sql + ") AS laporan WHERE 1=1";
+
+    if (tanggalDari != null) {
+        sql += " AND DATE(tgl_kembali) >= ?";
+    }
+
+    if (tanggalSampai != null) {
+        sql += " AND DATE(tgl_kembali) <= ?";
+    }
+
+    sql += " ORDER BY tgl_kembali DESC";
+
+    DefaultTableModel model = new DefaultTableModel(
+        new String[]{
+            "ID Pengembalian",
+            "Tanggal Kembali",
+            "Nama Siswa",
+            "Kelas",
+            "Periode / Jatuh Tempo",
+            "Status",
+            "Jenis"
+        }, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    try (Connection conn = config.koneksi.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        int parameter = 1;
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+
+        if (tanggalDari != null) {
+            ps.setString(parameter++, format.format(tanggalDari));
+        }
+
+        if (tanggalSampai != null) {
+            ps.setString(parameter++, format.format(tanggalSampai));
+        }
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getString("id_pengembalian"),
+                    rs.getString("tgl_kembali"),
+                    rs.getString("nama_siswa"),
+                    rs.getString("nama_kelas"),
+                    rs.getString("periode"),
+                    rs.getString("status"),
+                    rs.getString("jenis")
+                });
+            }
+        }
+
+        jTable2.setModel(model);
+
+        if (model.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+                "Data pengembalian tidak ditemukan.");
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Gagal mencari data: " + e.getMessage());
+    }
+}
+
+private void exportExcel() {
+    if (jTable2.getRowCount() == 0) {
+        JOptionPane.showMessageDialog(this,
+            "Cari data terlebih dahulu.");
+        return;
+    }
+
+    java.io.File file = pilihFile(".xlsx");
+    if (file == null) return;
+
+    try (
+        org.apache.poi.xssf.usermodel.XSSFWorkbook wb =
+            new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+        java.io.FileOutputStream out =
+            new java.io.FileOutputStream(file)
+    ) {
+        org.apache.poi.ss.usermodel.Sheet sheet =
+            wb.createSheet("Laporan Pengembalian");
+
+        org.apache.poi.ss.usermodel.Row header =
+            sheet.createRow(0);
+
+        for (int i = 0; i < jTable2.getColumnCount(); i++) {
+            header.createCell(i).setCellValue(
+                jTable2.getColumnName(i)
+            );
+        }
+
+        for (int i = 0; i < jTable2.getRowCount(); i++) {
+            org.apache.poi.ss.usermodel.Row row =
+                sheet.createRow(i + 1);
+
+            for (int j = 0; j < jTable2.getColumnCount(); j++) {
+                row.createCell(j).setCellValue(isiSel(i, j));
+            }
+        }
+
+        for (int i = 0; i < jTable2.getColumnCount(); i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        wb.write(out);
+
+        JOptionPane.showMessageDialog(this,
+            "Laporan Excel berhasil disimpan.");
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+            "Gagal export Excel: " + e.getMessage());
+    }
+}
+private void exportPDF() {
+    if (jTable2.getRowCount() == 0) {
+        JOptionPane.showMessageDialog(this,
+            "Cari data terlebih dahulu.");
+        return;
+    }
+
+    java.io.File file = pilihFile(".pdf");
+    if (file == null) return;
+
+    try (java.io.FileOutputStream out =
+            new java.io.FileOutputStream(file)) {
+
+        com.lowagie.text.Document doc =
+            new com.lowagie.text.Document(
+                com.lowagie.text.PageSize.A4.rotate()
+            );
+
+        com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
+        doc.open();
+
+        doc.add(new com.lowagie.text.Paragraph(
+            "Laporan Pengembalian"
+        ));
+
+        doc.add(new com.lowagie.text.Paragraph(" "));
+
+        com.lowagie.text.pdf.PdfPTable tabel =
+            new com.lowagie.text.pdf.PdfPTable(
+                jTable2.getColumnCount()
+            );
+
+        tabel.setWidthPercentage(100);
+
+        for (int i = 0; i < jTable2.getColumnCount(); i++) {
+            tabel.addCell(jTable2.getColumnName(i));
+        }
+
+        for (int i = 0; i < jTable2.getRowCount(); i++) {
+            for (int j = 0; j < jTable2.getColumnCount(); j++) {
+                tabel.addCell(isiSel(i, j));
+            }
+        }
+
+        doc.add(tabel);
+        doc.close();
+
+        JOptionPane.showMessageDialog(this,
+            "Laporan PDF berhasil disimpan.");
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+            "Gagal export PDF: " + e.getMessage());
+    }
+}
+private java.io.File pilihFile(String ekstensi) {
+    javax.swing.JFileChooser chooser =
+        new javax.swing.JFileChooser();
+
+    chooser.setDialogTitle("Simpan Laporan");
+    chooser.setSelectedFile(
+        new java.io.File("Laporan_Pengembalian" + ekstensi)
+    );
+
+    int hasil = chooser.showSaveDialog(this);
+
+    if (hasil == javax.swing.JFileChooser.APPROVE_OPTION) {
+        java.io.File file = chooser.getSelectedFile();
+
+        if (!file.getName().toLowerCase().endsWith(ekstensi)) {
+            file = new java.io.File(
+                file.getAbsolutePath() + ekstensi
+            );
+        }
+
+        if (file.exists()) {
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "File sudah ada. Apakah ingin menggantinya?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION
+            );
+
+            if (konfirmasi != JOptionPane.YES_OPTION) {
+                return null;
+            }
+        }
+
+        return file;
+    }
+
+    return null;
+}
+private String isiSel(int baris, int kolom) {
+    Object nilai = jTable2.getValueAt(baris, kolom);
+
+    return nilai == null ? "" : nilai.toString();
+}
+   private void aturTabel() {
+
+    DefaultTableModel model = new DefaultTableModel(
+        new Object[][]{},
+        new String[]{
+            "ID Pengembalian",
+            "Tanggal Kembali",
+            "Nama Siswa",
+            "Kelas",
+            "Periode / Jatuh Tempo",
+            "Status",
+            "Jenis"
+        }
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    jTable2.setModel(model);
+}
    
     /**
      * This method is called from within the constructor to initialize the form.
@@ -754,6 +1107,11 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTable2MouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(jTable2);
 
         panelCustom17.add(jScrollPane2, "card2");
@@ -820,6 +1178,10 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
 
         add(panelCustom31, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jTable2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable2MouseClicked
+    cariData();
+    }//GEN-LAST:event_jTable2MouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
