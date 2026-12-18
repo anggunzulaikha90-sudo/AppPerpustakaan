@@ -28,12 +28,20 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
      */
     public panelLaporanPeminjaman() {
     initComponents();
+    
+    jJenis.setModel(new javax.swing.DefaultComboBoxModel<>(
+        new String[]{
+            "Semua",
+            "Peminjaman",
+            "Pengembalian"
+        }
+    ));
 
-    jDateChooser2.setBorder(null);
-    ((JTextField) jDateChooser2.getDateEditor().getUiComponent()).setBorder(null);
+    dDariTanggal.setBorder(null);
+    ((JTextField) dDariTanggal.getDateEditor().getUiComponent()).setBorder(null);
 
-    jDateChooser3.setBorder(null);
-    ((JTextField) jDateChooser3.getDateEditor().getUiComponent()).setBorder(null);
+    dSampaiTgl.setBorder(null);
+    ((JTextField) dSampaiTgl.getDateEditor().getUiComponent()).setBorder(null);
 
     aturTabel();
     tampilRingkasan();
@@ -47,7 +55,7 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
         }
     });
 
-    // Tombol Export PDF
+     // Tombol Export PDF
     buttonCustom2.addActionListener(new java.awt.event.ActionListener() {
         @Override
         public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -56,107 +64,133 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
     });
 }
     private void tampilRingkasan() {
-   String sql =
-    "SELECT " +
-    "COALESCE(SUM(CASE WHEN sumber = 'Kolektif' THEN 1 ELSE 0 END), 0) AS kolektif, " +
-    "COALESCE(SUM(CASE WHEN sumber = 'Mandiri' THEN 1 ELSE 0 END), 0) AS mandiri, " +
-    "COALESCE(SUM(CASE WHEN status = 'Tepat Waktu' THEN 1 ELSE 0 END), 0) AS tepat, " +
-    "COALESCE(SUM(CASE WHEN status = 'Terlambat' THEN 1 ELSE 0 END), 0) AS terlambat " +
-    "FROM (" +
-    "SELECT status, 'Kolektif' AS sumber FROM pengembalian_kolektif " +
-    "UNION ALL " +
-    "SELECT status, 'Mandiri' AS sumber FROM pengembalian_mandiri" +
-    ") AS data_pengembalian";
+        String sql =
+         "SELECT " +
+         "COALESCE(SUM(CASE WHEN sumber = 'Kolektif' THEN 1 ELSE 0 END), 0) AS kolektif, " +
+         "COALESCE(SUM(CASE WHEN sumber = 'Mandiri' THEN 1 ELSE 0 END), 0) AS mandiri, " +
+         "COALESCE(SUM(CASE WHEN status = 'Tepat Waktu' THEN 1 ELSE 0 END), 0) AS tepat, " +
+         "COALESCE(SUM(CASE WHEN status = 'Terlambat' THEN 1 ELSE 0 END), 0) AS terlambat " +
+         "FROM (" +
+         "SELECT status, 'Kolektif' AS sumber FROM pengembalian_kolektif " +
+         "UNION ALL " +
+         "SELECT status, 'Mandiri' AS sumber FROM pengembalian_mandiri" +
+         ") AS data_pengembalian";
 
-    try (Connection conn = config.koneksi.getConnection();
-         PreparedStatement ps = conn.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+         try (Connection conn = config.koneksi.getConnection();
+              PreparedStatement ps = conn.prepareStatement(sql);
+              ResultSet rs = ps.executeQuery()) {
 
-        if (rs.next()) {
-            jLabel14.setText(rs.getString("kolektif"));
-            jLabel14.setText(rs.getString("mandiri"));
-            jLabel24.setText(rs.getString("tepat"));
-            jLabel25.setText(rs.getString("terlambat"));
-        }
+             if (rs.next()) {
+                 jTotalPeminjamanklf.setText(rs.getString("kolektif"));
+                 jTotalPeminjamanklf.setText(rs.getString("mandiri"));
+                 jDipinjam.setText(rs.getString("tepat"));
+                 jKembali.setText(rs.getString("terlambat"));
+             }
 
-    } catch (SQLException e) {
-        JOptionPane.showMessageDialog(this,
-            "Gagal menampilkan ringkasan: " + e.getMessage());
-    }
-}
+         } catch (SQLException e) {
+             JOptionPane.showMessageDialog(this,
+                 "Gagal menampilkan ringkasan: " + e.getMessage());
+         }
+     }
     private void cariData() {
 
-    String jenis = String.valueOf(jComboBox1.getSelectedItem());
+    String jenis = String.valueOf(jJenis.getSelectedItem());
 
-    Date tanggalDari = jDateChooser2.getDate();
-    Date tanggalSampai = jDateChooser3.getDate();
+    Date tanggalDari = dDariTanggal.getDate();
+    Date tanggalSampai = dSampaiTgl.getDate();
 
     if ((tanggalDari == null && tanggalSampai != null)
             || (tanggalDari != null && tanggalSampai == null)) {
         JOptionPane.showMessageDialog(this,
-            "Pilih tanggal Dari dan Sampai secara lengkap.");
+                "Pilih tanggal Dari dan Sampai secara lengkap.");
         return;
     }
 
     if (tanggalDari != null && tanggalDari.after(tanggalSampai)) {
         JOptionPane.showMessageDialog(this,
-            "Tanggal Dari tidak boleh lebih besar dari Sampai.");
+                "Tanggal Dari tidak boleh lebih besar dari Sampai.");
         return;
     }
 
-    String sqlKolektif =
-        "SELECT pg.id_pengembalian, pg.tgl_kembali, " +
-        "s.nama_siswa, k.nama_kelas, " +
-        "p.periode AS periode, pg.status, " +
-        "'Kolektif' AS jenis " +
-        "FROM pengembalian_kolektif pg " +
-        "JOIN peminjaman_kolektif p ON pg.id_peminjaman = p.id_peminjaman " +
+    String sqlPeminjamanMandiri =
+        "SELECT p.id_peminjaman AS id_laporan, p.tgl_pinjam AS tanggal, " +
+        "s.nama_siswa, CONCAT(k.tingkat, k.nama_kelas) AS nama_kelas, " +
+        "p.tgl_jatuh_tempo AS periode, p.status, " +
+        "'Mandiri' AS jenis, 'Peminjaman' AS kategori " +
+        "FROM peminjaman_mandiri p " +
         "JOIN siswa s ON p.id_siswa = s.id_siswa " +
-        "JOIN kelas k ON s.id_kelas = k.id_kelas ";
+        "JOIN kelas k ON s.id_kelas = k.id_kelas";
 
-    String sqlMandiri =
-        "SELECT pg.id_pengembalian, pg.tgl_kembali, " +
-        "s.nama_siswa, k.nama_kelas, " +
+    String sqlPeminjamanKolektif =
+        "SELECT p.id_peminjaman AS id_laporan, p.tgl_pinjam AS tanggal, " +
+        "GROUP_CONCAT(DISTINCT s.nama_siswa SEPARATOR ', ') AS nama_siswa, " +
+        "GROUP_CONCAT(DISTINCT CONCAT(k.tingkat, k.nama_kelas) SEPARATOR ', ') AS nama_kelas, " +
+        "p.periode, p.status, 'Kolektif' AS jenis, " +
+        "'Peminjaman' AS kategori " +
+        "FROM peminjaman_kolektif p " +
+        "LEFT JOIN siswa_peminjaman_kolektif sp ON p.id_peminjaman = sp.id_peminjaman " +
+        "LEFT JOIN siswa s ON sp.id_siswa = s.id_siswa " +
+        "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas " +
+        "GROUP BY p.id_peminjaman";
+
+    String sqlPengembalianMandiri =
+        "SELECT pg.id_pengembalian AS id_laporan, pg.tgl_kembali AS tanggal, " +
+        "s.nama_siswa, CONCAT(k.tingkat, k.nama_kelas) AS nama_kelas, " +
         "p.tgl_jatuh_tempo AS periode, pg.status, " +
-        "'Mandiri' AS jenis " +
+        "'Mandiri' AS jenis, 'Pengembalian' AS kategori " +
         "FROM pengembalian_mandiri pg " +
         "JOIN peminjaman_mandiri p ON pg.id_peminjaman = p.id_peminjaman " +
         "JOIN siswa s ON p.id_siswa = s.id_siswa " +
-        "JOIN kelas k ON s.id_kelas = k.id_kelas ";
+        "JOIN kelas k ON s.id_kelas = k.id_kelas";
+
+    String sqlPengembalianKolektif =
+        "SELECT pg.id_pengembalian AS id_laporan, pg.tgl_kembali AS tanggal, " +
+        "GROUP_CONCAT(DISTINCT s.nama_siswa SEPARATOR ', ') AS nama_siswa, " +
+        "GROUP_CONCAT(DISTINCT CONCAT(k.tingkat, k.nama_kelas) SEPARATOR ', ') AS nama_kelas, " +
+        "p.periode, pg.status, 'Kolektif' AS jenis, " +
+        "'Pengembalian' AS kategori " +
+        "FROM pengembalian_kolektif pg " +
+        "JOIN peminjaman_kolektif p ON pg.id_peminjaman = p.id_peminjaman " +
+        "LEFT JOIN siswa_peminjaman_kolektif sp ON p.id_peminjaman = sp.id_peminjaman " +
+        "LEFT JOIN siswa s ON sp.id_siswa = s.id_siswa " +
+        "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas " +
+        "GROUP BY pg.id_pengembalian";
 
     String sql;
 
-    if (jenis.equalsIgnoreCase("Pengembalian mandiri")) {
-        sql = sqlMandiri;
-
-    } else if (jenis.equalsIgnoreCase("Pengembalian Kolektif")) {
-        sql = sqlKolektif;
-
+    if (jenis.equalsIgnoreCase("Peminjaman")) {
+        sql = sqlPeminjamanMandiri + " UNION ALL " + sqlPeminjamanKolektif;
+    } else if (jenis.equalsIgnoreCase("Pengembalian")) {
+        sql = sqlPengembalianMandiri + " UNION ALL " + sqlPengembalianKolektif;
     } else {
-        sql = sqlKolektif + " UNION ALL " + sqlMandiri;
+        sql = sqlPeminjamanMandiri + " UNION ALL "
+            + sqlPeminjamanKolektif + " UNION ALL "
+            + sqlPengembalianMandiri + " UNION ALL "
+            + sqlPengembalianKolektif;
     }
 
     sql = "SELECT * FROM (" + sql + ") AS laporan WHERE 1=1";
 
     if (tanggalDari != null) {
-        sql += " AND DATE(tgl_kembali) >= ?";
+        sql += " AND DATE(tanggal) >= ?";
     }
 
     if (tanggalSampai != null) {
-        sql += " AND DATE(tgl_kembali) <= ?";
+        sql += " AND DATE(tanggal) <= ?";
     }
 
-    sql += " ORDER BY tgl_kembali DESC";
+    sql += " ORDER BY tanggal DESC";
 
     DefaultTableModel model = new DefaultTableModel(
         new String[]{
-            "ID Pengembalian",
-            "Tanggal Kembali",
+            "ID",
+            "Tanggal",
             "Nama Siswa",
             "Kelas",
             "Periode / Jatuh Tempo",
             "Status",
-            "Jenis"
+            "Jenis",
+            "Kategori"
         }, 0
     ) {
         @Override
@@ -180,16 +214,16 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
         }
 
         try (ResultSet rs = ps.executeQuery()) {
-
             while (rs.next()) {
                 model.addRow(new Object[]{
-                    rs.getString("id_pengembalian"),
-                    rs.getString("tgl_kembali"),
+                    rs.getString("id_laporan"),
+                    rs.getString("tanggal"),
                     rs.getString("nama_siswa"),
                     rs.getString("nama_kelas"),
                     rs.getString("periode"),
                     rs.getString("status"),
-                    rs.getString("jenis")
+                    rs.getString("jenis"),
+                    rs.getString("kategori")
                 });
             }
         }
@@ -198,186 +232,186 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
 
         if (model.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this,
-                "Data pengembalian tidak ditemukan.");
+                    "Data laporan tidak ditemukan.");
         }
 
     } catch (SQLException e) {
         JOptionPane.showMessageDialog(this,
-            "Gagal mencari data: " + e.getMessage());
+                "Gagal mencari data: " + e.getMessage());
     }
-}
+}     
 
-private void exportExcel() {
-    if (jTable2.getRowCount() == 0) {
-        JOptionPane.showMessageDialog(this,
-            "Cari data terlebih dahulu.");
-        return;
-    }
+     private void exportExcel() {
+         if (jTable2.getRowCount() == 0) {
+             JOptionPane.showMessageDialog(this,
+                 "Cari data terlebih dahulu.");
+             return;
+         }
 
-    java.io.File file = pilihFile(".xlsx");
-    if (file == null) return;
+         java.io.File file = pilihFile(".xlsx");
+         if (file == null) return;
 
-    try (
-        org.apache.poi.xssf.usermodel.XSSFWorkbook wb =
-            new org.apache.poi.xssf.usermodel.XSSFWorkbook();
-        java.io.FileOutputStream out =
-            new java.io.FileOutputStream(file)
-    ) {
-        org.apache.poi.ss.usermodel.Sheet sheet =
-            wb.createSheet("Laporan Pengembalian");
+         try (
+             org.apache.poi.xssf.usermodel.XSSFWorkbook wb =
+                 new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+             java.io.FileOutputStream out =
+                 new java.io.FileOutputStream(file)
+         ) {
+             org.apache.poi.ss.usermodel.Sheet sheet =
+                 wb.createSheet("Laporan Pengembalian");
 
-        org.apache.poi.ss.usermodel.Row header =
-            sheet.createRow(0);
+             org.apache.poi.ss.usermodel.Row header =
+                 sheet.createRow(0);
 
-        for (int i = 0; i < jTable2.getColumnCount(); i++) {
-            header.createCell(i).setCellValue(
-                jTable2.getColumnName(i)
-            );
-        }
+             for (int i = 0; i < jTable2.getColumnCount(); i++) {
+                 header.createCell(i).setCellValue(
+                     jTable2.getColumnName(i)
+                 );
+             }
 
-        for (int i = 0; i < jTable2.getRowCount(); i++) {
-            org.apache.poi.ss.usermodel.Row row =
-                sheet.createRow(i + 1);
+             for (int i = 0; i < jTable2.getRowCount(); i++) {
+                 org.apache.poi.ss.usermodel.Row row =
+                     sheet.createRow(i + 1);
 
-            for (int j = 0; j < jTable2.getColumnCount(); j++) {
-                row.createCell(j).setCellValue(isiSel(i, j));
-            }
-        }
+                 for (int j = 0; j < jTable2.getColumnCount(); j++) {
+                     row.createCell(j).setCellValue(isiSel(i, j));
+                 }
+             }
 
-        for (int i = 0; i < jTable2.getColumnCount(); i++) {
-            sheet.autoSizeColumn(i);
-        }
+             for (int i = 0; i < jTable2.getColumnCount(); i++) {
+                 sheet.autoSizeColumn(i);
+             }
 
-        wb.write(out);
+             wb.write(out);
 
-        JOptionPane.showMessageDialog(this,
-            "Laporan Excel berhasil disimpan.");
+             JOptionPane.showMessageDialog(this,
+                 "Laporan Excel berhasil disimpan.");
 
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this,
-            "Gagal export Excel: " + e.getMessage());
-    }
-}
-private void exportPDF() {
-    if (jTable2.getRowCount() == 0) {
-        JOptionPane.showMessageDialog(this,
-            "Cari data terlebih dahulu.");
-        return;
-    }
+         } catch (Exception e) {
+             JOptionPane.showMessageDialog(this,
+                 "Gagal export Excel: " + e.getMessage());
+         }
+     }
+     private void exportPDF() {
+         if (jTable2.getRowCount() == 0) {
+             JOptionPane.showMessageDialog(this,
+                 "Cari data terlebih dahulu.");
+             return;
+         }
 
-    java.io.File file = pilihFile(".pdf");
-    if (file == null) return;
+         java.io.File file = pilihFile(".pdf");
+         if (file == null) return;
 
-    try (java.io.FileOutputStream out =
-            new java.io.FileOutputStream(file)) {
+         try (java.io.FileOutputStream out =
+                 new java.io.FileOutputStream(file)) {
 
-        com.lowagie.text.Document doc =
-            new com.lowagie.text.Document(
-                com.lowagie.text.PageSize.A4.rotate()
-            );
+             com.lowagie.text.Document doc =
+                 new com.lowagie.text.Document(
+                     com.lowagie.text.PageSize.A4.rotate()
+                 );
 
-        com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
-        doc.open();
+             com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
+             doc.open();
 
-        doc.add(new com.lowagie.text.Paragraph(
-            "Laporan Pengembalian"
-        ));
+             doc.add(new com.lowagie.text.Paragraph(
+                 "Laporan Pengembalian"
+             ));
 
-        doc.add(new com.lowagie.text.Paragraph(" "));
+             doc.add(new com.lowagie.text.Paragraph(" "));
 
-        com.lowagie.text.pdf.PdfPTable tabel =
-            new com.lowagie.text.pdf.PdfPTable(
-                jTable2.getColumnCount()
-            );
+             com.lowagie.text.pdf.PdfPTable tabel =
+                 new com.lowagie.text.pdf.PdfPTable(
+                     jTable2.getColumnCount()
+                 );
 
-        tabel.setWidthPercentage(100);
+             tabel.setWidthPercentage(100);
 
-        for (int i = 0; i < jTable2.getColumnCount(); i++) {
-            tabel.addCell(jTable2.getColumnName(i));
-        }
+             for (int i = 0; i < jTable2.getColumnCount(); i++) {
+                 tabel.addCell(jTable2.getColumnName(i));
+             }
 
-        for (int i = 0; i < jTable2.getRowCount(); i++) {
-            for (int j = 0; j < jTable2.getColumnCount(); j++) {
-                tabel.addCell(isiSel(i, j));
-            }
-        }
+             for (int i = 0; i < jTable2.getRowCount(); i++) {
+                 for (int j = 0; j < jTable2.getColumnCount(); j++) {
+                     tabel.addCell(isiSel(i, j));
+                 }
+             }
 
-        doc.add(tabel);
-        doc.close();
+             doc.add(tabel);
+             doc.close();
 
-        JOptionPane.showMessageDialog(this,
-            "Laporan PDF berhasil disimpan.");
+             JOptionPane.showMessageDialog(this,
+                 "Laporan PDF berhasil disimpan.");
 
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this,
-            "Gagal export PDF: " + e.getMessage());
-    }
-}
-private java.io.File pilihFile(String ekstensi) {
-    javax.swing.JFileChooser chooser =
-        new javax.swing.JFileChooser();
+         } catch (Exception e) {
+             JOptionPane.showMessageDialog(this,
+                 "Gagal export PDF: " + e.getMessage());
+         }
+     }
+     private java.io.File pilihFile(String ekstensi) {
+         javax.swing.JFileChooser chooser =
+             new javax.swing.JFileChooser();
 
-    chooser.setDialogTitle("Simpan Laporan");
-    chooser.setSelectedFile(
-        new java.io.File("Laporan_Pengembalian" + ekstensi)
-    );
+         chooser.setDialogTitle("Simpan Laporan");
+         chooser.setSelectedFile(
+             new java.io.File("Laporan_Pengembalian" + ekstensi)
+         );
 
-    int hasil = chooser.showSaveDialog(this);
+         int hasil = chooser.showSaveDialog(this);
 
-    if (hasil == javax.swing.JFileChooser.APPROVE_OPTION) {
-        java.io.File file = chooser.getSelectedFile();
+         if (hasil == javax.swing.JFileChooser.APPROVE_OPTION) {
+             java.io.File file = chooser.getSelectedFile();
 
-        if (!file.getName().toLowerCase().endsWith(ekstensi)) {
-            file = new java.io.File(
-                file.getAbsolutePath() + ekstensi
-            );
-        }
+             if (!file.getName().toLowerCase().endsWith(ekstensi)) {
+                 file = new java.io.File(
+                     file.getAbsolutePath() + ekstensi
+                 );
+             }
 
-        if (file.exists()) {
-            int konfirmasi = JOptionPane.showConfirmDialog(
-                this,
-                "File sudah ada. Apakah ingin menggantinya?",
-                "Konfirmasi",
-                JOptionPane.YES_NO_OPTION
-            );
+             if (file.exists()) {
+                 int konfirmasi = JOptionPane.showConfirmDialog(
+                     this,
+                     "File sudah ada. Apakah ingin menggantinya?",
+                     "Konfirmasi",
+                     JOptionPane.YES_NO_OPTION
+                 );
 
-            if (konfirmasi != JOptionPane.YES_OPTION) {
-                return null;
-            }
-        }
+                 if (konfirmasi != JOptionPane.YES_OPTION) {
+                     return null;
+                 }
+             }
 
-        return file;
-    }
+             return file;
+         }
 
-    return null;
-}
-private String isiSel(int baris, int kolom) {
-    Object nilai = jTable2.getValueAt(baris, kolom);
+         return null;
+     }
+     private String isiSel(int baris, int kolom) {
+         Object nilai = jTable2.getValueAt(baris, kolom);
 
-    return nilai == null ? "" : nilai.toString();
-}
-   private void aturTabel() {
+         return nilai == null ? "" : nilai.toString();
+     }
+        private void aturTabel() {
 
-    DefaultTableModel model = new DefaultTableModel(
-        new Object[][]{},
-        new String[]{
-            "ID Pengembalian",
-            "Tanggal Kembali",
-            "Nama Siswa",
-            "Kelas",
-            "Periode / Jatuh Tempo",
-            "Status",
-            "Jenis"
-        }
-    ) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
+         DefaultTableModel model = new DefaultTableModel(
+             new Object[][]{},
+             new String[]{
+                 "ID Pengembalian",
+                 "Tanggal Kembali",
+                 "Nama Siswa",
+                 "Kelas",
+                 "Periode / Jatuh Tempo",
+                 "Status",
+                 "Jenis"
+             }
+         ) {
+             @Override
+             public boolean isCellEditable(int row, int column) {
+                 return false;
+             }
+         };
 
-    jTable2.setModel(model);
-}
+         jTable2.setModel(model);
+     }
    
     /**
      * This method is called from within the constructor to initialize the form.
@@ -404,12 +438,12 @@ private String isiSel(int baris, int kolom) {
         jLabel21 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
         panelCustom42 = new custom.PanelCustom();
-        jLabel14 = new javax.swing.JLabel();
+        jTotalPeminjamanklf = new javax.swing.JLabel();
         jLabel15 = new javax.swing.JLabel();
         jPanel17 = new javax.swing.JPanel();
         panelCustom43 = new custom.PanelCustom();
         panelCustom44 = new custom.PanelCustom();
-        jLabel18 = new javax.swing.JLabel();
+        jTotalPeminjamanMdr = new javax.swing.JLabel();
         panelCustom45 = new custom.PanelCustom();
         jLabel26 = new javax.swing.JLabel();
         jLabel27 = new javax.swing.JLabel();
@@ -417,13 +451,13 @@ private String isiSel(int baris, int kolom) {
         jPanel19 = new javax.swing.JPanel();
         panelCustom46 = new custom.PanelCustom();
         panelCustom47 = new custom.PanelCustom();
-        jLabel24 = new javax.swing.JLabel();
+        jDipinjam = new javax.swing.JLabel();
         panelCustom48 = new custom.PanelCustom();
         jLabel29 = new javax.swing.JLabel();
         jPanel20 = new javax.swing.JPanel();
         panelCustom50 = new custom.PanelCustom();
         panelCustom51 = new custom.PanelCustom();
-        jLabel25 = new javax.swing.JLabel();
+        jKembali = new javax.swing.JLabel();
         panelCustom53 = new custom.PanelCustom();
         jLabel30 = new javax.swing.JLabel();
         panelCustom31 = new custom.PanelCustom();
@@ -438,11 +472,11 @@ private String isiSel(int baris, int kolom) {
         panelCustom3 = new custom.PanelCustom();
         panelCustom6 = new custom.PanelCustom();
         panelCustom15 = new custom.PanelCustom();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        jJenis = new javax.swing.JComboBox<>();
         panelCustom14 = new custom.PanelCustom();
-        jDateChooser2 = new com.toedter.calendar.JDateChooser();
+        dDariTanggal = new com.toedter.calendar.JDateChooser();
         panelCustom18 = new custom.PanelCustom();
-        jDateChooser3 = new com.toedter.calendar.JDateChooser();
+        dSampaiTgl = new com.toedter.calendar.JDateChooser();
         panelCustom5 = new custom.PanelCustom();
         jLabel6 = new javax.swing.JLabel();
         panelCustom33 = new custom.PanelCustom();
@@ -453,7 +487,7 @@ private String isiSel(int baris, int kolom) {
         panelCustom12 = new custom.PanelCustom();
         panelCustom13 = new custom.PanelCustom();
         panelCustom17 = new custom.PanelCustom();
-        jScrollPane2 = new javax.swing.JScrollPane();
+        tblLaporanPeminjaman = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
         buttonCustom1 = new custom.ButtonCustom();
         buttonCustom2 = new custom.ButtonCustom();
@@ -577,9 +611,9 @@ private String isiSel(int baris, int kolom) {
         panelCustom42.setRoundBottomLeft(30);
         panelCustom42.setRoundBottomRight(30);
 
-        jLabel14.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel14.setText("5");
+        jTotalPeminjamanklf.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jTotalPeminjamanklf.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jTotalPeminjamanklf.setText("5");
 
         jLabel15.setForeground(new java.awt.Color(102, 102, 102));
 
@@ -591,13 +625,13 @@ private String isiSel(int baris, int kolom) {
                 .addGap(23, 23, 23)
                 .addComponent(jLabel15)
                 .addContainerGap(191, Short.MAX_VALUE))
-            .addComponent(jLabel14, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jTotalPeminjamanklf, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         panelCustom42Layout.setVerticalGroup(
             panelCustom42Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom42Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jTotalPeminjamanklf, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel15)
                 .addContainerGap(35, Short.MAX_VALUE))
@@ -624,21 +658,21 @@ private String isiSel(int baris, int kolom) {
         panelCustom44.setRoundBottomLeft(30);
         panelCustom44.setRoundBottomRight(30);
 
-        jLabel18.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel18.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel18.setText("5");
+        jTotalPeminjamanMdr.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jTotalPeminjamanMdr.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jTotalPeminjamanMdr.setText("5");
 
         javax.swing.GroupLayout panelCustom44Layout = new javax.swing.GroupLayout(panelCustom44);
         panelCustom44.setLayout(panelCustom44Layout);
         panelCustom44Layout.setHorizontalGroup(
             panelCustom44Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel18, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addComponent(jTotalPeminjamanMdr, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
         );
         panelCustom44Layout.setVerticalGroup(
             panelCustom44Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom44Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel18, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jTotalPeminjamanMdr, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -651,7 +685,7 @@ private String isiSel(int baris, int kolom) {
 
         jLabel26.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel26.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel26.setText("Peminjaman kolektif");
+        jLabel26.setText("Peminjaman mandiri");
 
         jLabel27.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel27.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -672,7 +706,7 @@ private String isiSel(int baris, int kolom) {
                 .addGroup(panelCustom45Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel26)
                     .addComponent(jLabel27))
-                .addContainerGap(21, Short.MAX_VALUE))
+                .addContainerGap(19, Short.MAX_VALUE))
         );
         panelCustom45Layout.setVerticalGroup(
             panelCustom45Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -709,21 +743,21 @@ private String isiSel(int baris, int kolom) {
         panelCustom47.setRoundBottomLeft(30);
         panelCustom47.setRoundBottomRight(30);
 
-        jLabel24.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel24.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel24.setText("9");
+        jDipinjam.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jDipinjam.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jDipinjam.setText("9");
 
         javax.swing.GroupLayout panelCustom47Layout = new javax.swing.GroupLayout(panelCustom47);
         panelCustom47.setLayout(panelCustom47Layout);
         panelCustom47Layout.setHorizontalGroup(
             panelCustom47Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel24, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addComponent(jDipinjam, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
         );
         panelCustom47Layout.setVerticalGroup(
             panelCustom47Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom47Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel24, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jDipinjam, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -777,21 +811,21 @@ private String isiSel(int baris, int kolom) {
         panelCustom51.setRoundBottomLeft(30);
         panelCustom51.setRoundBottomRight(30);
 
-        jLabel25.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel25.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel25.setText("5");
+        jKembali.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jKembali.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jKembali.setText("5");
 
         javax.swing.GroupLayout panelCustom51Layout = new javax.swing.GroupLayout(panelCustom51);
         panelCustom51.setLayout(panelCustom51Layout);
         panelCustom51Layout.setHorizontalGroup(
             panelCustom51Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel25, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+            .addComponent(jKembali, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
         );
         panelCustom51Layout.setVerticalGroup(
             panelCustom51Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom51Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel25, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(47, Short.MAX_VALUE))
         );
 
@@ -919,8 +953,14 @@ private String isiSel(int baris, int kolom) {
         panelCustom15.setStrokeColor(new java.awt.Color(204, 204, 204));
         panelCustom15.setStrokeWidth(1);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jJenis.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jJenis.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 0));
+        jJenis.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jJenisMouseClicked(evt);
+            }
+        });
+        jJenis.addActionListener(this::jJenisActionPerformed);
 
         javax.swing.GroupLayout panelCustom15Layout = new javax.swing.GroupLayout(panelCustom15);
         panelCustom15.setLayout(panelCustom15Layout);
@@ -928,14 +968,14 @@ private String isiSel(int baris, int kolom) {
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, 0, 210, Short.MAX_VALUE)
+                .addComponent(jJenis, 0, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom15Layout.setVerticalGroup(
             panelCustom15Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom15Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jComboBox1, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addComponent(jJenis, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -955,14 +995,14 @@ private String isiSel(int baris, int kolom) {
             panelCustom14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom14Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser2, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
+                .addComponent(dDariTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom14Layout.setVerticalGroup(
             panelCustom14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom14Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser2, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addComponent(dDariTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -982,14 +1022,14 @@ private String isiSel(int baris, int kolom) {
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser3, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
+                .addComponent(dSampaiTgl, javax.swing.GroupLayout.DEFAULT_SIZE, 210, Short.MAX_VALUE)
                 .addContainerGap())
         );
         panelCustom18Layout.setVerticalGroup(
             panelCustom18Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom18Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jDateChooser3, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
+                .addComponent(dSampaiTgl, javax.swing.GroupLayout.DEFAULT_SIZE, 39, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -1093,8 +1133,8 @@ private String isiSel(int baris, int kolom) {
         panelCustom17.setRoundTopRight(30);
         panelCustom17.setLayout(new java.awt.CardLayout());
 
-        jScrollPane2.setMinimumSize(new java.awt.Dimension(100, 490));
-        jScrollPane2.setPreferredSize(new java.awt.Dimension(100, 490));
+        tblLaporanPeminjaman.setMinimumSize(new java.awt.Dimension(100, 490));
+        tblLaporanPeminjaman.setPreferredSize(new java.awt.Dimension(100, 490));
 
         jTable2.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -1112,9 +1152,9 @@ private String isiSel(int baris, int kolom) {
                 jTable2MouseClicked(evt);
             }
         });
-        jScrollPane2.setViewportView(jTable2);
+        tblLaporanPeminjaman.setViewportView(jTable2);
 
-        panelCustom17.add(jScrollPane2, "card2");
+        panelCustom17.add(tblLaporanPeminjaman, "card2");
 
         panelCustom13.add(panelCustom17, java.awt.BorderLayout.CENTER);
 
@@ -1183,24 +1223,31 @@ private String isiSel(int baris, int kolom) {
     cariData();
     }//GEN-LAST:event_jTable2MouseClicked
 
+    private void jJenisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jJenisActionPerformed
+        // TODO add your handling code here:
+        cariData();
+    }//GEN-LAST:event_jJenisActionPerformed
+
+    private void jJenisMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jJenisMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jJenisMouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private custom.ButtonCustom buttonCustom1;
     private custom.ButtonCustom buttonCustom2;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private com.toedter.calendar.JDateChooser jDateChooser2;
-    private com.toedter.calendar.JDateChooser jDateChooser3;
+    private com.toedter.calendar.JDateChooser dDariTanggal;
+    private com.toedter.calendar.JDateChooser dSampaiTgl;
+    private javax.swing.JLabel jDipinjam;
+    private javax.swing.JComboBox<String> jJenis;
+    private javax.swing.JLabel jKembali;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
-    private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel21;
-    private javax.swing.JLabel jLabel24;
-    private javax.swing.JLabel jLabel25;
     private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel27;
     private javax.swing.JLabel jLabel29;
@@ -1215,8 +1262,9 @@ private String isiSel(int baris, int kolom) {
     private javax.swing.JPanel jPanel20;
     private javax.swing.JPanel jPanel25;
     private javax.swing.JPanel jPanel26;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable2;
+    private javax.swing.JLabel jTotalPeminjamanMdr;
+    private javax.swing.JLabel jTotalPeminjamanklf;
     private custom.PanelCustom panelCustom1;
     private custom.PanelCustom panelCustom11;
     private custom.PanelCustom panelCustom12;
@@ -1254,5 +1302,6 @@ private String isiSel(int baris, int kolom) {
     private custom.PanelCustom panelCustom52;
     private custom.PanelCustom panelCustom53;
     private custom.PanelCustom panelCustom6;
+    private javax.swing.JScrollPane tblLaporanPeminjaman;
     // End of variables declaration//GEN-END:variables
 }

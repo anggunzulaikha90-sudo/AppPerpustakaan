@@ -32,6 +32,7 @@ public class panelDataKelas extends javax.swing.JPanel
      
     @Override
     public void refreshData() {
+        loadWaliKelas();
         loadTable();
     }
 

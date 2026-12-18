@@ -19,6 +19,7 @@ import model.Session;
 import java.util.Map;
 import javax.swing.JPanel;
 import java.util.Locale;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -252,6 +253,7 @@ public class FrameMain1 extends javax.swing.JFrame {
         panelCustom3 = new custom.PanelCustom();
         panelCustom1 = new custom.PanelCustom();
         jTgl = new javax.swing.JLabel();
+        buttonCustom1 = new custom.ButtonCustom();
         panelCustom4 = new custom.PanelCustom();
         jLabel2 = new javax.swing.JLabel();
         sideBar = new custom.PanelCustom();
@@ -369,20 +371,30 @@ public class FrameMain1 extends javax.swing.JFrame {
         jTgl.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/kalender-realistis-48.png"))); // NOI18N
         jTgl.setText("Minggu, 29 November 2026");
 
+        buttonCustom1.setBackground(new java.awt.Color(246, 148, 215));
+        buttonCustom1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Refresh.png"))); // NOI18N
+        buttonCustom1.setText("Refresh");
+        buttonCustom1.setStrokeColor(new java.awt.Color(249, 74, 160));
+        buttonCustom1.addActionListener(this::buttonCustom1ActionPerformed);
+
         javax.swing.GroupLayout panelCustom1Layout = new javax.swing.GroupLayout(panelCustom1);
         panelCustom1.setLayout(panelCustom1Layout);
         panelCustom1Layout.setHorizontalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCustom1Layout.createSequentialGroup()
-                .addContainerGap(284, Short.MAX_VALUE)
+                .addContainerGap(248, Short.MAX_VALUE)
                 .addComponent(jTgl)
-                .addGap(18, 18, 18))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(buttonCustom1, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(9, 9, 9))
         );
         panelCustom1Layout.setVerticalGroup(
             panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCustom1Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
-                .addComponent(jTgl)
+                .addGroup(panelCustom1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jTgl)
+                    .addComponent(buttonCustom1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(38, Short.MAX_VALUE))
         );
 
@@ -401,7 +413,7 @@ public class FrameMain1 extends javax.swing.JFrame {
             .addGroup(panelCustom4Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel2)
-                .addContainerGap(607, Short.MAX_VALUE))
+                .addContainerGap(553, Short.MAX_VALUE))
         );
         panelCustom4Layout.setVerticalGroup(
             panelCustom4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1033,6 +1045,15 @@ public class FrameMain1 extends javax.swing.JFrame {
         cardLayout.show(panelUtama, "riwayat");
     }//GEN-LAST:event_bRiwayatActionPerformed
 
+    private void buttonCustom1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_buttonCustom1ActionPerformed
+        // TODO add your handling code here:
+        refreshSemuaPanel();
+
+    JOptionPane.showMessageDialog(this,
+        "Data seluruh aplikasi berhasil diperbarui!");
+
+    }//GEN-LAST:event_buttonCustom1ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -1073,6 +1094,7 @@ public class FrameMain1 extends javax.swing.JFrame {
     private custom.ButtonCustom bRiwayat;
     private custom.ButtonCustom bSiswa;
     private custom.ButtonCustom bTransaksi4;
+    private custom.ButtonCustom buttonCustom1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;

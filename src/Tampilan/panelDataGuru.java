@@ -48,6 +48,8 @@ public class panelDataGuru extends javax.swing.JPanel
     public void refreshData() {
         loadTable();
     }
+    modelGuru guru = new modelGuru();
+    List<modelGuru> daftar = guru.tampilSemua();
     
     private void refreshMain() {
         java.awt.Window window =

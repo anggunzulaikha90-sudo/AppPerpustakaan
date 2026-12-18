@@ -13,7 +13,7 @@ import java.awt.CardLayout;
  *
  * @author ANGGUN Z
  */
-public class panelDataMasterSiswa extends javax.swing.JPanel {
+public class panelDataMasterSiswa extends javax.swing.JPanel implements panelRefreshable {
 
     private  CardLayout cardLayout;
     /**
@@ -22,6 +22,14 @@ public class panelDataMasterSiswa extends javax.swing.JPanel {
     public panelDataMasterSiswa() {
         initComponents();
         inisiasiPanel();
+    }
+    @Override
+    public void refreshData() {
+        for (java.awt.Component komponen : subSiswa.getComponents()) {
+            if (komponen instanceof panelRefreshable) {
+                ((panelRefreshable) komponen).refreshData();
+            }
+        }
     }
      void inisiasiPanel(){
         cardLayout = (CardLayout)subSiswa.getLayout();

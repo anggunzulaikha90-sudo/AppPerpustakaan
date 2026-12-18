@@ -103,15 +103,18 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
         return;
     }
 
-    String sqlKolektif =
+        String sqlKolektif =
         "SELECT pg.id_pengembalian, pg.tgl_kembali, " +
-        "s.nama_siswa, k.nama_kelas, " +
+        "GROUP_CONCAT(DISTINCT s.nama_siswa SEPARATOR ', ') AS nama_siswa, " +
+        "GROUP_CONCAT(DISTINCT k.nama_kelas SEPARATOR ', ') AS nama_kelas, " +
         "p.periode AS periode, pg.status, " +
         "'Kolektif' AS jenis " +
         "FROM pengembalian_kolektif pg " +
         "JOIN peminjaman_kolektif p ON pg.id_peminjaman = p.id_peminjaman " +
-        "JOIN siswa s ON p.id_siswa = s.id_siswa " +
-        "JOIN kelas k ON s.id_kelas = k.id_kelas ";
+        "LEFT JOIN siswa_peminjaman_kolektif sp ON p.id_peminjaman = sp.id_peminjaman " +
+        "LEFT JOIN siswa s ON sp.id_siswa = s.id_siswa " +
+        "LEFT JOIN kelas k ON s.id_kelas = k.id_kelas " +
+        "GROUP BY pg.id_pengembalian, pg.tgl_kembali, p.periode, pg.status ";
 
     String sqlMandiri =
         "SELECT pg.id_pengembalian, pg.tgl_kembali, " +
