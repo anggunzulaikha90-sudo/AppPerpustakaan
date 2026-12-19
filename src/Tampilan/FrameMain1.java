@@ -21,6 +21,7 @@ import javax.swing.JPanel;
 import java.util.Locale;
 import javax.swing.JOptionPane;
 import java.awt.Color;
+import java.awt.Font;
 import javax.swing.UIManager;
 
 /**
@@ -1069,6 +1070,22 @@ public class FrameMain1 extends javax.swing.JFrame {
             UIManager.setLookAndFeel(new FlatLightLaf());
         } catch (UnsupportedLookAndFeelException unsupportedLookAndFeelException) {
         }
+        // Style JOptionPane
+        Color biru = new Color(27, 120, 160);
+
+        UIManager.put("OptionPane.background", Color.WHITE);
+        UIManager.put("Panel.background", Color.WHITE);
+        UIManager.put("OptionPane.messageForeground", Color.BLACK);
+        UIManager.put("OptionPane.messageFont", new Font("Segoe UI", Font.PLAIN, 13));
+
+        UIManager.put("Button.background", biru);
+        UIManager.put("Button.foreground", Color.WHITE);
+        UIManager.put("Button.default.background", biru);
+        UIManager.put("Button.default.foreground", Color.WHITE);
+        UIManager.put("Button.hoverBackground", new Color(20, 100, 135));
+        UIManager.put("Button.pressedBackground", new Color(15, 85, 115));
+        UIManager.put("Button.arc", 10);
+    
         //</editor-fold>
 
         /* Create and display the form */

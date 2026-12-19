@@ -1,18 +1,18 @@
 package Tampilan;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.CallableStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.Date;
+
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import config.koneksi;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+
 import javax.swing.Timer;
+
 import model.Session;
+import model.modelDashboard;
+
+
 
 
 /*
@@ -26,6 +26,8 @@ import model.Session;
  */
 public class panelDashboard1 extends javax.swing.JPanel 
     implements panelRefreshable{
+    
+    private final modelDashboard dashboardModel = new modelDashboard();
 
     /**
      * Creates new form dashboard
@@ -109,102 +111,72 @@ public class panelDashboard1 extends javax.swing.JPanel
     
     }
    
+    
     private void tampilDashboard() {
-    String sql = "{CALL sp_dashboard_perpustakaan()}";
 
-    Connection conn = koneksi.getConnection();
+        try {
 
-    if (conn == null) {
-        JOptionPane.showMessageDialog(this, "Koneksi database gagal!");
-        return;
+            // Ambil data dari model
+            dashboardModel.getDataDashboard();
+
+            // Tampilkan statistik
+            lTotalBuku.setText(
+                String.valueOf(dashboardModel.getTotalBuku())
+            );
+
+            lSedangDipinjam.setText(
+                String.valueOf(dashboardModel.getSedangDipinjam())
+            );
+
+            lTerlambat.setText(
+                String.valueOf(dashboardModel.getTerlambat())
+            );
+
+            lSiswaTerdaftar.setText(
+                String.valueOf(dashboardModel.getSiswaTerdaftar())
+            );
+
+            // Tampilkan tabel buku belum dikembalikan
+            DefaultTableModel modelBelum =
+                (DefaultTableModel) tBelumDikembalikan.getModel();
+
+            modelBelum.setRowCount(0);
+
+            for (Object[] row : dashboardModel.getBelumDikembalikan()) {
+                modelBelum.addRow(row);
+            }
+
+            // Tampilkan tabel koleksi buku
+            DefaultTableModel modelKoleksi =
+                (DefaultTableModel) tKoleksiBuku.getModel();
+
+            modelKoleksi.setRowCount(0);
+
+            for (Object[] row : dashboardModel.getKoleksiBuku()) {
+                modelKoleksi.addRow(row);
+            }
+
+            // Tampilkan tabel peminjaman terbaru
+            DefaultTableModel modelPeminjaman =
+                (DefaultTableModel) tPeminjamanTerbaru.getModel();
+
+            modelPeminjaman.setRowCount(0);
+
+            for (Object[] row : dashboardModel.getPeminjamanTerbaru()) {
+                modelPeminjaman.addRow(row);
+            }
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Gagal memuat data dashboard: " + e.getMessage(),
+                "Kesalahan",
+                JOptionPane.ERROR_MESSAGE
+            );
+
+        }
     }
-
-    try (CallableStatement cs = conn.prepareCall(sql)) {
-
-        boolean hasil = cs.execute();
-
-        // 1. Mengisi 4 kartu statistik
-        if (hasil) {
-            try (ResultSet rs = cs.getResultSet()) {
-                if (rs.next()) {
-                    lTotalBuku.setText(rs.getString("total_buku"));
-                    lSedangDipinjam.setText(rs.getString("sedang_dipinjam"));
-                    lTerlambat.setText(rs.getString("terlambat"));
-                    lSiswaTerdaftar.setText(rs.getString("siswa_terdaftar"));
-                }
-            }
-        }
-
-        // 2. Tabel buku yang belum dikembalikan
-        if (cs.getMoreResults()) {
-            try (ResultSet rs = cs.getResultSet()) {
-                DefaultTableModel model =
-                    (DefaultTableModel) tBelumDikembalikan.getModel();
-
-                model.setRowCount(0);
-
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("id_peminjaman"),
-                        rs.getString("nama_siswa"),
-                        rs.getString("jenis_peminjaman"),
-                        rs.getString("judul"),
-                        rs.getInt("jumlah"),
-                        rs.getDate("tgl_pinjam"),
-                        rs.getDate("tgl_jatuh_tempo")
-                    });
-                }
-            }
-        }
-
-        // 3. Tabel koleksi buku
-        if (cs.getMoreResults()) {
-            try (ResultSet rs = cs.getResultSet()) {
-                DefaultTableModel model =
-                    (DefaultTableModel) tKoleksiBuku.getModel();
-
-                model.setRowCount(0);
-
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("kode_buku"),
-                        rs.getString("judul"),
-                        rs.getInt("tahun_terbit"),
-                        rs.getInt("stok"),
-                        rs.getString("nama_kategori")
-                    });
-                }
-            }
-        }
-
-        // 4. Tabel peminjaman terbaru
-        if (cs.getMoreResults()) {
-            try (ResultSet rs = cs.getResultSet()) {
-                DefaultTableModel model =
-                    (DefaultTableModel) tPeminjamanTerbaru.getModel();
-
-                model.setRowCount(0);
-
-                while (rs.next()) {
-                    model.addRow(new Object[]{
-                        rs.getString("id_peminjaman"),
-                        rs.getString("nama_siswa"),
-                        rs.getString("jenis_peminjaman"),
-                        rs.getDate("tgl_pinjam"),
-                        rs.getDate("tgl_jatuh_tempo"),
-                        rs.getString("status")
-                    });
-                }
-            }
-        }
-
-    } catch (SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            "Gagal memuat dashboard: " + e.getMessage()
-        );
-    }
-}
 
 
     /**
