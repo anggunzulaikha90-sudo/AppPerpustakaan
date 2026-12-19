@@ -55,7 +55,10 @@ public class panelPgbKolektif extends javax.swing.JPanel
         siapkanForm();
         idUser = getIdUserLogin();
     }
-    
+    /**
+    * Mengambil ID user dari Session. Jika kosong, tampilkan pesan
+    * "Sesi login tidak ditemukan" dan kembalikan null.
+    */
     private String getIdUserLogin() {
         String id = model.Session.idUser;
 
@@ -67,13 +70,22 @@ public class panelPgbKolektif extends javax.swing.JPanel
 
         return id;
     }
-    
+    /**
+    * Setter ID peminjaman yang sedang dipilih. Dipanggil dari panel popup
+    * (misalnya popUpCariIDPeminjamanKolektif).
+    */
     public void setIdPeminjamanTerpilih(String idPeminjaman) {
         this.idPeminjamanTerpilih = idPeminjaman;
     }
     
+    
     private String idKelasTerpilih = null;
     
+    
+    /**
+    * Implementasi panelRefreshable. Memuat ulang tabel daftar pengembalian
+    * saat tombol Refresh di frame utama ditekan.
+    */
     @Override
     public void refreshData() {
         panelTabel.loadTable();

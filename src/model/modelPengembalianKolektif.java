@@ -332,7 +332,7 @@ public class modelPengembalianKolektif {
                 + "FROM peminjaman_kolektif p "
                 + "JOIN siswa s ON p.id_siswa = s.id_siswa "
                 + "WHERE s.id_kelas = ? "
-                + "AND p.status <> 'Sudah Kembali' "
+                + "AND p.status <> 'Sudah Kembali' " // tidak sama dengan
                 + "ORDER BY p.tgl_jatuh_tempo ASC LIMIT 1";
 
         try (Connection conn = koneksi.getConnection();
