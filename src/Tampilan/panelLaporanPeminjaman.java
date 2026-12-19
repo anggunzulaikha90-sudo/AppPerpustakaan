@@ -21,7 +21,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author ANGGUN Z
  */
-public class panelLaporanPeminjaman extends javax.swing.JPanel {
+public class panelLaporanPeminjaman extends javax.swing.JPanel implements panelRefreshable {
 
     /**
      * Creates new form dashboard
@@ -92,6 +92,11 @@ public class panelLaporanPeminjaman extends javax.swing.JPanel {
                  "Gagal menampilkan ringkasan: " + e.getMessage());
          }
      }
+    @Override
+    public void refreshData() {
+        tampilRingkasan();
+        cariData();   // memakai filter jenis dan tanggal yang sedang dipilih
+    }
     private void cariData() {
 
     String jenis = String.valueOf(jJenis.getSelectedItem());

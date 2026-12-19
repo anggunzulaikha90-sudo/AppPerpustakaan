@@ -23,7 +23,7 @@ import java.sql.DriverManager;
  *
  * @author ANGGUN Z
  */
-public class PanelRiwayat extends javax.swing.JPanel {
+public class PanelRiwayat extends javax.swing.JPanel implements panelRefreshable  {
 
     
     /**
@@ -33,6 +33,10 @@ public class PanelRiwayat extends javax.swing.JPanel {
         initComponents();
         loadRiwayat();
         
+    }
+    @Override
+    public void refreshData() {
+        loadRiwayat();
     }
     
     private void loadRiwayat() {

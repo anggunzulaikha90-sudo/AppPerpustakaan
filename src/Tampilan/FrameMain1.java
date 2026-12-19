@@ -20,6 +20,8 @@ import java.util.Map;
 import javax.swing.JPanel;
 import java.util.Locale;
 import javax.swing.JOptionPane;
+import java.awt.Color;
+import javax.swing.UIManager;
 
 /**
  *

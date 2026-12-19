@@ -17,7 +17,7 @@ import model.modelSiswa;
  *
  * @author ANGGUN Z
  */
-public class panelLaporanDataMaster extends javax.swing.JPanel {
+public class panelLaporanDataMaster extends javax.swing.JPanel implements panelRefreshable{
 
     /**
      * Creates new form dashboard
@@ -30,6 +30,11 @@ public panelLaporanDataMaster() {
         ((JTextField) jDateChooser3.getDateEditor().getUiComponent()).setBorder(null);
         tampilJumlahData();
         ubahJudulKolom();
+    }
+
+    @Override
+    public void refreshData() {
+        tampilJumlahData();
     }
 
 void tampilJumlahData() {

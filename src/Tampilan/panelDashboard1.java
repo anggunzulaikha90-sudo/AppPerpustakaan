@@ -106,6 +106,7 @@ public class panelDashboard1 extends javax.swing.JPanel
     ));
 
     
+    
     }
    
     private void tampilDashboard() {

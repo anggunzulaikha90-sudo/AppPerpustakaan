@@ -15,7 +15,7 @@ import model.modelPengaturan;
  *
  * @author ANGGUN Z
  */
-public class panelKelolaPinjam extends javax.swing.JPanel 
+public class panelKelolaPinjam extends javax.swing.JPanel implements panelRefreshable 
         {
 
      private modelPengaturan pengaturan = new modelPengaturan();
@@ -31,6 +31,10 @@ public class panelKelolaPinjam extends javax.swing.JPanel
         tampilkanPengaturan();   // isi ulang setiap panel ditampilkan
     }
     });
+    }
+    @Override
+    public void refreshData() {
+        tampilkanPengaturan();
     }
     private void tampilkanPengaturan() {
         pengaturan.muat();

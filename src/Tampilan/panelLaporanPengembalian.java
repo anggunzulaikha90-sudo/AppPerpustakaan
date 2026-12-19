@@ -20,7 +20,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author ANGGUN Z
  */
-public class panelLaporanPengembalian extends javax.swing.JPanel {
+public class panelLaporanPengembalian extends javax.swing.JPanel implements panelRefreshable{
 
     /**
      * Creates new form dashboard
@@ -83,6 +83,11 @@ public class panelLaporanPengembalian extends javax.swing.JPanel {
             "Gagal menampilkan ringkasan: " + e.getMessage());
     }
 }
+   @Override
+    public void refreshData() {
+        tampilRingkasan();
+        cariData();   // memakai filter jenis dan tanggal yang sedang dipilih
+    }
  private void cariData() {
 
     String jenis = String.valueOf(jComboBox1.getSelectedItem());

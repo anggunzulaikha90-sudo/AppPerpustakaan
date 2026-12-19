@@ -123,13 +123,6 @@ public class modelPeminjamanKolektif {
                 return false;
             }
 
-            // Periksa status siswa sebelum peminjaman disimpan
-            if (!cekSiswaAktif(conn, idSiswa)) {
-                javax.swing.JOptionPane.showMessageDialog(null,
-                        "Siswa tidak aktif tidak diperbolehkan melakukan peminjaman!");
-                return false;
-            }
-
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, idPeminjaman);
                 ps.setString(2, tglPinjam);
@@ -334,14 +327,19 @@ public class modelPeminjamanKolektif {
     }
     
     public List<String> ringkasanBelumKembali(String idKelas) {
-        List<String> daftar = new ArrayList<>();
-        String sql = "SELECT d.kode_buku, SUM(d.jumlah) AS total "
-                + "FROM detail_peminjaman_kolektif d "
-                + "JOIN peminjaman_kolektif p ON d.id_peminjaman = p.id_peminjaman "
-                + "JOIN siswa s ON p.id_siswa = s.id_siswa "
-                + "WHERE s.id_kelas = ? AND p.status <> 'Kembali' "
-                + "AND d.status_kembali <> 'Sudah kembali' "
-                + "GROUP BY d.kode_buku ORDER BY d.kode_buku";
+    List<String> daftar = new ArrayList<>();
+    String sql = "SELECT d.kode_buku, SUM(d.jumlah) AS total "
+            + "FROM detail_peminjaman_kolektif d "
+            + "JOIN peminjaman_kolektif p ON d.id_peminjaman = p.id_peminjaman "
+            + "WHERE EXISTS ( "
+            + "    SELECT 1 FROM siswa_peminjaman_kolektif sp "
+            + "    JOIN siswa s ON sp.id_siswa = s.id_siswa "
+            + "    WHERE sp.id_peminjaman = p.id_peminjaman "
+            + "    AND s.id_kelas = ? "
+            + ") "
+            + "AND p.status <> 'Kembali' "
+            + "AND d.status_kembali <> 'Sudah Kembali' "
+            + "GROUP BY d.kode_buku ORDER BY d.kode_buku";
         try {
             Connection conn = koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -354,7 +352,7 @@ public class modelPeminjamanKolektif {
             System.out.println("Gagal menampilkan ringkasan buku: " + e.getMessage());
         }
         return daftar;
-        }
+    }
     
     public List<String[]> tampilLengkap(String kata) {
     List<String[]> daftar = new ArrayList<>();
